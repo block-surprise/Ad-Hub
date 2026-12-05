@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>暗号解析｜Ad-Hub 便利ツール</title>
-<meta name="description" content="シーザー暗号、ROT13、アトバシュ、Base64、16進数、2進数、モールス信号、ヴィジュネル暗号などを自動解析して復号候補をスコア順に表示。文字頻度分析と換字式の手動置換、暗号化変換もできる無料ツール。">
+<meta name="description" content="JISかな配列、キーボードずらし、シーザー暗号、アフィン暗号、かなシーザー、Base64、モールス信号、ヴィジュネル暗号など幅広い方式を自動解析し、一番合ってそうな復号候補を一番上に表示。文字頻度分析と換字式の手動置換、暗号化変換もできる無料ツール。">
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta property="og:title" content="暗号解析｜Ad-Hub 便利ツール">
-<meta property="og:description" content="暗号文を入れると、シーザー・Base64・モールスなど複数の方式で自動解析して復号候補をスコア順に表示します。">
+<meta property="og:description" content="暗号文を入れると、JISかな配列・シーザー・Base64・モールスなど幅広い方式で自動解析し、一番合ってそうな候補を一番上に表示します。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
 <meta property="og:url" content="https://ad-hub.f5.si/tools/cipher.html">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="暗号解析｜Ad-Hub 便利ツール">
-<meta name="twitter:description" content="暗号文を自動解析して復号候補をスコア順に表示。頻度分析・換字置換・暗号化もできます。">
+<meta name="twitter:description" content="暗号文を幅広く自動解析して最有力候補を一番上に表示。頻度分析・換字置換・暗号化もできます。">
 <meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
 <link rel="canonical" href="https://ad-hub.f5.si/tools/cipher.html">
 <meta name="robots" content="index,follow">
@@ -47,7 +47,10 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 .keyrow{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
 @media(min-width:560px){.keyrow{grid-template-columns:1fr 1fr}}
 .cand{border:2px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
-.cand.top{border-color:#2563eb;background:#eff6ff}
+.cand.top{border-color:#2563eb;background:#eff6ff;border-width:3px;padding:18px;box-shadow:0 6px 18px rgba(37,99,235,.15)}
+.cand.top .result{font-size:18px;background:#fff}
+.badge{font-size:12px;font-weight:bold;color:#fff;background:#f59e0b;border-radius:999px;padding:4px 11px}
+.rank{font-size:12px;font-weight:bold;color:#64748b}
 .cand-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .method{font-weight:bold;font-size:15px}
 .score{font-size:12px;font-weight:bold;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:3px 10px}
@@ -82,17 +85,21 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 
 <main class="wrap">
 <h1>暗号解析</h1>
-<p class="lead">暗号文を入れると、シーザー暗号・ROT13・アトバシュ・Base64・16進数・2進数・モールス信号・URLエンコード・ヴィジュネル暗号など、複数の方式で自動解析して、復号候補を「英語らしさ」のスコア順に表示します。入力した内容はブラウザの中だけで処理され、送信されません。</p>
+<p class="lead">暗号文を入れると、JISかな配列・キーボードずらし・ローマ字変換・シーザー暗号・アフィン暗号・かなシーザー・転置式・Base64・モールス信号・ヴィジュネル暗号など、幅広い方式とその組み合わせ（2〜3段階）で自動解析して、一番合ってそうな復号候補を一番上に表示します。入力した内容はブラウザの中だけで処理され、送信されません。</p>
 
 <section class="panel">
 <h2>自動解析</h2>
-<p class="desc">サンプルを押すか、暗号文を貼り付けて「自動解析」を押してください。ヴィジュネル暗号は鍵が分かれば入力すると正確に復号できます（鍵なしでも推定を試みます）。</p>
+<p class="desc">サンプルを押すか、暗号文を貼り付けて「自動解析」を押してください。鍵が分かれば入力すると、ヴィジュネル・ボーフォート・オートキー・プレイフェア暗号も正確に復号できます（ヴィジュネルは鍵なしでも推定を試みます）。</p>
 <label for="cipherText">暗号文</label>
 <textarea id="cipherText" rows="5" placeholder="ここに暗号文を入力してください"></textarea>
 <div class="keyrow">
 <div>
-<label for="vigKey">ヴィジュネル暗号の鍵（任意）</label>
+<label for="vigKey">鍵（任意：ヴィジュネル／ボーフォート／オートキー／プレイフェア）</label>
 <input type="text" id="vigKey" placeholder="例：KEY">
+</div>
+<div>
+<label for="removeChars">抜きたい文字（任意）</label>
+<input type="text" id="removeChars" placeholder="例：x（入力した文字を全部抜く候補も出します）">
 </div>
 </div>
 <button class="btn" id="analyzeBtn" type="button">自動解析</button>
@@ -101,7 +108,7 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 
 <section class="panel">
 <h2>復号候補</h2>
-<p class="desc">スコアが高いほど「英語の文章らしい」候補です。一番上だけが正解とは限らないので、上位をいくつか見比べてください。</p>
+<p class="desc">英語・日本語らしさや文字の自然さで評価し、一番合ってそうな候補を「最有力候補」として一番上に大きく表示します。同点に近い場合は上位をいくつか見比べてください。</p>
 <div id="candidates"><p class="empty">まだ解析していません。</p></div>
 <button class="btn sub" id="showAllBtn" type="button" style="display:none">候補をすべて表示</button>
 </section>
@@ -144,10 +151,33 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 <option value="binary">2進数</option>
 <option value="morse">モールス信号</option>
 <option value="url">URLエンコード</option>
+<option value="jisKanaDecode">JISかな配列（英字キー→かな）</option>
+<option value="jisKanaEncode">JISかな配列（かな→英字キー）</option>
+<option value="romajiKana">ローマ字→かな</option>
+<option value="kanaRomaji">かな→ローマ字</option>
+<option value="neighborLeft">キーボード左ずらし</option>
+<option value="neighborRight">キーボード右ずらし</option>
+<option value="dvorakQwerty">Dvorak→QWERTY</option>
+<option value="qwertyDvorak">QWERTY→Dvorak</option>
+<option value="rot47">ROT47</option>
+<option value="affine">アフィン暗号</option>
+<option value="kanaCaesar">かなシーザー</option>
+<option value="railFence">レールフェンス</option>
+<option value="polybius">ポリュビオス方陣</option>
+<option value="a1z26">A1Z26</option>
+<option value="bacon">ベーコン暗号</option>
+<option value="playfair">プレイフェア暗号</option>
+<option value="beaufort">ボーフォート暗号</option>
+<option value="autokey">オートキー暗号</option>
+<option value="base32">Base32</option>
+<option value="asciiCodes">ASCIIコード列</option>
+<option value="unicodeCodes">Unicodeコードポイント</option>
+<option value="htmlEntity">HTML実体参照</option>
+<option value="quotedPrintable">quoted-printable</option>
 </select>
 </div>
 <div>
-<label for="encParam">シフト数（シーザー）／鍵（ヴィジュネル）</label>
+<label for="encParam">シフト数／鍵／アフィン「a,b」／レールフェンス段数</label>
 <input type="text" id="encParam" value="3">
 </div>
 </div>
@@ -273,11 +303,32 @@ function urlDecode(text){
   if(!/%[0-9a-fA-F]{2}/.test(text)) return null;
   try{ return decodeURIComponent(text.trim()); }catch(e){ return null; }
 }
-function scoreEnglish(text){
+var JP_COMMON = ["こんにちは","ありがとう","おはよう","こんばんは","さようなら","おやすみ","すみません","お願い","ください","です","ます","した","ない","ある","いる","こと","もの","ため","よう","さん","今日","明日","昨日","私","あなた","これ","それ","あれ","ここ","そこ","どこ","何","誰","いつ","なぜ","どう","とても","少し","たくさん","秘密","暗号","答え","問題","友達","学校","先生","日本","東京","好き","大丈夫","本当","一緒","時間","場所","名前","仕事","家","行く","来る","見る","聞く","話す","思う","知る","会う","買う","食べる","飲む","作る","使う","分かる","できる","なる","する","いる","ある","ない","たい","ほしい","けど","から","まで","より","だけ","しか","ほど","くらい","ながら","について","として","によって","という","という","みたい","らしい","そうだ","だろう","でしょう","ください","ありがとうございます","よろしく","お疲れ","頑張","楽しい","嬉しい","美味しい","かわいい","すごい","やばい","まじ","ほんと"];
+var ROMAJI_COMMON = ["konnichiha","konnichiwa","arigatou","ohayou","konbanha","konbanwa","sayounara","oyasumi","sumimasen","onegai","kudasai","desu","masu","shita","nai","aru","iru","koto","mono","tame","watashi","anata","kore","sore","are","koko","soko","doko","nani","dare","itsu","naze","dou","totemo","sukoshi","takusan","himitsu","angou","kotae","mondai","tomodachi","gakkou","sensei","nihon","toukyou","suki","daijoubu","hontou","issho","jikan","basho","namae","shigoto","iku","kuru","miru","kiku","hanasu","omou","shiru","au","kau","taberu","nomu","tsukuru","tsukau","wakaru","dekiru","naru","suru","tai","hoshii","kedo","kara","made","yori","dake","shika","hodo","kurai","nagara","ni tsuite","to shite","to iu","mitai","rashii","darou","deshou","yoroshiku","tanoshii","ureshii","oishii","kawaii","sugoi","honto","ashita","kyou","kinou"];
+function scoreText(text){
   if(!text) return -999;
+  var score = 0;
+  var len = Array.from(text).length;
   var lower = " " + text.toLowerCase() + " ";
   var letters = lower.replace(/[^a-z]/g, "");
-  var score = 0;
+  var kana = (text.match(/[぀-ヿ]/g) || []).length;
+  var kanji = (text.match(/[一-鿿]/g) || []).length;
+  var printable = Array.from(text).filter(function(ch){
+    var c = ch.codePointAt(0);
+    return (c >= 32 && c <= 126) || c === 10 || c === 13 || c === 9 ||
+      (c >= 0x3040 && c <= 0x30ff) || (c >= 0x4e00 && c <= 0x9fff) ||
+      (c >= 0xff00 && c <= 0xffef) || c === 0x3001 || c === 0x3002;
+  }).length;
+  score += (printable / Math.max(1, len)) * 14;
+  if(text.indexOf("\uFFFD") !== -1) score -= 30;
+  var controls = Array.from(text).filter(function(ch){
+    var c = ch.codePointAt(0);
+    return c < 32 && c !== 10 && c !== 13 && c !== 9;
+  }).length;
+  score -= controls * 8;
+  var symbols = (text.match(/[^a-zA-Z0-9\s぀-ヿ一-鿿、。！？!?.,'’"“”\-]/g) || []).length;
+  score -= (symbols / Math.max(1, len)) * 22;
+
   if(letters.length >= 3){
     var counts = {};
     for(var i = 0; i < letters.length; i++) counts[letters[i]] = (counts[letters[i]] || 0) + 1;
@@ -287,21 +338,57 @@ function scoreEnglish(text){
       var observed = counts[ch] || 0;
       chi += Math.pow(observed - expected, 2) / expected;
     });
-    score += Math.max(0, 60 - chi / letters.length * 30);
+    score += Math.max(0, 50 - chi / letters.length * 22);
+    var vowels = (letters.match(/[aeiou]/g) || []).length;
+    var vowelRatio = vowels / letters.length;
+    if(letters.length >= 8){
+      if(vowelRatio >= 0.28 && vowelRatio <= 0.52) score += 10;
+      else if(vowelRatio < 0.15 || vowelRatio > 0.68) score -= 12;
+    }
+    var wordHits = 0;
+    COMMON_WORDS.forEach(function(w){
+      var idx = 0;
+      while((idx = lower.indexOf(w, idx)) !== -1){ wordHits++; idx += w.length; }
+    });
+    score += Math.min(85, wordHits * 18);
+    var romajiHits = 0;
+    ROMAJI_COMMON.forEach(function(w){
+      if(lower.indexOf(" " + w + " ") !== -1 || lower.indexOf(" " + w + ",") !== -1 ||
+         lower.indexOf(" " + w + ".") !== -1) romajiHits++;
+    });
+    score += Math.min(45, romajiHits * 11);
+    var tokens = text.trim().split(/\s+/).filter(Boolean);
+    if(tokens.length >= 2){
+      var avgLen = tokens.reduce(function(s,t){ return s + t.length; }, 0) / tokens.length;
+      if(avgLen >= 2.5 && avgLen <= 7) score += 7;
+      if(tokens.some(function(t){ return t.length > 18; })) score -= 7;
+    }
+    if(letters.length > 14 && !/\s/.test(text.trim())) score -= 5;
   }
-  var wordHits = 0;
-  COMMON_WORDS.forEach(function(w){
-    var idx = 0;
-    while((idx = lower.indexOf(w, idx)) !== -1){ wordHits++; idx += w.length; }
-  });
-  score += wordHits * 14;
-  var printable = text.replace(/[^\x20-\x7E\n\r\t぀-ヿ一-鿿]/g, "").length;
-  score += (printable / Math.max(1, text.length)) * 10;
-  var spaces = (text.match(/ /g) || []).length;
-  if(text.length > 12 && spaces === 0) score -= 6;
-  if(/[぀-ヿ一-鿿]/.test(text)) score += 12;
+
+  if(kana + kanji > 0){
+    score += Math.min(12, (kana + kanji) / Math.max(1, len) * 14);
+    var particleHits = 0;
+    ["は","が","を","に","の","へ","と","で","も","から","まで","より","です","ます","した","ない","ある","いる","こと","もの","たい","けど","ので","のに","なら","でも","だけ","しか","ほど","くらい","ながら","について","として","という"].forEach(function(p){
+      var idx = 0;
+      while((idx = text.indexOf(p, idx)) !== -1){ particleHits++; idx += p.length; }
+    });
+    score += Math.min(18, particleHits * 2);
+    var jpScore = 0;
+    JP_COMMON.forEach(function(w){
+      if(text.indexOf(w) !== -1) jpScore += w.length >= 3 ? 12 : 4;
+    });
+    score += Math.min(48, jpScore);
+    if(/[。！？]/.test(text)) score += 4;
+    if(kana >= 4 && particleHits === 0 && jpScore === 0) score -= 8;
+  }
+
+  var digits = (text.match(/[0-9]/g) || []).length;
+  if(len >= 6 && digits / len > 0.7) score -= 16;
+  if(/(.)\1{4,}/.test(text)) score -= 8;
   return Math.round(score * 10) / 10;
 }
+function scoreEnglish(text){ return scoreText(text); }
 function estimateVigenere(text){
   var lettersOnly = text.toLowerCase().replace(/[^a-z]/g, "");
   if(lettersOnly.length < 40) return [];
@@ -325,35 +412,880 @@ function estimateVigenere(text){
   results.sort(function(a,b){ return b.score - a.score; });
   return results.slice(0, 3);
 }
-function analyze(text, vigKey){
+/* ===== 追加方式：キーボード系 ===== */
+var JIS_KANA = {
+  "1":"ぬ","2":"ふ","3":"あ","4":"う","5":"え","6":"お","7":"や","8":"ゆ","9":"よ","0":"わ","-":"ほ","^":"へ","\\":"ー",
+  "q":"た","w":"て","e":"い","r":"す","t":"か","y":"ん","u":"な","i":"に","o":"ら","p":"せ","@":"゛","[":"゜",
+  "a":"ち","s":"と","d":"し","f":"は","g":"き","h":"く","j":"ま","k":"の","l":"り",";":"れ",":":"け","]":"む",
+  "z":"つ","x":"さ","c":"そ","v":"ひ","b":"こ","n":"み","m":"も",",":"ね",".":"る","/":"め",
+  "Q":"た","W":"て","E":"ぃ","R":"す","T":"か","Y":"ん","U":"な","I":"に","O":"ら","P":"せ",
+  "A":"ち","S":"と","D":"し","F":"は","G":"き","H":"く","J":"ま","K":"の","L":"り",
+  "Z":"っ","X":"さ","C":"そ","V":"ひ","B":"こ","N":"み","M":"も",
+  "#":"ぁ","$":"ぅ","%":"ぇ","&":"ぉ","'":"ゃ","(":"ゅ",")":"ょ","~":"を","`":"ろ","_":"ろ","|":"ー","{":"゜","}":"む","+":"れ","*":"け","<":"、",">":"。","?":"・"," ":" ","　":"　","\n":"\n"
+};
+var DAKUTEN = {"か":"が","き":"ぎ","く":"ぐ","け":"げ","こ":"ご","さ":"ざ","し":"じ","す":"ず","せ":"ぜ","そ":"ぞ","た":"だ","ち":"ぢ","つ":"づ","て":"で","と":"ど","は":"ば","ひ":"び","ふ":"ぶ","へ":"べ","ほ":"ぼ","う":"ゔ"};
+var HANDAKUTEN = {"は":"ぱ","ひ":"ぴ","ふ":"ぷ","へ":"ぺ","ほ":"ぽ"};
+function jisKanaDecode(text){
+  var chars = Array.from(text);
+  var mappable = 0, letters = 0;
+  chars.forEach(function(ch){
+    if(JIS_KANA[ch] !== undefined) mappable++;
+    if(/[a-z]/i.test(ch)) letters++;
+  });
+  if(letters < 1 || mappable / Math.max(1, chars.length) < 0.75) return null;
+  var out = [];
+  chars.forEach(function(ch){
+    var k = JIS_KANA[ch];
+    if(k === "゛" || k === "゜"){
+      var prev = out[out.length - 1];
+      var table = k === "゛" ? DAKUTEN : HANDAKUTEN;
+      if(prev && table[prev]) out[out.length - 1] = table[prev];
+      else out.push(k);
+    }else if(k !== undefined) out.push(k);
+    else out.push(ch);
+  });
+  return out.join("");
+}
+var KANA_TO_JIS = {};
+Object.keys(JIS_KANA).forEach(function(key){
+  var kana = JIS_KANA[key];
+  if(kana === " " || kana === "　" || kana === "\n") return;
+  if(!KANA_TO_JIS[kana] || /^[a-z0-9]$/.test(key)) KANA_TO_JIS[kana] = key;
+});
+Object.keys(DAKUTEN).forEach(function(base){
+  if(KANA_TO_JIS[base]) KANA_TO_JIS[DAKUTEN[base]] = KANA_TO_JIS[base] + "@";
+});
+Object.keys(HANDAKUTEN).forEach(function(base){
+  if(KANA_TO_JIS[base]) KANA_TO_JIS[HANDAKUTEN[base]] = KANA_TO_JIS[base] + "[";
+});
+KANA_TO_JIS["ー"] = "\\";
+KANA_TO_JIS["、"] = "<";
+KANA_TO_JIS["。"] = ">";
+function jisKanaEncode(text){
+  if(!/[぀-ヿ]/.test(text)) return null;
+  var out = "", converted = 0, total = 0;
+  Array.from(text).forEach(function(ch){
+    if(ch === " " || ch === "　"){ out += " "; return; }
+    total++;
+    var hira = ch.replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    if(KANA_TO_JIS[hira]){ out += KANA_TO_JIS[hira]; converted++; }
+    else out += ch;
+  });
+  return converted >= 2 && converted / Math.max(1, total) >= 0.6 ? out : null;
+}
+var KEY_ROWS = ["`1234567890-=","qwertyuiop[]\\","asdfghjkl;'","zxcvbnm,./"];
+function neighborShift(text, dir){
+  var map = {};
+  KEY_ROWS.forEach(function(row){
+    for(var i = 0; i < row.length; i++){
+      var j = i + dir;
+      if(j >= 0 && j < row.length) map[row[i]] = row[j];
+    }
+  });
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var lower = ch.toLowerCase();
+    if(map[lower]){
+      changed++;
+      return ch === lower ? map[lower] : map[lower].toUpperCase();
+    }
+    return ch;
+  }).join("");
+  return changed >= 3 ? out : null;
+}
+var US_TO_JIS_SYMBOL = {"@":'"',"^":"&","&":"'","*":"(","(" :")",")":"~","_":"=","=":"^","+":"~","[":"@","{":"`","]":"[","}":"{",":":"+","'":":",'"':"*","\\":"]","|":"}"};
+var JIS_TO_US_SYMBOL = {};
+Object.keys(US_TO_JIS_SYMBOL).forEach(function(k){
+  if(!JIS_TO_US_SYMBOL[US_TO_JIS_SYMBOL[k]]) JIS_TO_US_SYMBOL[US_TO_JIS_SYMBOL[k]] = k;
+});
+function symbolLayoutConvert(text, map){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    if(map[ch]){ changed++; return map[ch]; }
+    return ch;
+  }).join("");
+  return changed >= 1 ? out : null;
+}
+var QWERTY_TO_DVORAK = {"q":"'","w":",","e":".","r":"p","t":"y","y":"f","u":"g","i":"c","o":"r","p":"l","[":"/","]":"=","a":"a","s":"o","d":"e","f":"u","g":"i","h":"d","j":"h","k":"t","l":"n",";":"s","'":"-","z":";","x":"q","c":"j","v":"k","b":"x","n":"b","m":"m",",":"w",".":"v","/":"z","-":"[","=":"]"};
+var DVORAK_TO_QWERTY = {};
+Object.keys(QWERTY_TO_DVORAK).forEach(function(k){ DVORAK_TO_QWERTY[QWERTY_TO_DVORAK[k]] = k; });
+function layoutConvert(text, map){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var lower = ch.toLowerCase();
+    if(map[lower] !== undefined){
+      changed++;
+      return ch === lower ? map[lower] : map[lower].toUpperCase();
+    }
+    return ch;
+  }).join("");
+  return changed >= 3 ? out : null;
+}
+
+/* ===== ローマ字⇔かな ===== */
+var ROMAJI_TABLE = {
+  "a":"あ","i":"い","u":"う","e":"え","o":"お",
+  "ka":"か","ki":"き","ku":"く","ke":"け","ko":"こ","ga":"が","gi":"ぎ","gu":"ぐ","ge":"げ","go":"ご",
+  "sa":"さ","shi":"し","si":"し","su":"す","se":"せ","so":"そ","za":"ざ","ji":"じ","zi":"じ","zu":"ず","ze":"ぜ","zo":"ぞ",
+  "ta":"た","chi":"ち","ti":"ち","tsu":"つ","tu":"つ","te":"て","to":"と","da":"だ","di":"ぢ","du":"づ","de":"で","do":"ど",
+  "na":"な","ni":"に","nu":"ぬ","ne":"ね","no":"の",
+  "ha":"は","hi":"ひ","fu":"ふ","hu":"ふ","he":"へ","ho":"ほ","ba":"ば","bi":"び","bu":"ぶ","be":"べ","bo":"ぼ","pa":"ぱ","pi":"ぴ","pu":"ぷ","pe":"ぺ","po":"ぽ",
+  "ma":"ま","mi":"み","mu":"む","me":"め","mo":"も",
+  "ya":"や","yu":"ゆ","yo":"よ","ra":"ら","ri":"り","ru":"る","re":"れ","ro":"ろ","wa":"わ","wo":"を",
+  "kya":"きゃ","kyu":"きゅ","kyo":"きょ","gya":"ぎゃ","gyu":"ぎゅ","gyo":"ぎょ",
+  "sha":"しゃ","shu":"しゅ","sho":"しょ","sya":"しゃ","syu":"しゅ","syo":"しょ",
+  "ja":"じゃ","ju":"じゅ","jo":"じょ","jya":"じゃ","jyu":"じゅ","jyo":"じょ","zya":"じゃ","zyu":"じゅ","zyo":"じょ",
+  "cha":"ちゃ","chu":"ちゅ","cho":"ちょ","tya":"ちゃ","tyu":"ちゅ","tyo":"ちょ",
+  "nya":"にゃ","nyu":"にゅ","nyo":"にょ","hya":"ひゃ","hyu":"ひゅ","hyo":"ひょ",
+  "bya":"びゃ","byu":"びゅ","byo":"びょ","pya":"ぴゃ","pyu":"ぴゅ","pyo":"ぴょ",
+  "mya":"みゃ","myu":"みゅ","myo":"みょ","rya":"りゃ","ryu":"りゅ","ryo":"りょ",
+  "fa":"ふぁ","fi":"ふぃ","fe":"ふぇ","fo":"ふぉ","wi":"うぃ","we":"うぇ","va":"ゔぁ","vi":"ゔぃ","vu":"ゔ","ve":"ゔぇ","vo":"ゔぉ",
+  "xa":"ぁ","xi":"ぃ","xu":"ぅ","xe":"ぇ","xo":"ぉ","xya":"ゃ","xyu":"ゅ","xyo":"ょ","xtsu":"っ","xtu":"っ"
+};
+var KANA_TO_ROMAJI = {};
+Object.keys(ROMAJI_TABLE).forEach(function(k){
+  var kana = ROMAJI_TABLE[k];
+  if(!KANA_TO_ROMAJI[kana] || k.length < KANA_TO_ROMAJI[kana].length) KANA_TO_ROMAJI[kana] = k;
+});
+KANA_TO_ROMAJI["し"]="shi"; KANA_TO_ROMAJI["ち"]="chi"; KANA_TO_ROMAJI["つ"]="tsu"; KANA_TO_ROMAJI["ふ"]="fu"; KANA_TO_ROMAJI["じ"]="ji";
+function romajiToKana(text){
+  var lower = text.toLowerCase();
+  if(!/[a-z]/.test(lower)) return null;
+  var out = "", i = 0, converted = 0, letters = 0;
+  while(i < lower.length){
+    var ch = lower[i];
+    if(!/[a-z]/.test(ch)){ out += text[i]; i++; continue; }
+    letters++;
+    if(ch === "n" && (i + 1 >= lower.length || !/[aiueoy]/.test(lower[i + 1]))){
+      if(lower[i + 1] === "n" && /[aiueo]/.test(lower[i + 2] || "")){
+        out += "ん"; i++; converted++; continue;
+      }
+      out += "ん"; i++; converted++; continue;
+    }
+    if(i + 1 < lower.length && ch === lower[i + 1] && !"aiueon".includes(ch)){
+      out += "っ"; i++; converted++; continue;
+    }
+    if(lower.substr(i, 3) === "tch"){ out += "っ"; i++; converted++; continue; }
+    var matched = null;
+    for(var len = 3; len >= 1; len--){
+      var part = lower.substr(i, len);
+      if(ROMAJI_TABLE[part]){ matched = part; break; }
+    }
+    if(matched){
+      out += ROMAJI_TABLE[matched];
+      converted += matched.length;
+      i += matched.length;
+    }else{
+      out += text[i]; i++;
+    }
+  }
+  if(converted < 3 || converted / Math.max(1, letters) < 0.7) return null;
+  return out;
+}
+function kanaToRomaji(text){
+  if(!/[぀-ヿ]/.test(text)) return null;
+  var hira = text.replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+  var out = "", i = 0;
+  while(i < hira.length){
+    var two = hira.substr(i, 2), one = hira[i];
+    if(one === "っ"){
+      var next = KANA_TO_ROMAJI[hira.substr(i + 1, 2)] || KANA_TO_ROMAJI[hira[i + 1]] || "";
+      out += next ? next[0] : "";
+      i++; continue;
+    }
+    if(one === "ー"){ out += "-"; i++; continue; }
+    if(one === "ん"){ out += "n"; i++; continue; }
+    if(KANA_TO_ROMAJI[two]){ out += KANA_TO_ROMAJI[two]; i += 2; continue; }
+    if(KANA_TO_ROMAJI[one]){ out += KANA_TO_ROMAJI[one]; i++; continue; }
+    out += one; i++;
+  }
+  return out;
+}
+
+/* ===== 古典・置換系 ===== */
+function modInv(a, m){
+  for(var x = 1; x < m; x++) if((a * x) % m === 1) return x;
+  return null;
+}
+function affineDecrypt(text, a, b){
+  var inv = modInv(a, 26);
+  if(inv === null) return null;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var x = ch.charCodeAt(0) - base;
+    return String.fromCharCode(base + ((inv * (x - b)) % 26 + 26) % 26);
+  });
+}
+function affineEncrypt(text, a, b){
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var x = ch.charCodeAt(0) - base;
+    return String.fromCharCode(base + (a * x + b) % 26);
+  });
+}
+function rot47(text){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var code = ch.charCodeAt(0);
+    if(code >= 33 && code <= 126){
+      changed++;
+      return String.fromCharCode(33 + (code - 33 + 47) % 94);
+    }
+    return ch;
+  }).join("");
+  return changed >= 3 ? out : null;
+}
+var GOJUON = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+function kanaCaesar(text, shift){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var isKata = /[ァ-ヶ]/.test(ch);
+    var hira = isKata ? String.fromCharCode(ch.charCodeAt(0) - 0x60) : ch;
+    var idx = GOJUON.indexOf(hira);
+    if(idx === -1) return ch;
+    changed++;
+    var shifted = GOJUON[(idx + shift % GOJUON.length + GOJUON.length) % GOJUON.length];
+    return isKata ? String.fromCharCode(shifted.charCodeAt(0) + 0x60) : shifted;
+  }).join("");
+  return changed >= 2 ? out : null;
+}
+var POLYBIUS_SQUARE = "abcdefghiklmnopqrstuvwxyz";
+function polybiusDecode(text){
+  var t = text.trim();
+  if(!/^[1-5\s,\-]+$/.test(t)) return null;
+  var digits = t.replace(/[^1-5]/g, "");
+  if(digits.length < 4 || digits.length % 2 !== 0) return null;
+  var out = "";
+  for(var i = 0; i < digits.length; i += 2){
+    var r = +digits[i] - 1, c = +digits[i + 1] - 1;
+    out += POLYBIUS_SQUARE[r * 5 + c];
+  }
+  return out;
+}
+function polybiusEncode(text){
+  var out = [];
+  text.toLowerCase().replace(/j/g, "i").split("").forEach(function(ch){
+    var idx = POLYBIUS_SQUARE.indexOf(ch);
+    if(idx !== -1) out.push(String(Math.floor(idx / 5) + 1) + String(idx % 5 + 1));
+    else if(ch === " ") out.push("/");
+  });
+  return out.join(" ");
+}
+function a1z26Decode(text){
+  var t = text.trim();
+  if(!/^[\d\s,\-]+$/.test(t)) return null;
+  var parts = t.split(/[\s,\-]+/).filter(Boolean);
+  if(parts.length < 3) return null;
+  var out = "";
+  for(var i = 0; i < parts.length; i++){
+    var n = parseInt(parts[i], 10);
+    if(isNaN(n) || n < 1 || n > 26) return null;
+    out += String.fromCharCode(96 + n);
+  }
+  return out;
+}
+function a1z26Encode(text){
+  return text.toLowerCase().split("").map(function(ch){
+    if(ch >= "a" && ch <= "z") return String(ch.charCodeAt(0) - 96);
+    return ch === " " ? "/" : "";
+  }).filter(Boolean).join("-");
+}
+var BACON_ALPHABET = "abcdefghiklmnopqrstuwxyz";
+function baconDecode(text){
+  var t = text.trim().toUpperCase();
+  if(!/^[AB\s]+$/.test(t)) return null;
+  var groups = t.replace(/\s+/g, "");
+  if(groups.length < 5 || groups.length % 5 !== 0) return null;
+  var out = "";
+  for(var i = 0; i < groups.length; i += 5){
+    var idx = parseInt(groups.substr(i, 5).replace(/A/g, "0").replace(/B/g, "1"), 2);
+    if(idx >= BACON_ALPHABET.length) return null;
+    out += BACON_ALPHABET[idx];
+  }
+  return out;
+}
+function baconEncode(text){
+  return text.toLowerCase().replace(/j/g, "i").replace(/v/g, "u").split("").map(function(ch){
+    var idx = BACON_ALPHABET.indexOf(ch);
+    if(idx === -1) return ch === " " ? "/" : "";
+    return idx.toString(2).padStart(5, "0").replace(/0/g, "A").replace(/1/g, "B");
+  }).filter(Boolean).join(" ");
+}
+function playfairSquare(key){
+  var seen = {}, sq = "";
+  (key.toLowerCase().replace(/j/g, "i") + "abcdefghiklmnopqrstuvwxyz").split("").forEach(function(ch){
+    if(ch >= "a" && ch <= "z" && !seen[ch]){ seen[ch] = true; sq += ch; }
+  });
+  return sq;
+}
+function playfair(text, key, decrypt){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var sq = playfairSquare(k);
+  var letters = text.toLowerCase().replace(/j/g, "i").replace(/[^a-z]/g, "");
+  if(letters.length < 2) return null;
+  var pairs = [];
+  if(decrypt){
+    if(letters.length % 2 !== 0) letters += "x";
+    for(var i = 0; i < letters.length; i += 2) pairs.push([letters[i], letters[i + 1]]);
+  }else{
+    var j = 0;
+    while(j < letters.length){
+      var a = letters[j], b = letters[j + 1] || "x";
+      if(a === b){ b = "x"; j += 1; }else j += 2;
+      pairs.push([a, b]);
+    }
+  }
+  var dir = decrypt ? -1 : 1;
+  return pairs.map(function(pair){
+    var i1 = sq.indexOf(pair[0]), i2 = sq.indexOf(pair[1]);
+    var r1 = Math.floor(i1 / 5), c1 = i1 % 5, r2 = Math.floor(i2 / 5), c2 = i2 % 5;
+    if(r1 === r2){
+      c1 = (c1 + dir + 5) % 5; c2 = (c2 + dir + 5) % 5;
+    }else if(c1 === c2){
+      r1 = (r1 + dir + 5) % 5; r2 = (r2 + dir + 5) % 5;
+    }else{
+      var tmp = c1; c1 = c2; c2 = tmp;
+    }
+    return sq[r1 * 5 + c1] + sq[r2 * 5 + c2];
+  }).join("");
+}
+function beaufort(text, key){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var i = 0;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var p = ch.charCodeAt(0) - base;
+    var kv = k.charCodeAt(i % k.length) - 97;
+    i++;
+    return String.fromCharCode(base + ((kv - p) % 26 + 26) % 26);
+  });
+}
+function autokeyDecrypt(text, key){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var stream = k.split("").map(function(ch){ return ch.charCodeAt(0) - 97; });
+  var idx = 0;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var c = ch.charCodeAt(0) - base;
+    var p = ((c - stream[idx]) % 26 + 26) % 26;
+    stream.push(p);
+    idx++;
+    return String.fromCharCode(base + p);
+  });
+}
+function autokeyEncrypt(text, key){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var stream = k.split("").map(function(ch){ return ch.charCodeAt(0) - 97; });
+  var idx = 0;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var p = ch.charCodeAt(0) - base;
+    var c = (p + stream[idx]) % 26;
+    stream.push(p);
+    idx++;
+    return String.fromCharCode(base + c);
+  });
+}
+
+/* ===== 転置系 ===== */
+function railFenceDecrypt(text, rails){
+  var chars = Array.from(text);
+  if(rails < 2 || chars.length < rails) return null;
+  var pattern = [], rail = 0, dir = 1;
+  for(var i = 0; i < chars.length; i++){
+    pattern.push(rail);
+    if(rail === 0) dir = 1;
+    else if(rail === rails - 1) dir = -1;
+    rail += dir;
+  }
+  var counts = new Array(rails).fill(0);
+  pattern.forEach(function(r){ counts[r]++; });
+  var rows = [], pos = 0;
+  counts.forEach(function(cnt){
+    rows.push(chars.slice(pos, pos + cnt));
+    pos += cnt;
+  });
+  var idx = new Array(rails).fill(0);
+  return pattern.map(function(r){ return rows[r][idx[r]++]; }).join("");
+}
+function railFenceEncrypt(text, rails){
+  var rows = Array.from({length: rails}, function(){ return []; });
+  var rail = 0, dir = 1;
+  Array.from(text).forEach(function(ch){
+    rows[rail].push(ch);
+    if(rail === 0) dir = 1;
+    else if(rail === rails - 1) dir = -1;
+    rail += dir;
+  });
+  return rows.map(function(r){ return r.join(""); }).join("");
+}
+function columnarDecrypt(text, order){
+  var cols = order.length;
+  var chars = Array.from(text);
+  var rows = Math.ceil(chars.length / cols);
+  var colLens = [];
+  for(var c = 0; c < cols; c++){
+    colLens.push(rows - (c >= chars.length % cols && chars.length % cols !== 0 ? 1 : 0));
+    if(chars.length % cols === 0) colLens[c] = rows;
+  }
+  var columns = new Array(cols), pos = 0;
+  order.forEach(function(colIdx){
+    columns[colIdx] = chars.slice(pos, pos + colLens[colIdx]);
+    pos += colLens[colIdx];
+  });
+  var out = "";
+  for(var r = 0; r < rows; r++){
+    for(var cc = 0; cc < cols; cc++){
+      if(columns[cc][r] !== undefined) out += columns[cc][r];
+    }
+  }
+  return out;
+}
+function permutations(arr){
+  if(arr.length <= 1) return [arr];
+  var out = [];
+  arr.forEach(function(v, i){
+    var rest = arr.slice(0, i).concat(arr.slice(i + 1));
+    permutations(rest).forEach(function(p){ out.push([v].concat(p)); });
+  });
+  return out;
+}
+
+/* ===== 符号化系 ===== */
+var BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32Decode(text){
+  var t = text.trim().toUpperCase().replace(/[\s\-]+/g, "").replace(/=+$/, "");
+  if(t.length < 8 || !/^[A-Z2-7]+$/.test(t)) return null;
+  var bits = 0, value = 0, bytes = [];
+  for(var i = 0; i < t.length; i++){
+    value = (value << 5) | BASE32_ALPHABET.indexOf(t[i]);
+    bits += 5;
+    if(bits >= 8){
+      bytes.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  try{ return new TextDecoder("utf-8", {fatal:true}).decode(new Uint8Array(bytes)); }
+  catch(e){ return null; }
+}
+function base32Encode(text){
+  var bytes = new TextEncoder().encode(text);
+  var bits = 0, value = 0, out = "";
+  bytes.forEach(function(b){
+    value = (value << 8) | b; bits += 8;
+    while(bits >= 5){
+      out += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  });
+  if(bits > 0) out += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  while(out.length % 8 !== 0) out += "=";
+  return out;
+}
+function asciiCodesDecode(text){
+  var t = text.trim();
+  if(!/^[\d\s,\-]+$/.test(t)) return null;
+  var parts = t.split(/[\s,\-]+/).filter(Boolean);
+  if(parts.length < 3) return null;
+  var bytes = [];
+  for(var i = 0; i < parts.length; i++){
+    var n = parseInt(parts[i], 10);
+    if(isNaN(n) || n < 0 || n > 255) return null;
+    bytes.push(n);
+  }
+  try{ return new TextDecoder("utf-8", {fatal:true}).decode(new Uint8Array(bytes)); }
+  catch(e){ return null; }
+}
+function unicodeDecode(text){
+  var t = text.trim();
+  var matches = t.match(/U\+[0-9a-fA-F]{2,6}|\\u[0-9a-fA-F]{4}|&#x?[0-9a-fA-F]+;/g);
+  if(!matches || matches.length < 2) return null;
+  var out = t.replace(/\s+(?=U\+|\\u|&#)/g, "").replace(/U\+([0-9a-fA-F]{2,6})|\\u([0-9a-fA-F]{4})|&#x([0-9a-fA-F]+);|&#(\d+);/g,
+    function(m, a, b, c, d){
+      var code = parseInt(a || b || c || d, d ? 10 : 16);
+      try{ return String.fromCodePoint(code); }catch(e){ return m; }
+    });
+  return out !== t ? out : null;
+}
+var HTML_ENTITIES = {"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&apos;":"'","&nbsp;":" ","&copy;":"©","&reg;":"®","&hellip;":"…","&mdash;":"—","&ndash;":"–","&laquo;":"«","&raquo;":"»","&yen;":"¥","&hearts;":"♥","&star;":"★","&check;":"✓"};
+function htmlEntityDecode(text){
+  if(!/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/.test(text)) return null;
+  var changed = false;
+  var out = text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, function(m){
+    if(HTML_ENTITIES[m]){ changed = true; return HTML_ENTITIES[m]; }
+    var num = m.match(/^&#x([0-9a-fA-F]+);$/) || m.match(/^&#(\d+);$/);
+    if(num){
+      changed = true;
+      try{ return String.fromCodePoint(parseInt(num[1], m[2] === "x" ? 16 : 10)); }catch(e){ return m; }
+    }
+    return m;
+  });
+  return changed ? out : null;
+}
+function quotedPrintableDecode(text){
+  if(!/=[0-9a-fA-F]{2}/.test(text)) return null;
+  var bytes = [];
+  var t = text.replace(/=\r?\n/g, "");
+  for(var i = 0; i < t.length; i++){
+    if(t[i] === "=" && /^[0-9a-fA-F]{2}$/.test(t.substr(i + 1, 2))){
+      bytes.push(parseInt(t.substr(i + 1, 2), 16));
+      i += 2;
+    }else{
+      var encoded = new TextEncoder().encode(t[i]);
+      encoded.forEach(function(b){ bytes.push(b); });
+    }
+  }
+  try{ return new TextDecoder("utf-8", {fatal:true}).decode(new Uint8Array(bytes)); }
+  catch(e){ return null; }
+}
+function quotedPrintableEncode(text){
+  return Array.from(new TextEncoder().encode(text)).map(function(b){
+    if(b >= 33 && b <= 126 && b !== 61) return String.fromCharCode(b);
+    if(b === 32) return " ";
+    return "=" + b.toString(16).toUpperCase().padStart(2, "0");
+  }).join("");
+}
+function xorBruteForce(text){
+  var t = text.trim().replace(/[\s,]+/g, "");
+  if(t.length < 4 || t.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(t)) return [];
+  var bytes = [];
+  for(var i = 0; i < t.length; i += 2) bytes.push(parseInt(t.substr(i, 2), 16));
+  var results = [];
+  for(var key = 1; key < 256; key++){
+    var decoded = bytes.map(function(b){ return b ^ key; });
+    var printable = decoded.filter(function(b){ return b >= 32 && b <= 126; }).length;
+    if(printable / decoded.length < 0.9) continue;
+    var plain = decoded.map(function(b){ return String.fromCharCode(b); }).join("");
+    results.push({method:"XOR単一バイト（鍵 0x" + key.toString(16).toUpperCase().padStart(2, "0") + "）", result:plain, score:scoreText(plain) - 4});
+  }
+  results.sort(function(a,b){ return b.score - a.score; });
+  return results.slice(0, 3);
+}
+function wordReverse(text){
+  if(!/\s/.test(text.trim())) return null;
+  return text.trim().split(/\s+/).reverse().join(" ");
+}
+function eachWordReverse(text){
+  if(!/[a-z]/i.test(text)) return null;
+  return text.split(/(\s+)/).map(function(part){
+    return /^\s+$/.test(part) ? part : reverseText(part);
+  }).join("");
+}
+/* ===== 文字を抜く・取り出す系 ===== */
+function extractEvery(text, n, offset){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length > 1){
+    var joined = words.map(function(w){
+      return Array.from(w).filter(function(_, i){ return i % n === offset; }).join("");
+    }).join(" ");
+    return joined.replace(/\s/g, "").length >= 2 ? joined : null;
+  }
+  var chars = Array.from(text);
+  if(chars.length < n + 1) return null;
+  var out = chars.filter(function(_, i){ return i % n === offset; }).join("");
+  return out.length >= 2 ? out : null;
+}
+function removeEvery(text, n, offset){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length > 1){
+    var joined = words.map(function(w){
+      return Array.from(w).filter(function(_, i){ return i % n !== offset; }).join("");
+    }).join(" ");
+    return joined.replace(/\s/g, "").length >= 2 ? joined : null;
+  }
+  var chars = Array.from(text);
+  if(chars.length < n + 1) return null;
+  var out = chars.filter(function(_, i){ return i % n !== offset; }).join("");
+  return out.length >= 2 ? out : null;
+}
+function removeVowels(text){
+  if(!/[aeiouAEIOUあいうえおアイウエオ]/.test(text)) return null;
+  return text.replace(/[aeiouAEIOUあいうえおアイウエオ]/g, "");
+}
+function removeConsonants(text){
+  if(!/[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/.test(text)) return null;
+  return text.replace(/[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/g, "");
+}
+function wordInitials(text){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length < 3) return null;
+  return words.map(function(w){ return Array.from(w)[0]; }).join("");
+}
+function wordFinals(text){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length < 3) return null;
+  return words.map(function(w){ var a = Array.from(w); return a[a.length - 1]; }).join("");
+}
+function stripWordEdges(text, mode){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length < 2) return null;
+  var out = words.map(function(w){
+    var a = Array.from(w);
+    if(mode === "first") return a.slice(1).join("");
+    if(mode === "last") return a.slice(0, -1).join("");
+    return a.slice(1, -1).join("");
+  }).join(" ");
+  return out.trim() ? out : null;
+}
+function dedupeConsecutive(text){
+  var out = Array.from(text).filter(function(ch, i, arr){ return i === 0 || ch !== arr[i - 1]; }).join("");
+  return out !== text ? out : null;
+}
+function dedupeAll(text){
+  var seen = {}, out = "";
+  Array.from(text).forEach(function(ch){
+    if(!seen[ch]){ seen[ch] = true; out += ch; }
+  });
+  return out !== text && out.length >= 2 ? out : null;
+}
+function removeSpecified(text, chars){
+  if(!chars) return null;
+  var set = {};
+  Array.from(chars).forEach(function(ch){ set[ch] = true; });
+  var out = Array.from(text).filter(function(ch){ return !set[ch]; }).join("");
+  return out !== text && out.length >= 1 ? out : null;
+}
+function extractClass(text, regex){
+  var out = Array.from(text).filter(function(ch){ return regex.test(ch); }).join("");
+  return out.length >= 2 && out !== text ? out : null;
+}
+
+/* ===== 組み合わせ解析（ビームサーチ） ===== */
+function beamTransforms(){
+  var list = [
+    {name:"JISかな配列", fn:function(t){ return (t.match(/[a-z]/gi) || []).length >= 3 ? jisKanaDecode(t) : null; }, bonus:6},
+    {name:"ローマ字→かな", fn:romajiToKana, bonus:4},
+    {name:"かな→ローマ字", fn:kanaToRomaji, bonus:0},
+    {name:"キーボード左のキー", fn:function(t){ return neighborShift(t, -1); }, bonus:0},
+    {name:"キーボード右のキー", fn:function(t){ return neighborShift(t, 1); }, bonus:0},
+    {name:"Dvorak→QWERTY", fn:function(t){ return layoutConvert(t, DVORAK_TO_QWERTY); }, bonus:0},
+    {name:"QWERTY→Dvorak", fn:function(t){ return layoutConvert(t, QWERTY_TO_DVORAK); }, bonus:0},
+    {name:"アトバシュ", fn:atbash, bonus:0},
+    {name:"ROT47", fn:rot47, bonus:0},
+    {name:"逆順", fn:reverseText, bonus:0},
+    {name:"単語順逆転", fn:wordReverse, bonus:-10},
+    {name:"各単語逆順", fn:eachWordReverse, bonus:-10},
+    {name:"Base64", fn:b64Decode, bonus:6},
+    {name:"Base32", fn:base32Decode, bonus:6},
+    {name:"16進数", fn:hexDecode, bonus:6},
+    {name:"2進数", fn:binaryDecode, bonus:6},
+    {name:"モールス", fn:morseDecode, bonus:8},
+    {name:"URLデコード", fn:urlDecode, bonus:6},
+    {name:"ASCIIコード", fn:asciiCodesDecode, bonus:6},
+    {name:"Unicode", fn:unicodeDecode, bonus:6},
+    {name:"HTML実体参照", fn:htmlEntityDecode, bonus:6},
+    {name:"quoted-printable", fn:quotedPrintableDecode, bonus:6},
+    {name:"ポリュビオス", fn:polybiusDecode, bonus:6},
+    {name:"A1Z26", fn:a1z26Decode, bonus:6},
+    {name:"ベーコン", fn:baconDecode, bonus:10},
+    {name:"母音を抜く", fn:removeVowels, bonus:-8},
+    {name:"子音を抜く", fn:removeConsonants, bonus:-8},
+    {name:"頭文字だけ", fn:wordInitials, bonus:-8},
+    {name:"末尾文字だけ", fn:wordFinals, bonus:-8},
+    {name:"各単語の最初を抜く", fn:function(t){ return stripWordEdges(t, "first"); }, bonus:-8},
+    {name:"各単語の最後を抜く", fn:function(t){ return stripWordEdges(t, "last"); }, bonus:-8},
+    {name:"重複連続をまとめる", fn:dedupeConsecutive, bonus:-8}
+  ];
+  for(var s = 1; s < 26; s++){
+    (function(shift){
+      list.push({name:"シーザー" + shift + "文字戻し", fn:function(t){ return /[a-z]/i.test(t) ? caesar(t, -shift) : null; }, bonus:0});
+    })(s);
+  }
+  for(var n = 2; n <= 5; n++){
+    for(var off = 0; off < n; off++){
+      (function(nn, oo){
+        list.push({name:nn + "文字ごとに取り出す（" + (oo + 1) + "文字目から）", fn:function(t){ return extractEvery(t, nn, oo); }, bonus:-10});
+        list.push({name:nn + "文字ごとに抜く（" + (oo + 1) + "文字目から）", fn:function(t){ return removeEvery(t, nn, oo); }, bonus:-10});
+      })(n, off);
+    }
+  }
+  return list;
+}
+function beamSearch(text){
+  var chars = Array.from(text);
+  if(chars.length < 4 || chars.length > 1000) return [];
+  var transforms = beamTransforms();
+  var width = chars.length > 300 ? 6 : 12;
+  var maxDepth = 3;
+  var seen = {};
+  seen[text] = true;
+  var beam = [{text:text, path:[], score:scoreText(text)}];
+  var found = [];
+  for(var depth = 1; depth <= maxDepth; depth++){
+    var next = [];
+    beam.forEach(function(state){
+      transforms.forEach(function(tr){
+        var result;
+        try{ result = tr.fn(state.text); }catch(e){ result = null; }
+        if(!result || result === state.text || seen[result]) return;
+        seen[result] = true;
+        var sc = Math.round((scoreText(result) + (tr.bonus || 0) - depth * 9) * 10) / 10;
+        var entry = {text:result, path:state.path.concat([tr.name]), score:sc};
+        next.push(entry);
+        if(depth >= 2) found.push(entry);
+      });
+    });
+    if(!next.length) break;
+    next.sort(function(a,b){ return b.score - a.score; });
+    beam = next.slice(0, width);
+  }
+  found.sort(function(a,b){ return b.score - a.score; });
+  return found.slice(0, 12).map(function(e){
+    return {method:"組み合わせ：" + e.path.join(" → "), result:e.text, score:e.score};
+  });
+}
+function analyze(text, vigKey, removeChars){
   var cands = [];
   function add(method, result, bonus){
     if(result === null || result === undefined || result === "" || result === text) return;
-    cands.push({method:method, result:result, score:scoreEnglish(result) + (bonus || 0)});
+    cands.push({method:method, result:result, score:Math.round((scoreText(result) + (bonus || 0)) * 10) / 10});
   }
+  function addTop(list, count){
+    list.sort(function(a,b){ return b.score - a.score; });
+    list.slice(0, count).forEach(function(c){ cands.push(c); });
+  }
+
+  /* キーボード系 */
+  if((text.match(/[a-z]/gi) || []).length >= 3 && !baconDecode(text)) add("JISかな配列（英字キー→かな）", jisKanaDecode(text), 9);
+  add("JISかな配列（かな→英字キー）", jisKanaEncode(text), -6);
+  add("ローマ字→かな変換", romajiToKana(text), 16);
+  add("かな→ローマ字変換", kanaToRomaji(text), -14);
+  add("キーボード右ずらし戻し（左のキー）", neighborShift(text, -1));
+  add("キーボード左ずらし戻し（右のキー）", neighborShift(text, 1));
+  add("JIS/US記号位置変換（US→JIS）", symbolLayoutConvert(text, US_TO_JIS_SYMBOL), 1);
+  add("JIS/US記号位置変換（JIS→US）", symbolLayoutConvert(text, JIS_TO_US_SYMBOL), 1);
+  add("Dvorak→QWERTY変換", layoutConvert(text, DVORAK_TO_QWERTY));
+  add("QWERTY→Dvorak変換", layoutConvert(text, QWERTY_TO_DVORAK));
+
+  /* 古典・置換系 */
   for(var s = 1; s < 26; s++){
     add(s === 13 ? "ROT13（シーザー13）" : "シーザー暗号（" + s + "文字戻し）", caesar(text, -s));
   }
   add("アトバシュ", atbash(text));
+  add("ROT47", rot47(text));
+  var affineList = [];
+  [1,3,5,7,9,11,15,17,19,21,23,25].forEach(function(a){
+    for(var b = 0; b < 26; b++){
+      if(a === 1) continue;
+      var plain = affineDecrypt(text, a, b);
+      if(plain && plain !== text){
+        affineList.push({
+          method:(b === 0 ? "乗算暗号" : "アフィン暗号") + "（a=" + a + ", b=" + b + "）",
+          result:plain,
+          score:Math.round((scoreText(plain) - 3) * 10) / 10
+        });
+      }
+    }
+  });
+  addTop(affineList, 4);
+  if(/[぀-ヿ]/.test(text)){
+    var kanaList = [];
+    for(var ks = 1; ks < GOJUON.length; ks++){
+      var kp = kanaCaesar(text, -ks);
+      if(kp) kanaList.push({method:"かなシーザー（五十音" + ks + "文字戻し）", result:kp, score:Math.round((scoreText(kp) - 2) * 10) / 10});
+    }
+    addTop(kanaList, 5);
+  }
+  add("ポリュビオス方陣／タップコード", polybiusDecode(text), 7);
+  add("A1Z26（数字→英字）", a1z26Decode(text), 7);
+  add("ベーコン暗号", baconDecode(text), 20);
   add("逆順", reverseText(text));
-  add("Base64デコード", b64Decode(text), 4);
-  add("16進数デコード", hexDecode(text), 4);
-  add("2進数デコード", binaryDecode(text), 4);
-  add("モールス信号デコード", morseDecode(text), 6);
-  add("URLデコード", urlDecode(text), 4);
+  add("単語の順序を逆転", wordReverse(text), -14);
+  add("各単語を逆順", eachWordReverse(text), -5);
+
+  /* 転置系 */
+  for(var rails = 2; rails <= 5; rails++){
+    add("レールフェンス（" + rails + "段）", railFenceDecrypt(text, rails), -2);
+  }
+  if(Array.from(text).length >= 8 && Array.from(text).length <= 400){
+    var colList = [];
+    for(var keyLen = 2; keyLen <= 6; keyLen++){
+      var base = [];
+      for(var ci = 0; ci < keyLen; ci++) base.push(ci);
+      permutations(base).forEach(function(order){
+        if(order.every(function(v, i){ return v === i; })) return;
+        var plain = columnarDecrypt(text, order);
+        colList.push({
+          method:"列転置（鍵長" + keyLen + "・順序" + order.map(function(v){ return v + 1; }).join("-") + "）",
+          result:plain,
+          score:Math.round((scoreText(plain) - 20 - keyLen) * 10) / 10
+        });
+      });
+    }
+    addTop(colList, 3);
+  }
+
+  /* 符号化系 */
+  add("Base64デコード", b64Decode(text), 6);
+  add("Base32デコード", base32Decode(text), 6);
+  add("16進数デコード", hexDecode(text), 6);
+  add("2進数デコード", binaryDecode(text), 6);
+  add("モールス信号デコード", morseDecode(text), 8);
+  add("URLデコード", urlDecode(text), 6);
+  var onceDecoded = urlDecode(text);
+  if(onceDecoded) add("URL二重デコード", urlDecode(onceDecoded), 5);
+  add("ASCIIコード列デコード", asciiCodesDecode(text), 6);
+  add("Unicodeコードポイントデコード", unicodeDecode(text), 6);
+  add("HTML実体参照デコード", htmlEntityDecode(text), 6);
+  add("quoted-printableデコード", quotedPrintableDecode(text), 6);
+  xorBruteForce(text).forEach(function(c){ cands.push(c); });
+
+  /* 鍵つき系 */
   if(vigKey && vigKey.replace(/[^a-z]/gi, "")){
-    add("ヴィジュネル暗号（鍵：" + vigKey.toUpperCase() + "）", vigenere(text, vigKey, true), 8);
+    add("ヴィジュネル暗号（鍵：" + vigKey.toUpperCase() + "）", vigenere(text, vigKey, true), 10);
+    add("ボーフォート暗号（鍵：" + vigKey.toUpperCase() + "）", beaufort(text, vigKey), 8);
+    add("オートキー暗号（鍵：" + vigKey.toUpperCase() + "）", autokeyDecrypt(text, vigKey), 8);
+    add("プレイフェア暗号（鍵：" + vigKey.toUpperCase() + "）", playfair(text, vigKey, true), 8);
   }else{
     estimateVigenere(text).forEach(function(r){ cands.push(r); });
   }
-  var seen = {};
-  cands = cands.filter(function(c){
-    if(seen[c.result]) return false;
-    seen[c.result] = true;
-    return true;
+
+
+  /* 文字を抜く・取り出す系 */
+  for(var en = 2; en <= 5; en++){
+    for(var eo = 0; eo < en; eo++){
+      add(en + "文字ごとに取り出す（" + (eo + 1) + "文字目から）", extractEvery(text, en, eo), -12);
+      add(en + "文字ごとに抜く（" + (eo + 1) + "文字目から）", removeEvery(text, en, eo), -12);
+    }
+  }
+  add("奇数番目だけ取り出す", extractEvery(text, 2, 0), -10);
+  add("偶数番目だけ取り出す", extractEvery(text, 2, 1), -10);
+  add("母音を抜く", removeVowels(text), -10);
+  add("子音を抜く", removeConsonants(text), -10);
+  add("各単語の頭文字だけ", wordInitials(text), -10);
+  add("各単語の末尾文字だけ", wordFinals(text), -10);
+  add("各単語の最初の文字を抜く", stripWordEdges(text, "first"), -10);
+  add("各単語の最後の文字を抜く", stripWordEdges(text, "last"), -10);
+  add("各単語の最初と最後を抜く", stripWordEdges(text, "both"), -10);
+  add("重複した連続文字を1つにまとめる", dedupeConsecutive(text), -10);
+  add("重複文字をすべて1つにまとめる", dedupeAll(text), -14);
+  add("大文字だけ取り出す", extractClass(text, /[A-Z]/), -10);
+  add("小文字だけ取り出す", extractClass(text, /[a-z]/), -10);
+  add("数字だけ取り出す", extractClass(text, /[0-9]/), -10);
+  add("英字だけ取り出す", extractClass(text, /[a-zA-Z]/), -10);
+  if(removeChars) add("指定文字「" + removeChars + "」を抜く", removeSpecified(text, removeChars), 4);
+
+  /* 組み合わせ解析（ビームサーチ、2〜3段階） */
+  beamSearch(text).forEach(function(c){ cands.push(c); });
+
+  /* 重複統合：同じ復号結果は方式名をまとめる */
+  var byResult = {}, merged = [];
+  cands.forEach(function(c){
+    if(byResult[c.result]){
+      var existing = byResult[c.result];
+      if(existing.method.indexOf(c.method) === -1) existing.method += "／" + c.method;
+      if(c.score > existing.score) existing.score = c.score;
+    }else{
+      byResult[c.result] = c;
+      merged.push(c);
+    }
   });
-  cands.sort(function(a,b){ return b.score - a.score; });
-  return cands;
+  merged.sort(function(a,b){ return b.score - a.score; });
+  return merged;
 }
 
 var cipherText = document.getElementById("cipherText");
@@ -383,23 +1315,26 @@ function renderCandidates(){
     showAllBtn.style.display = "none";
     return;
   }
-  var limit = showAll ? lastCandidates.length : Math.min(10, lastCandidates.length);
+  var limit = showAll ? lastCandidates.length : Math.min(8, lastCandidates.length);
   for(var i = 0; i < limit; i++){
     (function(c, idx){
       var div = document.createElement("div");
       div.className = "cand" + (idx === 0 ? " top" : "");
       var head = document.createElement("div"); head.className = "cand-head";
-      var m = document.createElement("span"); m.className = "method"; m.textContent = (idx + 1) + ". " + c.method;
+      var m = document.createElement("span"); m.className = "method"; m.textContent = c.method;
       var sc = document.createElement("span"); sc.className = "score"; sc.textContent = "スコア " + c.score;
       var cp = document.createElement("button"); cp.className = "copy"; cp.type = "button"; cp.textContent = "コピー";
       cp.addEventListener("click", function(){ copyText(c.result, cp); });
+      var rk = document.createElement("span"); rk.className = "rank"; rk.textContent = (idx + 1) + "位";
+      head.appendChild(rk);
+      if(idx === 0){ var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "最有力候補"; head.appendChild(bd); }
       head.appendChild(m); head.appendChild(sc); head.appendChild(cp);
       var r = document.createElement("div"); r.className = "result"; r.textContent = c.result;
       div.appendChild(head); div.appendChild(r);
       candidatesEl.appendChild(div);
     })(lastCandidates[i], i);
   }
-  showAllBtn.style.display = lastCandidates.length > 10 && !showAll ? "flex" : "none";
+  showAllBtn.style.display = lastCandidates.length > 8 && !showAll ? "flex" : "none";
   showAllBtn.textContent = "候補をすべて表示（全" + lastCandidates.length + "件）";
 }
 function renderFreq(text){
@@ -480,7 +1415,7 @@ function updateSubPreview(){
 function runAnalyze(){
   var text = cipherText.value.trim();
   showAll = false;
-  lastCandidates = text ? analyze(text, document.getElementById("vigKey").value.trim()) : [];
+  lastCandidates = text ? analyze(text, document.getElementById("vigKey").value.trim(), document.getElementById("removeChars").value) : [];
   renderCandidates();
   renderFreq(text);
   buildSubstitution(text, true);
@@ -494,12 +1429,16 @@ document.getElementById("subClearBtn").addEventListener("click", function(){
 });
 
 var SAMPLES = [
+  {label:"JISかな配列", text:"byiaf pte"},
   {label:"シーザー暗号", text:"Wklv lv d vhfuhw phvvdjh. Phhw ph dw gdzq."},
-  {label:"ROT13", text:"Gur dhvpx oebja sbk whzcf bire gur ynml qbt."},
+  {label:"ローマ字", text:"konnichiha, kyou ha ii tenki desu ne."},
   {label:"モールス信号", text:".... . .-.. .-.. --- / .-- --- .-. .-.. -.."},
   {label:"Base64", text:"SGVsbG8sIHdvcmxkISBUaGlzIGlzIGEgc2VjcmV0IG1lc3NhZ2Uu"},
+  {label:"かなシーザー", text:"すうのとへ こょかへ おお にうこ でた"},
+  {label:"A1Z26", text:"8-5-12-12-15 23-15-18-12-4"},
   {label:"アトバシュ", text:"Gsrh rh z hvxivg nvhhztv."},
-  {label:"16進数", text:"48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21"}
+  {label:"16進数", text:"48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21"},
+  {label:"ベーコン暗号", text:"AABBB AABAA ABABA ABABA ABBAB"}
 ];
 var samplesEl = document.getElementById("samples");
 SAMPLES.forEach(function(s){
@@ -528,6 +1467,32 @@ document.getElementById("encryptBtn").addEventListener("click", function(){
   else if(method === "binary") out = binaryEncode(text);
   else if(method === "morse") out = morseEncode(text);
   else if(method === "url") out = encodeURIComponent(text);
+  else if(method === "jisKanaDecode") out = jisKanaDecode(text) || "変換できませんでした";
+  else if(method === "jisKanaEncode") out = jisKanaEncode(text) || "かなを入力してください";
+  else if(method === "romajiKana") out = romajiToKana(text) || "変換できませんでした";
+  else if(method === "kanaRomaji") out = kanaToRomaji(text) || "かなを入力してください";
+  else if(method === "neighborLeft") out = neighborShift(text, -1) || text;
+  else if(method === "neighborRight") out = neighborShift(text, 1) || text;
+  else if(method === "dvorakQwerty") out = layoutConvert(text, DVORAK_TO_QWERTY) || text;
+  else if(method === "qwertyDvorak") out = layoutConvert(text, QWERTY_TO_DVORAK) || text;
+  else if(method === "rot47") out = rot47(text) || text;
+  else if(method === "affine"){
+    var parts = param.split(",").map(function(v){ return parseInt(v, 10); });
+    out = affineEncrypt(text, parts[0] || 5, parts[1] || 0);
+  }
+  else if(method === "kanaCaesar") out = kanaCaesar(text, parseInt(param, 10) || 0) || "かなを入力してください";
+  else if(method === "railFence") out = railFenceEncrypt(text, Math.max(2, parseInt(param, 10) || 3));
+  else if(method === "polybius") out = polybiusEncode(text);
+  else if(method === "a1z26") out = a1z26Encode(text);
+  else if(method === "bacon") out = baconEncode(text);
+  else if(method === "playfair") out = playfair(text, param, false) || "鍵（英字）を入力してください";
+  else if(method === "beaufort") out = beaufort(text, param) || "鍵（英字）を入力してください";
+  else if(method === "autokey") out = autokeyEncrypt(text, param) || "鍵（英字）を入力してください";
+  else if(method === "base32") out = base32Encode(text);
+  else if(method === "asciiCodes") out = Array.from(new TextEncoder().encode(text)).join(" ");
+  else if(method === "unicodeCodes") out = Array.from(text).map(function(ch){ return "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"); }).join(" ");
+  else if(method === "htmlEntity") out = Array.from(text).map(function(ch){ return "&#" + ch.codePointAt(0) + ";"; }).join("");
+  else if(method === "quotedPrintable") out = quotedPrintableEncode(text);
   document.getElementById("encResult").value = out;
 });
 document.getElementById("encCopyBtn").addEventListener("click", function(){
