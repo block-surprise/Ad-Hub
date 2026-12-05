@@ -75,6 +75,11 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 .row2 .btn{flex:1;min-width:150px}
 .foot{text-align:center;color:#999;font-size:12px;padding:0 20px 32px;line-height:1.7}
 .foot a{color:#2563eb;text-decoration:none}
+.detail{font-size:13px;color:#475569;line-height:1.7;margin-top:8px;word-break:break-all}
+.status{font-size:14px;font-weight:bold;color:#1d4ed8;background:#eff6ff;border-radius:10px;padding:10px 12px;margin-top:12px;display:none;line-height:1.6}
+.diag{font-size:14px;line-height:1.8;color:#334155}
+.diag .guess{font-weight:bold;color:#1d4ed8}
+.btn:disabled{opacity:.55;cursor:wait}
 </style>
 </head>
 <body>
@@ -85,11 +90,11 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 
 <main class="wrap">
 <h1>暗号解析</h1>
-<p class="lead">暗号文を入れると、JISかな配列・キーボードずらし・ローマ字変換・シーザー暗号・アフィン暗号・かなシーザー・転置式・Base64・モールス信号・ヴィジュネル暗号など、幅広い方式とその組み合わせ（2〜3段階）で自動解析して、一番合ってそうな復号候補を一番上に表示します。入力した内容はブラウザの中だけで処理され、送信されません。</p>
+<p class="lead">暗号文を入れると、JISかな配列・キーボードずらし・ローマ字変換・シーザー暗号・アフィン暗号・かなシーザー・転置式・Base64・モールス信号・ヴィジュネル暗号など、幅広い方式とその組み合わせ（2〜3段階）に加え、鍵なし換字・ヴィジュネル・プレイフェア・列転置の本気ソルバーで自動解析して、一番合ってそうな復号候補を一番上に表示します。入力した内容はブラウザの中だけで処理され、送信されません。</p>
 
 <section class="panel">
 <h2>自動解析</h2>
-<p class="desc">サンプルを押すか、暗号文を貼り付けて「自動解析」を押してください。鍵が分かれば入力すると、ヴィジュネル・ボーフォート・オートキー・プレイフェア暗号も正確に復号できます（ヴィジュネルは鍵なしでも推定を試みます）。</p>
+<p class="desc">サンプルを押すか、暗号文を貼り付けて「自動解析」を押してください。鍵が分かれば入力すると正確に復号できます。鍵が分からなくても、換字式・ヴィジュネル・プレイフェア・列転置はソルバーが鍵を推定します。平文に入ってそうな単語（クリブ）が分かれば入力してください。</p>
 <label for="cipherText">暗号文</label>
 <textarea id="cipherText" rows="5" placeholder="ここに暗号文を入力してください"></textarea>
 <div class="keyrow">
@@ -101,9 +106,27 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 <label for="removeChars">抜きたい文字（任意）</label>
 <input type="text" id="removeChars" placeholder="例：x（入力した文字を全部抜く候補も出します）">
 </div>
+<div>
+<label for="cribText">既知平文・クリブ（任意）</label>
+<input type="text" id="cribText" placeholder="例：the / secret / こんにちは">
 </div>
+<div>
+<label for="depthSelect">解析の深さ</label>
+<select id="depthSelect">
+<option value="normal">通常（速い）</option>
+<option value="serious">本気（時間かかる）</option>
+</select>
+</div>
+</div>
+<div class="status" id="analyzeStatus" role="status"></div>
 <button class="btn" id="analyzeBtn" type="button">自動解析</button>
 <div class="samples" id="samples"></div>
+</section>
+
+<section class="panel">
+<h2>暗号タイプ診断</h2>
+<p class="desc">文字種・一致指数（IC）・エントロピーなどから、暗号の種類の見立てを表示します。</p>
+<div id="diagnosis"><p class="empty">まだ診断していません。</p></div>
 </section>
 
 <section class="panel">
@@ -1054,6 +1077,548 @@ function extractClass(text, regex){
   return out.length >= 2 && out !== text ? out : null;
 }
 
+
+/* ===== 本気解析ソルバー ===== */
+COMMON_WORDS = COMMON_WORDS.concat([" about "," above "," after "," again "," against "," almost "," alone "," along "," already "," also "," always "," among "," another "," answer "," any "," anyone "," anything "," around "," ask "," asked "," away "," back "," because "," become "," before "," began "," behind "," below "," between "," book "," both "," bring "," build "," busy "," buy "," car "," care "," carry "," catch "," cause "," center "," certain "," change "," city "," class "," clear "," close "," cold "," color "," common "," complete "," contain "," correct "," course "," cover "," create "," cross "," cry "," cut "," dark "," decide "," deep "," develop "," different "," door "," draw "," drive "," dry "," during "," early "," earth "," east "," easy "," eat "," edge "," enough "," even "," ever "," every "," example "," face "," fact "," fall "," family "," far "," farm "," fast "," father "," feel "," feet "," few "," field "," figure "," fill "," final "," fine "," finger "," finish "," fire "," fish "," five "," floor "," fly "," follow "," food "," foot "," form "," found "," four "," free "," friend "," front "," full "," game "," garden "," general "," girl "," give "," glass "," gold "," gone "," govern "," great "," green "," ground "," group "," grow "," half "," hand "," happen "," happy "," hard "," have "," head "," hear "," heart "," heavy "," help "," here "," high "," hold "," hole "," home "," horse "," hot "," hour "," house "," however "," huge "," human "," hundred "," idea "," inch "," include "," increase "," industry "," interest "," island "," job "," join "," joy "," jump "," just "," keep "," kind "," king "," knew "," know "," land "," language "," large "," last "," late "," laugh "," law "," lay "," lead "," learn "," leave "," left "," leg "," length "," less "," letter "," level "," lie "," life "," lift "," light "," line "," list "," listen "," little "," live "," long "," look "," love "," low "," machine "," main "," major "," make "," man "," many "," map "," mark "," material "," matter "," measure "," meet "," member "," men "," might "," mile "," milk "," mind "," minute "," miss "," modern "," moment "," money "," month "," more "," morning "," most "," mother "," motion "," mountain "," move "," much "," music "," must "," name "," nation "," natural "," near "," necessary "," need "," never "," new "," next "," night "," north "," note "," nothing "," notice "," noun "," now "," number "," object "," observe "," occur "," ocean "," off "," offer "," office "," often "," oh "," oil "," old "," once "," only "," open "," opposite "," order "," other "," our "," over "," own "," page "," pair "," paper "," paragraph "," parent "," part "," particular "," party "," pass "," pattern "," people "," perhaps "," period "," person "," phrase "," pick "," picture "," piece "," place "," plain "," plan "," plane "," planet "," play "," please "," plural "," point "," poor "," popular "," position "," possible "," power "," practice "," prepare "," present "," press "," pretty "," print "," probable "," problem "," process "," produce "," product "," proper "," property "," protect "," prove "," pull "," push "," put "," question "," quick "," quiet "," quite "," quotient "," race "," radio "," rail "," rain "," raise "," range "," rather "," reach "," read "," ready "," real "," reason "," receive "," record "," red "," region "," remember "," repeat "," reply "," represent "," rest "," result "," rich "," ride "," right "," ring "," rise "," river "," road "," rock "," roll "," room "," root "," rope "," rose "," round "," row "," rule "," run "," safe "," said "," sail "," same "," sand "," sat "," save "," saw "," say "," scale "," school "," science "," score "," sea "," search "," season "," seat "," second "," section "," seed "," seem "," segment "," select "," self "," sell "," send "," sense "," sent "," sentence "," separate "," serve "," set "," settle "," seven "," several "," shall "," shape "," share "," sharp "," she "," sheet "," shell "," shine "," ship "," shoe "," shop "," short "," should "," shout "," show "," side "," sight "," sign "," silent "," silver "," similar "," simple "," since "," sing "," sister "," sit "," six "," size "," skill "," skin "," sky "," slave "," sleep "," slip "," slow "," small "," smell "," smile "," snow "," so "," soft "," soil "," soldier "," solution "," solve "," some "," son "," song "," soon "," south "," space "," speak "," special "," speed "," spell "," spend "," spot "," spread "," spring "," square "," stand "," star "," start "," state "," station "," stay "," steam "," steel "," step "," stick "," still "," stone "," stood "," stop "," store "," story "," straight "," strange "," stream "," street "," string "," strong "," student "," study "," subject "," substance "," success "," such "," sudden "," suffix "," sugar "," suggest "," suit "," summer "," sun "," supply "," support "," surface "," surprise "," swim "," symbol "," system "," table "," tail "," take "," talk "," tall "," teach "," team "," tell "," temperature "," ten "," term "," test "," than "," thank "," that "," the "," their "," them "," then "," there "," these "," they "," thick "," thin "," thing "," think "," third "," this "," those "," though "," thought "," thousand "," three "," through "," throw "," thus "," tie "," time "," tiny "," tire "," to "," together "," told "," tone "," too "," tool "," top "," total "," touch "," toward "," town "," track "," trade "," train "," travel "," tree "," triangle "," trip "," truck "," true "," try "," tube "," turn "," two "," type "," under "," unit "," until "," up "," upon "," us "," use "," usual "," valley "," value "," various "," verb "," very "," view "," village "," visit "," voice "," vowel "," wait "," walk "," wall "," want "," war "," wash "," watch "," water "," wave "," way "," we "," wear "," weather "," week "," weight "," well "," went "," were "," west "," wheel "," when "," where "," which "," while "," white "," who "," whole "," whose "," why "," wide "," wife "," wild "," will "," win "," wind "," window "," wing "," winter "," wire "," wish "," with "," woman "," wonder "," wood "," word "," work "," world "," would "," write "," written "," wrong "," wrote "," yard "," year "," yellow "," yes "," yet "," you "," young "," your "]);
+COMMON_WORDS = Array.from(new Set(COMMON_WORDS));
+var COMMON_WORD_SET = {};
+COMMON_WORDS.forEach(function(w){ COMMON_WORD_SET[w.trim()] = true; });
+var BIGRAM_W = {th:10,he:9,in:7,er:7,an:7,re:6,on:6,at:6,en:6,nd:6,ti:6,es:6,or:6,te:6,of:6,ed:6,is:6,it:6,al:6,ar:6,st:6,to:6,nt:6,ng:5,se:5,ha:5,as:5,ou:5,io:5,le:5,ve:5,co:5,me:5,de:5,hi:5,ri:5,ro:5,ic:5,ne:5,ea:5,ra:5,ce:5,li:5,ch:5,ll:5,be:5,ma:5,si:5,om:5,ur:5,ca:5,el:5,ta:5,la:5,ns:5,di:5,fo:5,ho:5,pe:5,ec:4,pr:4,no:4,ct:4,us:4,ac:4,ot:4,il:4,tr:4,ly:4,nc:4,et:4,ut:4,ss:4,so:4,rs:4,un:4,lo:4,wa:4,ge:4,ie:4,wh:4,ki:4,sh:5,ts:4,ka:4,na:4,ni:4,su:4,ku:4,mo:4,ya:4,yo:4,wa:4,wo:4,ga:4,da:4,ba:4,pa:3,ja:3,ju:3,jo:3};
+var TRIGRAM_W = {the:14,and:11,ing:11,ent:10,ion:10,her:10,for:9,tha:9,nth:9,int:9,ere:9,tio:9,ter:9,est:9,ers:9,ati:8,hat:8,ate:8,all:8,eth:8,his:8,ver:8,him:8,res:8,ont:8,are:8,was:8,one:8,our:8,out:8,day:7,get:7,has:7,man:7,old:7,see:7,now:7,way:7,who:7,did:7,its:7,let:7,put:7,say:7,she:7,too:7,use:7,that:7,with:7,this:7,from:7,they:7,have:7,been:7,were:7,will:7,what:7,when:7,your:7,can:7,said:7,there:7,each:6,which:6,about:6,would:6,there:6,other:6,after:6,first:6,never:6,these:6,think:6,where:6,being:6,every:6,great:6,found:6,still:6,those:6,under:6,while:6,desu:8,masu:8,koto:8,mono:7,tame:6,wata:6,tash:6,ashi:6,anat:6,nata:6,kore:6,sore:6,are:6,koko:6,soko:6,doko:6,nani:6,dare:6,itsu:6,naze:6,totemo:6,suko:6,oshi:6,taku:6,usan:6,himi:6,imits:6,angou:6,kotae:6,mondai:6,tomo:6,dachi:6,gakkou:6,sensei:6,nihon:6,toukyou:6,suki:6,daijoubu:6,hontou:6,issho:6,jikan:6,basho:6,namae:6,shigoto:6,iku:6,kuru:6,miru:6,kiku:6,hanasu:6,omou:6,shiru:6,au:5,kau:6,taberu:6,nomu:6,tsukuru:6,tsukau:6,wakaru:6,dekiru:6,naru:6,suru:6,tai:6,hoshii:6,kedo:6,kara:7,made:7,yori:6,dake:6,shika:6,hodo:6,kurai:6,nagara:6,mitai:6,rashii:6,darou:6,deshou:6,yoroshiku:6,tanoshii:6,ureshii:6,oishii:6,kawaii:6,sugoi:6,honto:6,ashita:6,kyou:6,kinou:6,shi:6,chi:6,tsu:6,sha:6,shu:6,sho:6,cha:6,chu:6,cho:6,kya:5,kyu:5,kyo:5,nya:5,nyu:5,nyo:5,hya:5,hyu:5,hyo:5,mya:5,myu:5,myo:5,rya:5,ryu:5,ryo:5};
+var QUADGRAM_W = {tion:13,nthe:12,ther:12,here:11,athe:11,ered:10,ting:10,ence:10,ance:10,ment:10,ions:10,ally:10,ight:10,ation:10,ould:9,have:9,been:9,were:9,they:9,with:9,this:9,that:9,from:9,will:9,what:9,when:9,your:9,said:9,each:9,which:9,about:9,would:9,there:9,other:9,after:9,first:9,never:9,these:9,think:9,where:9,being:9,every:9,great:9,found:9,still:9,those:9,under:9,while:9,ough:8,augh:8,ness:8,less:8,able:8,ible:8,ful:8,ous:8,ive:8,ity:8,ies:8,ied:8,ing:8,ers:8,est:8,ally:8,ment:8,ness:8,ship:8,hood:8,ward:8,wise:8,like:8,over:8,back:8,down:8,into:8,upon:8,onto:8,within:8,without:8,between:8,through:8,desu:9,masu:9,koto:9,watashi:9,anata:9,konnichiha:10,arigatou:10,ohayou:9,konbanha:9,sayounara:9,oyasumi:9,sumimasen:9,onegai:8,kudasai:8,tomodachi:9,gakkou:8,sensei:8,nihon:8,toukyou:8,daijoubu:8,hontou:8,issho:8,jikan:8,basho:8,namae:8,shigoto:8,taberu:8,tsukuru:8,tsukau:8,wakaru:8,dekiru:8,hoshii:8,nagara:8,deshou:8,yoroshiku:8,tanoshii:8,ureshii:8,oishii:8,kawaii:8,ashita:8,kinou:8};
+function ngramMapFromWeights(obj, n){
+  var map = {};
+  Object.keys(obj).forEach(function(k){
+    if(k.length < n) return;
+    for(var i = 0; i + n <= k.length; i++){
+      var g = k.substr(i, n), code = 0;
+      for(var j = 0; j < n; j++) code = code * 26 + (g.charCodeAt(j) - 97);
+      if(!map[code] || obj[k] > map[code]) map[code] = obj[k];
+    }
+  });
+  return map;
+}
+var BIGRAM_MAP = ngramMapFromWeights(BIGRAM_W, 2);
+var TRIGRAM_MAP = ngramMapFromWeights(TRIGRAM_W, 3);
+var QUADGRAM_MAP = ngramMapFromWeights(QUADGRAM_W, 4);
+/* 単語リストからn-gram統計を補強する */
+(function(){
+  var words = COMMON_WORDS.map(function(w){ return w.trim(); }).concat(ROMAJI_COMMON);
+  words.forEach(function(word, rank){
+    if(!/^[a-z]+$/.test(word)) return;
+    var decay = Math.min(4, rank / 140);
+    [[BIGRAM_MAP,2,6.5-decay],[TRIGRAM_MAP,3,7.5-decay],[QUADGRAM_MAP,4,8.5-decay]].forEach(function(cfg){
+      var map = cfg[0], n = cfg[1], weight = cfg[2];
+      for(var i = 0; i + n <= word.length; i++){
+        var code = 0;
+        for(var j = 0; j < n; j++) code = code * 26 + (word.charCodeAt(i + j) - 97);
+        if(!map[code] || weight > map[code]) map[code] = weight;
+      }
+    });
+  });
+})();
+function ngramScoreIndices(arr){
+  if(!arr || arr.length < 2) return -20;
+  var score = 0, count = 0;
+  for(var i = 0; i + 1 < arr.length; i++){
+    score += (BIGRAM_MAP[arr[i] * 26 + arr[i + 1]] || -3.2);
+    count++;
+  }
+  var bi = score / Math.max(1, count);
+  score = 0; count = 0;
+  for(var j = 0; j + 2 < arr.length; j++){
+    score += (TRIGRAM_MAP[(arr[j] * 26 + arr[j + 1]) * 26 + arr[j + 2]] || -4.2);
+    count++;
+  }
+  var tri = count ? score / count : -4;
+  score = 0; count = 0;
+  for(var k = 0; k + 3 < arr.length; k++){
+    score += (QUADGRAM_MAP[((arr[k] * 26 + arr[k + 1]) * 26 + arr[k + 2]) * 26 + arr[k + 3]] || -5.0);
+    count++;
+  }
+  var quad = count ? score / count : -5;
+  var vowelRun = 0, consonantRun = 0, penalty = 0;
+  arr.forEach(function(v){
+    var isVowel = v === 0 || v === 4 || v === 8 || v === 14 || v === 20;
+    if(isVowel){ vowelRun++; consonantRun = 0; }else{ consonantRun++; vowelRun = 0; }
+    if(vowelRun >= 4) penalty += 1.2;
+    if(consonantRun >= 6) penalty += 1.2;
+  });
+  return bi * 1.1 + tri * 1.5 + quad * 1.8 - penalty / Math.max(1, arr.length) * 8;
+}
+function quadgramScoreIndices(arr){
+  if(!arr || arr.length < 4) return -20;
+  var score = 0, count = 0;
+  for(var i = 0; i + 3 < arr.length; i++){
+    score += (QUADGRAM_MAP[((arr[i] * 26 + arr[i + 1]) * 26 + arr[i + 2]) * 26 + arr[i + 3]] || -6.5);
+    count++;
+  }
+  var tri = 0, tc = 0;
+  for(var j = 0; j + 2 < arr.length; j++){
+    tri += (TRIGRAM_MAP[(arr[j] * 26 + arr[j + 1]) * 26 + arr[j + 2]] || -4.5);
+    tc++;
+  }
+  return (score / Math.max(1, count)) * 2.2 + (tri / Math.max(1, tc)) * 0.7;
+}
+function lettersIndices(text){
+  var out = [];
+  String(text).toLowerCase().split("").forEach(function(ch){
+    if(ch >= "a" && ch <= "z") out.push(ch.charCodeAt(0) - 97);
+  });
+  return out;
+}
+function ngramScore(text){ return ngramScoreIndices(lettersIndices(text)); }
+function seededRng(seedText){
+  var h = 2166136261;
+  String(seedText).split("").forEach(function(ch){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); });
+  return function(){
+    h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+    return ((h >>> 0) % 1000000) / 1000000;
+  };
+}
+function indexOfCoincidence(letters){
+  var arr = typeof letters === "string" ? lettersIndices(letters) : letters;
+  if(!arr || arr.length < 2) return 0;
+  var counts = new Array(26).fill(0);
+  arr.forEach(function(v){ counts[v]++; });
+  var sum = 0;
+  counts.forEach(function(c){ sum += c * (c - 1); });
+  return sum / (arr.length * (arr.length - 1));
+}
+function shannonEntropy(text){
+  var chars = Array.from(String(text));
+  if(!chars.length) return 0;
+  var counts = {};
+  chars.forEach(function(ch){ counts[ch] = (counts[ch] || 0) + 1; });
+  var e = 0;
+  Object.keys(counts).forEach(function(k){
+    var p = counts[k] / chars.length;
+    e -= p * Math.log2(p);
+  });
+  return e;
+}
+function diagnoseCipher(text){
+  var raw = String(text || "");
+  var chars = Array.from(raw.trim());
+  var letters = lettersIndices(raw);
+  var digits = (raw.match(/[0-9]/g) || []).length;
+  var kana = (raw.match(/[぀-ヿ]/g) || []).length;
+  var symbols = chars.filter(function(ch){ return /[^a-zA-Z0-9\s぀-ヿ一-鿿]/.test(ch); }).length;
+  var unique = {};
+  letters.forEach(function(v){ unique[v] = true; });
+  var ic = indexOfCoincidence(letters);
+  var entropy = shannonEntropy(raw.trim());
+  var guesses = [];
+  var compact = raw.replace(/\s+/g, "");
+  if(/^[.\-\/ ]+$/.test(raw.trim()) && /[.\-]/.test(raw)) guesses.push("モールス信号っぽい");
+  else if(/^[0-9a-fA-F\s]+$/.test(raw.trim()) && compact.length % 2 === 0 && compact.length >= 8) guesses.push("16進数っぽい");
+  else if(/^[01\s]+$/.test(raw.trim()) && compact.length >= 8) guesses.push("2進数っぽい");
+  else if(/^[A-Za-z0-9+\/=]+$/.test(compact) && compact.length >= 12 && compact.length % 4 === 0 && /[0-9+\/=]/.test(compact)) guesses.push("Base64っぽい");
+  else if(/^[A-Z2-7=]+$/.test(compact) && compact.length >= 16) guesses.push("Base32っぽい");
+  else if(kana >= Math.max(4, chars.length * 0.5)) guesses.push("かな系（かなシーザー／JISかな配列の逆など）っぽい");
+  else if(letters.length >= 30){
+    if(ic >= 0.058) guesses.push("単一換字式／シーザー／転置式っぽい（頻度の偏りが英語に近い）");
+    else if(ic >= 0.045) guesses.push("プレイフェア／短い鍵の多表式／転置式っぽい");
+    else guesses.push("ヴィジュネル等の多表式っぽい（頻度が平ら）");
+    if(/\s/.test(raw.trim())) guesses.push("単語の区切りが残っている");
+    else guesses.push("空白が除去されている可能性");
+  }else if(letters.length > 0) guesses.push("短いため方式の特定は難しい");
+  else guesses.push("英字が少ないため符号化形式の可能性");
+  var details = [
+    "文字数 " + chars.length + "／英字 " + letters.length + "（種類 " + Object.keys(unique).length + "）／数字 " + digits + "／記号 " + symbols + "／かな " + kana,
+    "一致指数（IC）" + ic.toFixed(4) + "（英語の目安 約0.066、ランダム 約0.038）",
+    "エントロピー " + entropy.toFixed(2) + " bit/文字"
+  ];
+  return {guesses:guesses, details:details, ic:ic, entropy:entropy, letterCount:letters.length};
+}
+function cribBonus(text, crib){
+  if(!crib) return 0;
+  var c = String(crib).trim().toLowerCase();
+  if(!c) return 0;
+  return String(text).toLowerCase().indexOf(c) !== -1 ? 90 : 0;
+}
+function solverCandidateScore(text, crib, bonus){
+  return Math.round((scoreText(text) + ngramScore(text) * 4 + (bonus || 0) + cribBonus(text, crib)) * 10) / 10;
+}
+function decryptSubstitution(text, key){
+  return String(text).replace(/[a-z]/gi, function(ch){
+    var idx = ch.toLowerCase().charCodeAt(0) - 97;
+    var p = String.fromCharCode(97 + key[idx]);
+    return ch <= "Z" ? p.toUpperCase() : p;
+  });
+}
+function solveSubstitution(text, crib, depth){
+  var cipher = lettersIndices(text);
+  if(cipher.length < 50) return [];
+  var serious = depth === "serious";
+  var restarts = serious ? 32 : 12;
+  var iterations = serious ? 8000 : 4000;
+  var rng = seededRng("sub:" + text);
+  var freqOrder = "etaoinsrhldcumfpgwybvkxjqz".split("").map(function(ch){ return ch.charCodeAt(0) - 97; });
+  var counts = new Array(26).fill(0);
+  cipher.forEach(function(v){ counts[v]++; });
+  var cipherByFreq = Array.from({length:26}, function(_, i){ return i; }).sort(function(a,b){ return counts[b] - counts[a]; });
+  function initialKey(randomize){
+    var key = new Array(26);
+    cipherByFreq.forEach(function(c, i){ key[c] = freqOrder[i]; });
+    if(randomize){
+      for(var i = 0; i < 26; i++){
+        var a = Math.floor(rng() * 26), b = Math.floor(rng() * 26);
+        var t = key[a]; key[a] = key[b]; key[b] = t;
+      }
+    }
+    return key;
+  }
+  function objective(key){
+    var plain = cipher.map(function(c){ return key[c]; });
+    var s = ngramScoreIndices(plain) * 10;
+    if(crib){
+      var plainText = plain.map(function(v){ return String.fromCharCode(97 + v); }).join("");
+      if(plainText.indexOf(String(crib).toLowerCase().replace(/[^a-z]/g, "")) !== -1) s += 120;
+    }
+    return s;
+  }
+  var best = null;
+  for(var r = 0; r < restarts; r++){
+    var key = r === 0 ? initialKey(false) : initialKey(true);
+    var cur = objective(key);
+    var bestLocalKey = key.slice(), bestLocal = cur;
+    for(var it = 0; it < iterations; it++){
+      var a = Math.floor(rng() * 26), b = Math.floor(rng() * 26);
+      if(a === b) continue;
+      var tmp = key[a]; key[a] = key[b]; key[b] = tmp;
+      var next = objective(key);
+      var temp = Math.max(0.02, 2.2 * (1 - it / iterations));
+      if(next >= cur || rng() < Math.exp((next - cur) / temp)){
+        cur = next;
+        if(cur > bestLocal){ bestLocal = cur; bestLocalKey = key.slice(); }
+      }else{
+        tmp = key[a]; key[a] = key[b]; key[b] = tmp;
+      }
+    }
+    /* 最後に貪欲な山登りで仕上げる */
+    key = bestLocalKey.slice(); cur = bestLocal;
+    var improved = true, guard = 0;
+    while(improved && guard++ < 8){
+      improved = false;
+      for(var x = 0; x < 26; x++) for(var y = x + 1; y < 26; y++){
+        var t2 = key[x]; key[x] = key[y]; key[y] = t2;
+        var ns = objective(key);
+        if(ns > cur){ cur = ns; improved = true; }
+        else { t2 = key[x]; key[x] = key[y]; key[y] = t2; }
+      }
+    }
+    if(!best || cur > best.score) best = {key:key.slice(), score:cur};
+  }
+  var result = decryptSubstitution(text, best.key);
+  var mapping = [];
+  for(var i = 0; i < 26; i++) if(counts[i] > 0) mapping.push(String.fromCharCode(65 + i) + "→" + String.fromCharCode(65 + best.key[i]));
+  return [{
+    method:"単一換字式ソルバー（焼きなまし法）",
+    result:result,
+    score:solverCandidateScore(result, crib, cipher.length >= 100 ? 22 : 10),
+    detail:"対応表：" + mapping.join(" ")
+  }];
+}
+function deriveVigenereKey(letters, keyLen, beaufortMode){
+  var key = [];
+  for(var col = 0; col < keyLen; col++){
+    var column = [];
+    for(var i = col; i < letters.length; i += keyLen) column.push(letters[i]);
+    var bestShift = 0, bestScore = -Infinity;
+    for(var s = 0; s < 26; s++){
+      var sc = 0;
+      column.forEach(function(c){
+        var p = beaufortMode ? ((s - c) % 26 + 26) % 26 : ((c - s) % 26 + 26) % 26;
+        sc += Math.log((ENG_FREQ[String.fromCharCode(97 + p)] || 0.1) / 100);
+      });
+      if(sc > bestScore){ bestScore = sc; bestShift = s; }
+    }
+    key.push(bestShift);
+  }
+  return key;
+}
+function applyVigenereKey(text, key, beaufortMode){
+  var keyStr = key.map(function(v){ return String.fromCharCode(97 + v); }).join("");
+  return beaufortMode ? beaufort(text, keyStr) : vigenere(text, keyStr, true);
+}
+function solveVigenereAuto(text, crib, depth){
+  var letters = lettersIndices(text);
+  if(letters.length < 50) return [];
+  var maxKeyLen = depth === "serious" ? 20 : 16;
+  var out = [];
+  [false, true].forEach(function(beaufortMode){
+    for(var keyLen = 1; keyLen <= maxKeyLen; keyLen++){
+      var key = deriveVigenereKey(letters, keyLen, beaufortMode);
+      /* 鍵の各文字を全体スコアで山登り精錬 */
+      var plain = applyVigenereKey(text, key, beaufortMode);
+      var cur = ngramScore(plain) * 10 + cribBonus(plain, crib);
+      for(var pass = 0; pass < 2; pass++){
+        for(var pos = 0; pos < keyLen; pos++){
+          var orig = key[pos];
+          for(var s = 0; s < 26; s++){
+            if(s === orig) continue;
+            key[pos] = s;
+            var p2 = applyVigenereKey(text, key, beaufortMode);
+            var sc = ngramScore(p2) * 10 + cribBonus(p2, crib);
+            if(sc > cur){ cur = sc; orig = s; plain = p2; }
+          }
+          key[pos] = orig;
+        }
+      }
+      var avgIc = 0;
+      for(var col = 0; col < keyLen; col++){
+        var column = [];
+        for(var i = col; i < letters.length; i += keyLen) column.push(letters[i]);
+        avgIc += indexOfCoincidence(column);
+      }
+      avgIc /= keyLen;
+      var keyStr = key.map(function(v){ return String.fromCharCode(97 + v); }).join("").toUpperCase();
+      out.push({
+        method:(beaufortMode ? "ボーフォート自動解析" : "ヴィジュネル自動解析") + "（鍵推定：" + keyStr + "）",
+        result:plain,
+        score:solverCandidateScore(plain, crib, 14 - keyLen * 0.7),
+        detail:"鍵長 " + keyLen + "／列の平均IC " + avgIc.toFixed(4)
+      });
+    }
+  });
+  out.sort(function(a,b){ return b.score - a.score; });
+  var seen = {}, top = [];
+  out.forEach(function(c){
+    if(!seen[c.result] && top.length < 5){ seen[c.result] = true; top.push(c); }
+  });
+  return top;
+}
+function playfairDecryptWithSquare(letters, square){
+  var pos = {};
+  square.forEach(function(ch, i){ pos[ch] = i; });
+  var out = [];
+  for(var i = 0; i + 1 < letters.length; i += 2){
+    var a = letters[i], b = letters[i + 1];
+    var i1 = pos[a], i2 = pos[b];
+    var r1 = Math.floor(i1 / 5), c1 = i1 % 5, r2 = Math.floor(i2 / 5), c2 = i2 % 5;
+    if(r1 === r2){ c1 = (c1 + 4) % 5; c2 = (c2 + 4) % 5; }
+    else if(c1 === c2){ r1 = (r1 + 4) % 5; r2 = (r2 + 4) % 5; }
+    else { var t = c1; c1 = c2; c2 = t; }
+    out.push(square[r1 * 5 + c1], square[r2 * 5 + c2]);
+  }
+  return out;
+}
+function solvePlayfair(text, crib, depth){
+  var letters = String(text).toLowerCase().replace(/j/g, "i").replace(/[^a-z]/g, "").split("");
+  if(letters.length < 80 || letters.length % 2 !== 0) return [];
+  var serious = depth === "serious";
+  var restarts = serious ? 8 : 3;
+  var iterations = serious ? 50000 : 22000;
+  var rng = seededRng("pf:" + text);
+  var base = "abcdefghiklmnopqrstuvwxyz".split("");
+  function objective(square){
+    var plain = playfairDecryptWithSquare(letters, square);
+    var idx = plain.map(function(ch){ return ch.charCodeAt(0) - 97; });
+    var s = quadgramScoreIndices(idx) * 10;
+    var joined = plain.join("");
+    if(crib && joined.indexOf(String(crib).toLowerCase().replace(/[^a-z]/g, "")) !== -1) s += 120;
+    return s;
+  }
+  var best = null;
+  for(var r = 0; r < restarts; r++){
+    var square = base.slice();
+    for(var i = square.length - 1; i > 0; i--){
+      var j = Math.floor(rng() * (i + 1));
+      var t = square[i]; square[i] = square[j]; square[j] = t;
+    }
+    var cur = objective(square);
+    var bestLocal = cur, bestSquare = square.slice();
+    for(var it = 0; it < iterations; it++){
+      var before = square.slice();
+      var move = rng();
+      if(move < 0.88){
+        var a = Math.floor(rng() * 25), b = Math.floor(rng() * 25);
+        if(a === b) continue;
+        var tmp = square[a]; square[a] = square[b]; square[b] = tmp;
+      }else if(move < 0.94){
+        var r1 = Math.floor(rng() * 5), r2 = Math.floor(rng() * 5);
+        for(var cc = 0; cc < 5; cc++){ var t3 = square[r1 * 5 + cc]; square[r1 * 5 + cc] = square[r2 * 5 + cc]; square[r2 * 5 + cc] = t3; }
+      }else{
+        var c1 = Math.floor(rng() * 5), c2 = Math.floor(rng() * 5);
+        for(var rr2 = 0; rr2 < 5; rr2++){ var t4 = square[rr2 * 5 + c1]; square[rr2 * 5 + c1] = square[rr2 * 5 + c2]; square[rr2 * 5 + c2] = t4; }
+      }
+      var next = objective(square);
+      var temp = Math.max(0.05, 5.0 * Math.pow(0.05 / 5.0, it / iterations));
+      if(next >= cur || rng() < Math.exp((next - cur) / temp)){
+        cur = next;
+        if(cur > bestLocal){ bestLocal = cur; bestSquare = square.slice(); }
+      }else{
+        square = before;
+      }
+    }
+    if(!best || bestLocal > best.score) best = {square:bestSquare, score:bestLocal};
+  }
+  var result = playfairDecryptWithSquare(letters, best.square).join("");
+  var rows = [];
+  for(var rr = 0; rr < 5; rr++) rows.push(best.square.slice(rr * 5, rr * 5 + 5).join("").toUpperCase());
+  return [{
+    method:"プレイフェア・ソルバー（焼きなまし法）",
+    result:result,
+    score:solverCandidateScore(result, crib, 12),
+    detail:"推定鍵表：" + rows.join(" / ")
+  }];
+}
+function solveColumnar(text, crib, depth){
+  var chars = Array.from(String(text).replace(/^\r?\n+|\r?\n+$/g, ""));
+  if(chars.length < 50 || chars.length > 600) return [];
+  var serious = depth === "serious";
+  var maxKeyLen = serious ? 10 : 8;
+  var rng = seededRng("col:" + text);
+  var results = [];
+  var cipherStr = chars.join("");
+  function evaluate(order){
+    var plain = columnarDecrypt(cipherStr, order);
+    var idx = [];
+    for(var i = 0; i < plain.length; i++){
+      var code = plain.charCodeAt(i);
+      if(code >= 97 && code <= 122) idx.push(code - 97);
+      else if(code >= 65 && code <= 90) idx.push(code - 65);
+    }
+    var wordBonus = 0;
+    plain.toLowerCase().split(/[^a-z]+/).forEach(function(tok){
+      if(tok.length >= 2 && COMMON_WORD_SET[tok]) wordBonus += 7;
+    });
+    return {plain:plain, score:ngramScoreIndices(idx) * 10 + Math.min(160, wordBonus) + cribBonus(plain, crib)};
+  }
+  function localSearchOrder(startOrder){
+    var order = startOrder.slice();
+    var bestEv = evaluate(order);
+    for(var iter = 0; iter < 14; iter++){
+      var improved = null;
+      function tryOrder(candidate){
+        var ev = evaluate(candidate);
+        if(ev.score > bestEv.score + 0.001 && (!improved || ev.score > improved.ev.score)){
+          improved = {order:candidate.slice(), ev:ev};
+        }
+      }
+      var n = order.length;
+      for(var a = 0; a < n; a++) for(var b = 0; b < n; b++){
+        if(a === b) continue;
+        var swapped = order.slice();
+        var t = swapped[a]; swapped[a] = swapped[b]; swapped[b] = t;
+        tryOrder(swapped);
+        var inserted = order.slice();
+        var moved = inserted.splice(a, 1)[0];
+        inserted.splice(b, 0, moved);
+        tryOrder(inserted);
+      }
+      for(var lo = 0; lo < n; lo++) for(var hi = lo + 1; hi < n; hi++){
+        var reversed = order.slice();
+        var seg = reversed.slice(lo, hi + 1).reverse();
+        for(var si = 0; si < seg.length; si++) reversed[lo + si] = seg[si];
+        tryOrder(reversed);
+      }
+      if(!improved) break;
+      order = improved.order;
+      bestEv = improved.ev;
+    }
+    return {order:order, plain:bestEv.plain, score:bestEv.score};
+  }
+  for(var keyLen = 2; keyLen <= maxKeyLen; keyLen++){
+    var best = null;
+    if(keyLen <= 7){
+      var baseArr = Array.from({length:keyLen}, function(_, i){ return i; });
+      permutations(baseArr).forEach(function(order){
+        var ev = evaluate(order);
+        if(!best || ev.score > best.score) best = {order:order.slice(), plain:ev.plain, score:ev.score};
+      });
+    }else{
+      /* 列同士の隣接スコアによるビームサーチ */
+      var rows = Math.ceil(chars.length / keyLen);
+      var colLens = [];
+      for(var cl = 0; cl < keyLen; cl++){
+        colLens.push(chars.length % keyLen === 0 ? rows : (cl < chars.length % keyLen ? rows : rows - 1));
+      }
+      function pairScore(left, right){
+        var sc = 0, n = Math.min(left.length, right.length);
+        for(var r = 0; r < n; r++){
+          var a = left[r], b = right[r];
+          var aL = /[a-z]/i.test(a), bL = /[a-z]/i.test(b);
+          if(aL && bL){
+            sc += BIGRAM_MAP[(a.toLowerCase().charCodeAt(0) - 97) * 26 + (b.toLowerCase().charCodeAt(0) - 97)] || -3.2;
+          }else if(a === " " && bL) sc += 2.2;
+          else if(aL && b === " ") sc += 2.2;
+          else if(a === " " && b === " ") sc -= 5;
+          else sc -= 1;
+        }
+        return sc;
+      }
+      var beam = [{order:[], assigned:{}, offset:0, score:0}];
+      var beamWidth = serious ? 24000 : 4500;
+      for(var depthPos = 0; depthPos < keyLen; depthPos++){
+        var nextBeam = [];
+        beam.forEach(function(state){
+          for(var col = 0; col < keyLen; col++){
+            if(state.assigned[col] !== undefined) continue;
+            var chunk = chars.slice(state.offset, state.offset + colLens[col]);
+            var add = 0;
+            if(state.assigned[col - 1]) add += pairScore(state.assigned[col - 1], chunk);
+            if(state.assigned[col + 1]) add += pairScore(chunk, state.assigned[col + 1]);
+            var assigned = {};
+            Object.keys(state.assigned).forEach(function(k){ assigned[k] = state.assigned[k]; });
+            assigned[col] = chunk;
+            nextBeam.push({
+              order:state.order.concat([col]),
+              assigned:assigned,
+              offset:state.offset + colLens[col],
+              score:state.score + add
+            });
+          }
+        });
+        nextBeam.sort(function(a,b){ return b.score - a.score; });
+        var seenOrders = {}, groupCounts = {}, pruned = [];
+        for(var bi = 0; bi < nextBeam.length && pruned.length < beamWidth; bi++){
+          var key = nextBeam[bi].order.join(",");
+          if(seenOrders[key]) continue;
+          var group = nextBeam[bi].order.slice().sort(function(x,y){ return x - y; }).join(",");
+          if((groupCounts[group] || 0) >= (serious ? 90 : 36)) continue;
+          seenOrders[key] = true;
+          groupCounts[group] = (groupCounts[group] || 0) + 1;
+          pruned.push(nextBeam[bi]);
+        }
+        beam = pruned;
+      }
+      beam.slice(0, 120).forEach(function(state){
+        var ev = evaluate(state.order);
+        if(!best || ev.score > best.score) best = {order:state.order.slice(), plain:ev.plain, score:ev.score};
+      });
+      var seenLocal = {};
+      beam.slice(0, serious ? 24 : 10).forEach(function(state){
+        var lk = state.order.join(",");
+        if(seenLocal[lk]) return;
+        seenLocal[lk] = true;
+        var local = localSearchOrder(state.order);
+        if(!best || local.score > best.score) best = local;
+      });
+    }
+    if(best){
+      results.push({
+        method:"列転置ソルバー（鍵長" + keyLen + "・順序" + best.order.map(function(v){ return v + 1; }).join("-") + "）",
+        result:best.plain,
+        score:solverCandidateScore(best.plain, crib, 8 - keyLen * 0.5),
+        detail:"列の読み順を最適化"
+      });
+    }
+  }
+  results.sort(function(a,b){ return b.score - a.score; });
+  return results.slice(0, 3);
+}
+function solveSeriousAll(text, crib, depth){
+  var out = [];
+  solveVigenereAuto(text, crib, depth).forEach(function(c){ out.push(c); });
+  solveSubstitution(text, crib, depth).forEach(function(c){ out.push(c); });
+  solveColumnar(text, crib, depth).forEach(function(c){ out.push(c); });
+  solvePlayfair(text, crib, depth).forEach(function(c){ out.push(c); });
+  return out;
+}
+
+
 /* ===== 組み合わせ解析（ビームサーチ） ===== */
 function beamTransforms(){
   var list = [
@@ -1138,7 +1703,7 @@ function beamSearch(text){
     return {method:"組み合わせ：" + e.path.join(" → "), result:e.text, score:e.score};
   });
 }
-function analyze(text, vigKey, removeChars){
+function analyze(text, vigKey, removeChars, crib){
   var cands = [];
   function add(method, result, bonus){
     if(result === null || result === undefined || result === "" || result === text) return;
@@ -1284,6 +1849,9 @@ function analyze(text, vigKey, removeChars){
       merged.push(c);
     }
   });
+  if(crib){
+    merged.forEach(function(c){ c.score = Math.round((c.score + cribBonus(c.result, crib)) * 10) / 10; });
+  }
   merged.sort(function(a,b){ return b.score - a.score; });
   return merged;
 }
@@ -1331,6 +1899,10 @@ function renderCandidates(){
       head.appendChild(m); head.appendChild(sc); head.appendChild(cp);
       var r = document.createElement("div"); r.className = "result"; r.textContent = c.result;
       div.appendChild(head); div.appendChild(r);
+      if(c.detail){
+        var d = document.createElement("div"); d.className = "detail"; d.textContent = c.detail;
+        div.appendChild(d);
+      }
       candidatesEl.appendChild(div);
     })(lastCandidates[i], i);
   }
@@ -1412,13 +1984,105 @@ function updateSubPreview(){
   });
   document.getElementById("subPreview").textContent = out;
 }
+function mergeCandidates(list){
+  var byResult = {}, merged = [];
+  list.forEach(function(c){
+    if(!c || !c.result) return;
+    if(byResult[c.result]){
+      var existing = byResult[c.result];
+      if(existing.method.indexOf(c.method) === -1) existing.method += "／" + c.method;
+      if(c.score > existing.score){ existing.score = c.score; if(c.detail) existing.detail = c.detail; }
+      else if(!existing.detail && c.detail) existing.detail = c.detail;
+    }else{
+      byResult[c.result] = c;
+      merged.push(c);
+    }
+  });
+  merged.sort(function(a,b){ return b.score - a.score; });
+  return merged;
+}
+function renderDiagnosis(text){
+  var el = document.getElementById("diagnosis");
+  el.textContent = "";
+  if(!text){
+    var p = document.createElement("p"); p.className = "empty";
+    p.textContent = "まだ診断していません。";
+    el.appendChild(p);
+    return;
+  }
+  var d = diagnoseCipher(text);
+  var box = document.createElement("div"); box.className = "diag";
+  d.guesses.forEach(function(g){
+    var line = document.createElement("div");
+    var span = document.createElement("span"); span.className = "guess"; span.textContent = "見立て：";
+    line.appendChild(span);
+    line.appendChild(document.createTextNode(g));
+    box.appendChild(line);
+  });
+  d.details.forEach(function(t){
+    var line = document.createElement("div"); line.textContent = t;
+    box.appendChild(line);
+  });
+  el.appendChild(box);
+}
+var analyzeRunId = 0;
 function runAnalyze(){
-  var text = cipherText.value.trim();
+  var text = cipherText.value.replace(/^\r?\n+|\r?\n+$/g, "");
+  var runId = ++analyzeRunId;
   showAll = false;
-  lastCandidates = text ? analyze(text, document.getElementById("vigKey").value.trim(), document.getElementById("removeChars").value) : [];
-  renderCandidates();
   renderFreq(text);
   buildSubstitution(text, true);
+  renderDiagnosis(text);
+  var statusEl = document.getElementById("analyzeStatus");
+  var btn = document.getElementById("analyzeBtn");
+  if(!text){
+    lastCandidates = [];
+    renderCandidates();
+    statusEl.style.display = "none";
+    btn.disabled = false;
+    return;
+  }
+  var vigKey = document.getElementById("vigKey").value.trim();
+  var removeChars = document.getElementById("removeChars").value;
+  var crib = document.getElementById("cribText").value.trim();
+  var depth = document.getElementById("depthSelect").value;
+  btn.disabled = true;
+  statusEl.style.display = "block";
+  statusEl.textContent = "解析中… 方式総当たりと組み合わせ解析をしています。";
+  setTimeout(function(){
+    if(runId !== analyzeRunId) return;
+    lastCandidates = analyze(text, vigKey, removeChars, crib);
+    renderCandidates();
+    var steps = [
+      {label:"ヴィジュネル自動解析", fn:function(){ return solveVigenereAuto(text, crib, depth); }},
+      {label:"単一換字式ソルバー", fn:function(){ return solveSubstitution(text, crib, depth); }},
+      {label:"列転置ソルバー", fn:function(){ return solveColumnar(text, crib, depth); }},
+      {label:"プレイフェア・ソルバー", fn:function(){ return solvePlayfair(text, crib, depth); }}
+    ];
+    var idx = 0;
+    function nextStep(){
+      if(runId !== analyzeRunId) return;
+      if(idx >= steps.length){
+        statusEl.textContent = "解析完了（" + (depth === "serious" ? "本気モード" : "通常モード") + "）。最有力候補を一番上に表示しています。";
+        btn.disabled = false;
+        return;
+      }
+      var step = steps[idx++];
+      statusEl.textContent = "解析中… " + step.label + "を実行しています" + (depth === "serious" ? "（本気モードは少し時間がかかります）" : "") + "。";
+      setTimeout(function(){
+        if(runId !== analyzeRunId) return;
+        try{
+          var found = step.fn();
+          if(found && found.length){
+            lastCandidates = mergeCandidates(lastCandidates.concat(found));
+            renderCandidates();
+          }
+        }catch(e){}
+        nextStep();
+      }, 30);
+    }
+    nextStep();
+  }, 30);
 }
 document.getElementById("analyzeBtn").addEventListener("click", runAnalyze);
 showAllBtn.addEventListener("click", function(){ showAll = true; renderCandidates(); });
