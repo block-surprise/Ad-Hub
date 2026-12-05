@@ -121,10 +121,30 @@ input:focus{border-color:#2563eb}
 </section>
 
 <section class="panel">
+<h2>専用ページを自動で作る（プレビューつき）</h2>
+<p class="lead" style="margin-bottom:10px">共有したいサイトのURLを入れると、そのサイトの画像・タイトル・説明文がプレビューに出る「専用ページ」の作成を開始します。作成には数分かかり、完了すると専用ページのURLでそのまま共有できます。</p>
+<label for="autoUrl">共有したいURL（http / https のみ）</label>
+<input type="url" id="autoUrl" placeholder="https://example.com/page" inputmode="url">
+<label for="autoSlug">ページ名（任意・英小文字とハイフン）</label>
+<input type="text" id="autoSlug" placeholder="例：my-page（空欄なら自動で決まります）">
+<p class="err" id="autoErr"></p>
+<p id="autoStatus" style="display:none;font-size:14px;line-height:1.6;margin-top:12px;color:#2563eb"></p>
+<button class="btn" id="autoBtn">専用ページの作成を開始する</button>
+<div class="result" id="autoResult">
+<label style="margin-top:20px">作成される専用ページ（予定）</label>
+<div class="linkbox">
+<input type="text" id="autoOutLink" readonly>
+<button class="btn small" id="autoCopyBtn">コピー</button>
+</div>
+<p class="note">公開まで数分かかります。同名のページがすでにある場合は、末尾に「-2」などが付いたURLになることがあります。</p>
+</div>
+</section>
+
+<section class="panel">
 <h2>プレビューつきで共有したいときは（専用ページ方式）</h2>
 <p class="lead" style="margin-bottom:10px">LINEやSNSでリンクを送ると、相手の画面にはプレビュー（画像・タイトル・説明文）が表示されます。このページで作れる「即席の共有リンク」は手軽な反面、プレビューは共通の固定情報になってしまいます。</p>
 <p class="lead" style="margin-bottom:10px">プレビューに<strong>共有先サイトの画像・タイトル・説明文</strong>をそのまま出したいときは、「専用ページ方式」が使えます。共有先ごとに専用ページを用意し、そのページ自体に共有先の情報を入れるので、LINEなどでも共有先のプレビューが表示されます。開くと数秒で共有先のサイトへ自動で移動します。</p>
-<p class="lead" style="margin-bottom:10px">専用ページの作成は、このサイトの運営アシスタント「Muse」が行います。共有したいサイトのURLを Muse に送ると、そのサイトの情報でプレビューが出る専用ページを作成します。</p>
+<p class="lead" style="margin-bottom:10px">専用ページは、上の「専用ページを自動で作る」フォームから作成できます（自動作成が準備中のときは、このサイトの運営アシスタント「Muse」に共有したいサイトのURLを送っても作成できます）。</p>
 <p class="lead" style="margin-bottom:0">使い分け：その場ですぐ共有したいときは上の即席リンク、LINEなどで見栄えよく共有したいときは専用ページ方式がおすすめです。</p>
 </section>
 </div>
@@ -135,6 +155,10 @@ input:focus{border-color:#2563eb}
 (function(){
 "use strict";
 var LS_KEY="adhub_link_history";
+/* 専用ページ自動作成の中継サーバー（Cloudflare Worker）の公開URL。
+   ここにURLを設定すると「専用ページを自動で作る」フォームが有効になる。
+   GitHubのトークンはWorker側のSecretにだけ置き、このページには含めない。 */
+var SHARE_WORKER_URL="";
 
 function encodeData(obj){
   var json=JSON.stringify(obj);
@@ -275,6 +299,73 @@ document.getElementById("genBtn").addEventListener("click",function(){
 
 document.getElementById("copyBtn").addEventListener("click",function(){
   copyText(currentLink,this);
+});
+
+/* ---------- 専用ページ自動作成フォーム ---------- */
+function predictSlug(u){
+  try{
+    var url=new URL(u);
+    var path=url.pathname.replace(/\.(html?|php|aspx?|jsp)$/i,"");
+    var s=(url.hostname+path).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+    if(s.length>50){ s=s.slice(0,50).replace(/-+$/,""); }
+    return s||"page";
+  }catch(e){ return "page"; }
+}
+var autoUrl=document.getElementById("autoUrl");
+var autoSlug=document.getElementById("autoSlug");
+var autoBtn=document.getElementById("autoBtn");
+var autoErr=document.getElementById("autoErr");
+var autoStatus=document.getElementById("autoStatus");
+var autoResult=document.getElementById("autoResult");
+var autoOutLink=document.getElementById("autoOutLink");
+var autoLink="";
+
+document.getElementById("autoCopyBtn").addEventListener("click",function(){
+  copyText(autoLink,this);
+});
+
+autoBtn.addEventListener("click",function(){
+  autoErr.style.display="none";
+  autoStatus.style.display="none";
+  autoResult.style.display="none";
+  var u=autoUrl.value.trim();
+  var slug=autoSlug.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");
+  if(!u){ autoErr.textContent="URLを入力してください。"; autoErr.style.display="block"; return; }
+  if(!isSafeUrl(u)){ autoErr.textContent="http:// または https:// で始まるURLを入力してください。"; autoErr.style.display="block"; return; }
+  if(!SHARE_WORKER_URL){
+    autoStatus.textContent="自動作成は準備中です。共有したいURLは Muse に送ってください。";
+    autoStatus.style.display="block";
+    return;
+  }
+  autoBtn.disabled=true;
+  autoBtn.textContent="作成を依頼しています…";
+  var payload={url:u};
+  if(slug){ payload.slug=slug; }
+  fetch(SHARE_WORKER_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  }).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(data){ return {res:res,data:data}; });
+  }).then(function(out){
+    autoBtn.disabled=false;
+    autoBtn.textContent="専用ページの作成を開始する";
+    if(out.data&&out.data.ok){
+      autoLink=out.data.shareUrl||("https://ad-hub.f5.si/tools/s/"+(out.data.slug||predictSlug(u))+".html");
+      autoOutLink.value=autoLink;
+      autoResult.style.display="block";
+      autoStatus.textContent="作成を開始しました。数分後に下のURLで公開されます。";
+      autoStatus.style.display="block";
+    }else{
+      autoErr.textContent=(out.data&&out.data.error)?out.data.error:"作成の依頼に失敗しました。時間をおいてもう一度お試しください。";
+      autoErr.style.display="block";
+    }
+  }).catch(function(){
+    autoBtn.disabled=false;
+    autoBtn.textContent="専用ページの作成を開始する";
+    autoErr.textContent="サーバーに接続できませんでした。時間をおいてもう一度お試しください。";
+    autoErr.style.display="block";
+  });
 });
 
 renderHist();
