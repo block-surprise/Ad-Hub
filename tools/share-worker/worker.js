@@ -2,7 +2,7 @@
  * Ad-Hub リンク共有「専用ページ自動作成」用 Cloudflare Worker
  *
  * 役割: tools/link.html のフォームから POST された共有先URLを受け取り、
- * GitHub の repository_dispatch を叩いて GitHub Actions
+ * GitHub の workflow_dispatch を叩いて GitHub Actions
  * （.github/workflows/share-page.yml）を起動する中継サーバー。
  * GitHub トークンはこの Worker の Secret にだけ置き、Webページ側には一切含めない。
  *
@@ -12,7 +12,7 @@
  *    - Resource owner: block-surprise
  *    - Repository access: Only select repositories → 「Ad-Hub」だけを選択
  *    - Permissions: Repository permissions の「Actions」を「Read and write」に設定
- *      （うまく動かない場合は「Contents」の「Read and write」も追加する）
+ *      （「Contents」の「Read and write」も付けると確実）
  *    発行されたトークン（github_pat_...）を控える。トークンはこの手順以外で使わない。
  * 2. Cloudflare ダッシュボード（https://dash.cloudflare.com/）で Worker を作る
  *    Workers & Pages → Create → Worker を作成（名前の例: adhub-share）→
@@ -38,7 +38,7 @@ const ALLOWED_ORIGIN = "https://ad-hub.f5.si";
 const SITE_BASE = "https://ad-hub.f5.si";
 const GITHUB_OWNER = "block-surprise";
 const GITHUB_REPO = "Ad-Hub";
-const EVENT_TYPE = "create-share-page";
+const WORKFLOW_FILE = "share-page.yml";
 
 // ワークフロー側（Python）の make_slug と同じ規則で slug を予測する
 function predictSlug(rawUrl) {
@@ -128,15 +128,21 @@ export default {
       return jsonResponse({ ok: false, error: "サーバー設定（GH_TOKEN）が未完了です" }, 500, origin);
     }
 
-    const payload = { url: targetUrl };
+    const inputs = { url: targetUrl };
     if (typeof body.slug === "string" && sanitizeSlug(body.slug)) {
-      payload.slug = sanitizeSlug(body.slug);
+      inputs.slug = sanitizeSlug(body.slug);
     }
 
     let res;
     try {
       res = await fetch(
-        "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/dispatches",
+        "https://api.github.com/repos/" +
+          GITHUB_OWNER +
+          "/" +
+          GITHUB_REPO +
+          "/actions/workflows/" +
+          WORKFLOW_FILE +
+          "/dispatches",
         {
           method: "POST",
           headers: {
@@ -146,14 +152,14 @@ export default {
             "User-Agent": "adhub-share-worker",
             "X-GitHub-Api-Version": "2022-11-28",
           },
-          body: JSON.stringify({ event_type: EVENT_TYPE, client_payload: payload }),
+          body: JSON.stringify({ ref: "main", inputs: inputs }),
         }
       );
     } catch (e) {
       return jsonResponse({ ok: false, error: "GitHubへの接続に失敗しました" }, 502, origin);
     }
 
-    // repository_dispatch は成功時に 204 No Content を返す
+    // workflow_dispatch は成功時に 204 No Content を返す
     if (res.status !== 204) {
       return jsonResponse(
         { ok: false, error: "GitHub Actionsの起動に失敗しました（HTTP " + res.status + "）" },
