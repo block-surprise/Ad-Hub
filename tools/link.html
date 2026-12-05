@@ -3,64 +3,240 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>リンク共有｜Ad-Hub 便利ツール</title>
-<meta name="description" content="URLにタイトルを付けて共有できるリンクを作るツール。共有リンクを開くと、行き先を確認してから外部サイトへ移動できます。QRコード・履歴つき。">
+<title>プレビュー付きリンク共有｜Ad-Hub 便利ツール</title>
+<meta name="description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る共有リンクを自動で作れるツール。QRコード付きで共有でき、すぐ使える即席リンクも作れます。">
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
-<meta property="og:title" content="リンク共有｜Ad-Hub 便利ツール">
-<meta property="og:description" content="URLにタイトルを付けて共有できるリンクを作るツール。行き先を確認してから移動できるので安心です。">
+<meta property="og:title" content="プレビュー付きリンク共有｜Ad-Hub 便利ツール">
+<meta property="og:description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る共有リンクを自動で作れます。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
 <meta property="og:url" content="https://ad-hub.f5.si/tools/link.html">
 <meta property="og:site_name" content="Ad-Hub">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="リンク共有｜Ad-Hub 便利ツール">
-<meta name="twitter:description" content="URLにタイトルを付けて共有できるリンクを作るツール。行き先を確認してから移動できるので安心です。">
+<meta name="twitter:title" content="プレビュー付きリンク共有｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る共有リンクを自動で作れます。">
 <meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
 <link rel="canonical" href="https://ad-hub.f5.si/tools/link.html">
 <meta name="robots" content="index,follow">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
+:root{
+  --ink:#172033;
+  --muted:#5b6474;
+  --line:#dbeafe;
+  --blue:#2563eb;
+  --violet:#7c3aed;
+  --pink:#db2777;
+  --green:#059669;
+  --panel:#fff;
+  --shadow:0 18px 45px rgba(37,99,235,.13),0 4px 14px rgba(15,23,42,.06);
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eff6ff,#fdf2f8);color:#222;min-height:100vh}
-.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0;z-index:50}
-.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
-.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
-.bar a.back{color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
-.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:24px;margin:4px 0 8px}
-.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
-.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
-.panel h2{font-size:16px;margin:0 0 12px}
-label{display:block;font-size:13px;font-weight:bold;color:#444;margin:14px 0 6px}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 8% 0,rgba(59,130,246,.20),transparent 34rem),
+    radial-gradient(circle at 96% 12%,rgba(236,72,153,.16),transparent 30rem),
+    linear-gradient(160deg,#eff6ff 0%,#f8fafc 48%,#fdf2f8 100%);
+  color:var(--ink);
+  min-height:100vh;
+}
+button,input{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.bar{
+  background:rgba(255,255,255,.92);
+  border-bottom:1px solid rgba(191,219,254,.9);
+  position:sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter:blur(12px);
+}
+.bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:800;font-size:17px;color:#111827;text-decoration:none;margin-right:auto;letter-spacing:.01em}
+.bar a.back{color:var(--blue);text-decoration:none;font-size:14px;font-weight:700;padding:9px 10px;border-radius:999px}
+.bar a.back:active{background:#eff6ff}
+.wrap{max-width:760px;margin:0 auto;padding:26px 16px 52px}
+.hero{padding:8px 2px 20px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 11px;border-radius:999px;
+  background:rgba(255,255,255,.82);border:1px solid #bfdbfe;
+  color:#1d4ed8;font-size:12px;font-weight:800;letter-spacing:.04em;
+  box-shadow:0 4px 14px rgba(37,99,235,.08);
+}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--pink))}
+h1{font-size:clamp(31px,7vw,44px);line-height:1.18;letter-spacing:-.035em;margin:14px 0 10px}
+.hero .lead{color:#475569;font-size:16px;line-height:1.75;margin:0;max-width:650px}
+.hero .lead strong{color:#1e3a8a}
+.panel{
+  background:var(--panel);
+  border:1px solid rgba(191,219,254,.95);
+  border-radius:24px;
+  padding:clamp(20px,5vw,30px);
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+.main-panel{position:relative;overflow:hidden}
+.main-panel::before{
+  content:"";position:absolute;inset:0 0 auto;height:6px;
+  background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));
+}
+.card-head{display:flex;align-items:flex-start;gap:14px;margin:4px 0 18px}
+.card-icon{
+  flex:0 0 auto;width:52px;height:52px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  box-shadow:0 10px 22px rgba(37,99,235,.28);
+}
+.card-icon svg{width:28px;height:28px}
+.card-head h2{font-size:22px;line-height:1.35;margin:1px 0 5px;letter-spacing:-.02em}
+.card-head p{color:var(--muted);font-size:14px;line-height:1.65;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 10px;border-radius:999px;background:#eff6ff;color:#1e40af;
+  font-size:12px;font-weight:750;
+}
+.chip::before{content:"✓";color:var(--green);font-weight:900}
+label{display:block;font-size:14px;font-weight:800;color:#334155;margin:16px 0 8px}
 label:first-of-type{margin-top:0}
-input[type=text],input[type=url]{width:100%;font-size:16px;padding:13px 14px;border:2px solid #dbeafe;border-radius:12px;outline:none;background:#fbfdff}
-input:focus{border-color:#2563eb}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;margin-top:18px;min-height:52px}
-.btn:active{opacity:.85}
-.btn.sub{background:#fff;color:#2563eb;border:2px solid #2563eb}
-.btn.gray{background:#6b7280}
-.btn.small{width:auto;padding:9px 14px;font-size:14px;min-height:44px;margin-top:0}
-.err{color:#dc2626;font-size:14px;margin-top:10px;display:none}
-.result{display:none}
-.result .linkbox{display:flex;gap:8px}
-.result .linkbox input{flex:1;font-size:14px}
-.qrwrap{text-align:center;margin-top:16px}
-.qrwrap #qrcode{display:inline-block;background:#fff;padding:10px;border:1px solid #e5e7eb;border-radius:12px}
-.note{font-size:12px;color:#888;line-height:1.6}
-.hist-item{border-top:1px solid #eef2f7;padding:12px 0}
+input[type=text],input[type=url]{
+  width:100%;color:var(--ink);background:#fbfdff;
+  border:2px solid #cbd5e1;border-radius:15px;outline:none;
+  padding:14px 15px;font-size:16px;min-height:56px;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.main-panel input[type=url]{font-size:17px;min-height:62px;padding:16px}
+input::placeholder{color:#94a3b8}
+input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.13)}
+input:disabled{background:#f1f5f9;color:#64748b}
+.advanced{margin-top:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}
+.advanced summary{
+  cursor:pointer;list-style:none;padding:12px 14px;
+  color:#475569;font-size:13px;font-weight:750;min-height:44px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.advanced summary::-webkit-details-marker{display:none}
+.advanced summary::after{content:"＋";color:var(--blue);font-size:18px;line-height:1}
+.advanced[open] summary::after{content:"−"}
+.advanced-body{padding:0 14px 14px}
+.advanced-body label{margin-top:2px;font-size:13px}
+.advanced-body input{min-height:50px;padding:12px 13px}
+.field-note{color:#7c8798;font-size:12px;line-height:1.6;margin:8px 2px 0}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:none;border-radius:15px;cursor:pointer;text-decoration:none;
+  font-weight:850;transition:transform .12s,opacity .12s,box-shadow .12s;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{
+  width:100%;min-height:60px;margin-top:20px;padding:15px 22px;
+  color:#fff;font-size:17px;
+  background:linear-gradient(90deg,var(--blue),var(--violet));
+  box-shadow:0 12px 24px rgba(37,99,235,.27);
+}
+.btn.primary:disabled{cursor:wait;opacity:.72;box-shadow:none;transform:none}
+.btn.primary.loading::before{
+  content:"";width:19px;height:19px;flex:0 0 auto;border-radius:50%;
+  border:3px solid rgba(255,255,255,.38);border-top-color:#fff;
+  animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.sub{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.gray{background:#64748b;color:#fff}
+.btn.small{width:auto;min-height:48px;padding:10px 16px;font-size:14px;white-space:nowrap}
+.message{
+  display:none;border-radius:14px;padding:13px 14px;
+  font-size:14px;line-height:1.65;margin-top:16px;
+}
+.message.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+.message.status{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.result{display:none;margin-top:22px}
+.success-box{
+  border:1px solid #a7f3d0;border-radius:19px;padding:18px;
+  background:linear-gradient(145deg,#ecfdf5,#eff6ff);
+}
+.success-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:900;color:#065f46;margin:0 0 6px}
+.success-title::before{
+  content:"✓";display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:15px;
+}
+.success-copy{color:#475569;font-size:13px;line-height:1.65;margin:0 0 14px}
+.linkbox{display:flex;gap:9px;align-items:stretch}
+.linkbox input{flex:1;min-width:0;background:#fff;font-size:15px;font-weight:700}
+.success-actions{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-top:16px}
+.qrwrap{text-align:center}
+.qrbox{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#fff;padding:10px;border:1px solid #dbeafe;border-radius:15px;
+  box-shadow:0 6px 18px rgba(15,23,42,.06);min-width:128px;min-height:128px;
+}
+.qrbox img,.qrbox canvas,.qrbox table{max-width:100%}
+.note{color:#7c8798;font-size:12px;line-height:1.65}
+.success-actions .note{margin:8px 0 0}
+.open-link{min-height:52px;padding:13px 18px;background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 26px}
+.step{background:rgba(255,255,255,.78);border:1px solid rgba(219,234,254,.95);border-radius:17px;padding:15px 13px}
+.step-num{
+  display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;
+  border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:13px;font-weight:900;margin-bottom:8px;
+}
+.step strong{display:block;font-size:13px;line-height:1.45;margin-bottom:4px}
+.step span{display:block;color:#64748b;font-size:12px;line-height:1.55}
+.section-head{display:flex;align-items:center;gap:10px;margin:30px 2px 12px}
+.section-head h2{font-size:19px;margin:0;letter-spacing:-.02em}
+.section-head .tag{padding:4px 8px;border-radius:999px;background:#e2e8f0;color:#475569;font-size:11px;font-weight:850}
+.instant-panel{box-shadow:0 8px 24px rgba(15,23,42,.055);border-color:#e2e8f0}
+.instant-panel .intro{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
+.instant-panel input{min-height:52px}
+.instant-panel .btn.primary{min-height:54px;background:#334155;box-shadow:0 9px 20px rgba(51,65,85,.20)}
+.divider{height:1px;background:#e2e8f0;margin:24px 0}
+.history-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+.history-head h3{font-size:16px;margin:0}
+.hist-item{border-top:1px solid #eef2f7;padding:14px 0}
 .hist-item:first-of-type{border-top:none}
-.hist-item .t{font-weight:bold;font-size:15px;word-break:break-all}
-.hist-item .u{font-size:12px;color:#888;word-break:break-all;margin:2px 0 8px}
+.hist-item .t{font-weight:800;font-size:15px;word-break:break-all}
+.hist-item .u{font-size:12px;color:#7c8798;word-break:break-all;margin:3px 0 10px;line-height:1.5}
 .hist-item .row{display:flex;gap:8px;flex-wrap:wrap}
-.empty{color:#999;font-size:14px}
-.relay{display:none;text-align:center}
-.relay .dest{background:#f8fafc;border:2px solid #dbeafe;border-radius:14px;padding:18px;margin:16px 0;word-break:break-all}
-.relay .dest .t{font-size:19px;font-weight:bold;margin-bottom:8px}
-.relay .dest .u{font-size:13px;color:#2563eb}
-.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;text-align:left}
-.count{font-size:14px;color:#555;margin-top:14px}
+.empty{color:#94a3b8;font-size:14px;line-height:1.6}
+.foot{text-align:center;color:#94a3b8;font-size:12px;line-height:1.7;padding:4px 12px 0}
+.foot a{color:var(--blue);text-decoration:none;font-weight:700}
+.relay{display:none;text-align:center;margin-top:12px}
+.relay h1{font-size:27px;margin:2px 0 16px}
+.relay .dest{background:#f8fafc;border:2px solid var(--line);border-radius:17px;padding:20px;margin:16px 0;word-break:break-all}
+.relay .dest .t{font-size:20px;font-weight:900;line-height:1.45;margin-bottom:9px}
+.relay .dest .u{font-size:13px;color:var(--blue);line-height:1.6}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:13px 14px;font-size:13px;line-height:1.65;text-align:left}
+.count{font-size:14px;color:#64748b;margin:15px 0}
+.relay .btn{width:100%;min-height:56px;padding:14px 20px;font-size:16px}
+.relay .btn.open{background:linear-gradient(90deg,var(--blue),var(--violet));color:#fff;box-shadow:0 10px 22px rgba(37,99,235,.24)}
+.relay .btn.sub{margin-top:10px}
+@media(max-width:560px){
+  .wrap{padding:20px 13px 44px}
+  .hero{padding-top:4px}
+  .panel{border-radius:21px}
+  .card-head{gap:11px}
+  .card-icon{width:46px;height:46px;border-radius:14px}
+  .card-head h2{font-size:20px}
+  .linkbox{flex-direction:column}
+  .linkbox .btn{width:100%}
+  .success-actions{grid-template-columns:1fr}
+  .open-link{width:100%}
+  .steps{grid-template-columns:1fr;gap:8px}
+  .step{display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:start}
+  .step-num{margin:0}
+  .step strong{margin:2px 0 3px}
+  .step span{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn{transition:none}
+  .btn.primary.loading::before{animation-duration:1.6s}
+}
 </style>
 </head>
 <body>
@@ -72,81 +248,133 @@ input:focus{border-color:#2563eb}
 <main class="wrap">
 
 <!-- 共有リンクを開いたときの中継画面 -->
-<section id="relay" class="panel relay">
-<h1 style="text-align:center">リンクの移動先</h1>
+<section id="relay" class="panel relay" aria-labelledby="relayHeading">
+<h1 id="relayHeading">リンクの移動先</h1>
 <p class="warn">このリンクは Ad-Hub の共有リンクです。「開く」を押すと、下の外部サイトへ移動します。心当たりのないリンクの場合は、開かずにこのページを閉じてください。</p>
 <div class="dest">
 <div class="t" id="relayTitle"></div>
 <div class="u" id="relayUrl"></div>
 </div>
-<button class="btn" id="openBtn">開く</button>
-<p class="count" id="countText"></p>
-<button class="btn sub" id="cancelBtn" style="margin-top:10px">自動で移動しない</button>
+<button type="button" class="btn open" id="openBtn">開く</button>
+<p class="count" id="countText" aria-live="polite"></p>
+<button type="button" class="btn sub" id="cancelBtn">自動で移動しない</button>
 </section>
 
-<section id="relayError" class="panel relay">
-<h1 style="text-align:center">リンクを読めませんでした</h1>
-<p class="lead" style="text-align:center">共有リンクが壊れているか、対応していない形式です。</p>
-<a class="btn sub" href="/tools/link.html" style="text-decoration:none">リンク共有ツールを開く</a>
+<section id="relayError" class="panel relay" aria-labelledby="relayErrorHeading">
+<h1 id="relayErrorHeading">リンクを読めませんでした</h1>
+<p class="note" style="font-size:14px;text-align:center">共有リンクが壊れているか、対応していない形式です。</p>
+<a class="btn sub" href="/tools/link.html">リンク共有ツールを開く</a>
 </section>
 
 <!-- 生成画面 -->
 <div id="generator">
-<h1>リンク共有</h1>
-<p class="lead">URLにタイトルを付けて、共有用のリンクを作れます。共有リンクを開いた人は、行き先のタイトルとURLを確認してから移動できるので安心です。</p>
-
-<section class="panel">
-<label for="inUrl">共有したいURL（http / https のみ）</label>
-<input type="url" id="inUrl" placeholder="https://example.com/page" inputmode="url">
-<label for="inTitle">タイトル（任意）</label>
-<input type="text" id="inTitle" placeholder="例：おすすめの記事">
-<p class="err" id="genErr"></p>
-<button class="btn" id="genBtn">共有リンクを作る</button>
-
-<div class="result" id="result">
-<label style="margin-top:20px">共有リンク</label>
-<div class="linkbox">
-<input type="text" id="outLink" readonly>
-<button class="btn small" id="copyBtn">コピー</button>
-</div>
-<div class="qrwrap"><div id="qrcode"></div>
-<p class="note">QRコードを読み取っても同じ共有リンクが開きます</p></div>
-</div>
+<section class="hero">
+<span class="eyebrow">おすすめ・プレビュー付き</span>
+<h1>送る前に、見栄えのいい<br>共有リンクを作ろう</h1>
+<p class="lead">LINEなどで送ったとき、<strong>相手先のタイトルと画像がプレビューに出る</strong>共有リンクを自動で作成します。URLを入れてボタンを押すだけです。</p>
 </section>
 
-<section class="panel">
-<h2>作ったリンクの履歴</h2>
-<div id="histList"></div>
-<p class="note">履歴はこの端末のブラウザにだけ保存されます（サーバーには送信されません）。</p>
-</section>
+<section class="panel main-panel" aria-labelledby="autoHeading">
+<div class="card-head">
+<div class="card-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+</div>
+<div>
+<h2 id="autoHeading">専用ページを自動で作る</h2>
+<p>共有先の情報を読み取り、プレビュー付きの専用ページを作成します。</p>
+</div>
+</div>
 
-<section class="panel">
-<h2>専用ページを自動で作る（プレビューつき）</h2>
-<p class="lead" style="margin-bottom:10px">共有したいサイトのURLを入れると、そのサイトの画像・タイトル・説明文がプレビューに出る「専用ページ」の作成を開始します。作成には数分かかり、完了すると専用ページのURLでそのまま共有できます。</p>
-<label for="autoUrl">共有したいURL（http / https のみ）</label>
-<input type="url" id="autoUrl" placeholder="https://example.com/page" inputmode="url">
-<label for="autoSlug">ページ名（任意・英小文字とハイフン）</label>
-<input type="text" id="autoSlug" placeholder="例：my-page（空欄なら自動で決まります）">
-<p class="err" id="autoErr"></p>
-<p id="autoStatus" style="display:none;font-size:14px;line-height:1.6;margin-top:12px;color:#2563eb"></p>
-<button class="btn" id="autoBtn">専用ページの作成を開始する</button>
-<div class="result" id="autoResult">
-<label style="margin-top:20px">作成される専用ページ（予定）</label>
+<div class="chips" aria-label="この方式の特長">
+<span class="chip">タイトルと画像が表示</span>
+<span class="chip">QRコードも作成</span>
+<span class="chip">数分で公開</span>
+</div>
+
+<form id="autoForm" novalidate>
+<label for="autoUrl">共有したいURL</label>
+<input type="url" id="autoUrl" placeholder="https://example.com/page" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="autoUrlNote">
+<p class="field-note" id="autoUrlNote">http:// または https:// で始まるURLに対応しています。</p>
+
+<details class="advanced">
+<summary>ページ名を指定する（任意）</summary>
+<div class="advanced-body">
+<label for="autoSlug">ページ名</label>
+<input type="text" id="autoSlug" placeholder="例：my-page" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="autoSlugNote">
+<p class="field-note" id="autoSlugNote">英小文字・数字・ハイフンで指定できます。空欄ならURLから自動で決まります。</p>
+</div>
+</details>
+
+<p class="message error" id="autoErr" role="alert"></p>
+<p class="message status" id="autoStatus" aria-live="polite"></p>
+<button type="submit" class="btn primary" id="autoBtn">プレビュー付きリンクを作る</button>
+</form>
+
+<div class="result" id="autoResult" aria-live="polite">
+<div class="success-box">
+<p class="success-title">作成を開始しました</p>
+<p class="success-copy">公開まで数分かかります。下のURLをコピーして、そのままLINEなどへ送れます。同名のページがすでにある場合は、末尾に「-2」などが付いたURLになることがあります。</p>
+<label for="autoOutLink" style="margin-top:0">共有リンク（予定）</label>
 <div class="linkbox">
 <input type="text" id="autoOutLink" readonly>
-<button class="btn small" id="autoCopyBtn">コピー</button>
+<button type="button" class="btn small" id="autoCopyBtn" style="background:#2563eb;color:#fff">コピー</button>
 </div>
-<p class="note">公開まで数分かかります。同名のページがすでにある場合は、末尾に「-2」などが付いたURLになることがあります。</p>
+<div class="success-actions">
+<div class="qrwrap">
+<div class="qrbox" id="autoQrcode" aria-label="共有リンクのQRコード"></div>
+<p class="note">QRコードからも開けます</p>
+</div>
+<a class="btn open-link" id="autoOpenLink" href="#" target="_blank" rel="noopener">作成先を開く</a>
+</div>
+</div>
 </div>
 </section>
 
-<section class="panel">
-<h2>プレビューつきで共有したいときは（専用ページ方式）</h2>
-<p class="lead" style="margin-bottom:10px">LINEやSNSでリンクを送ると、相手の画面にはプレビュー（画像・タイトル・説明文）が表示されます。このページで作れる「即席の共有リンク」は手軽な反面、プレビューは共通の固定情報になってしまいます。</p>
-<p class="lead" style="margin-bottom:10px">プレビューに<strong>共有先サイトの画像・タイトル・説明文</strong>をそのまま出したいときは、「専用ページ方式」が使えます。共有先ごとに専用ページを用意し、そのページ自体に共有先の情報を入れるので、LINEなどでも共有先のプレビューが表示されます。開くと数秒で共有先のサイトへ自動で移動します。</p>
-<p class="lead" style="margin-bottom:10px">専用ページは、上の「専用ページを自動で作る」フォームから作成できます（自動作成が準備中のときは、このサイトの運営アシスタント「Muse」に共有したいサイトのURLを送っても作成できます）。</p>
-<p class="lead" style="margin-bottom:0">使い分け：その場ですぐ共有したいときは上の即席リンク、LINEなどで見栄えよく共有したいときは専用ページ方式がおすすめです。</p>
+<div class="steps" aria-label="使い方">
+<div class="step"><span class="step-num">1</span><strong>URLを入れる</strong><span>共有したいページのURLを貼ります。</span></div>
+<div class="step"><span class="step-num">2</span><strong>自動で作成</strong><span>タイトルや画像を読み取り、専用ページを作ります。</span></div>
+<div class="step"><span class="step-num">3</span><strong>そのまま送る</strong><span>完成したリンクやQRコードを共有できます。</span></div>
+</div>
+
+<div class="section-head">
+<h2>今すぐ共有したいとき</h2>
+<span class="tag">即席リンク</span>
+</div>
+
+<section class="panel instant-panel" aria-labelledby="instantHeading">
+<h2 id="instantHeading" style="font-size:17px;margin:0 0 8px">待たずに作れる共有リンク</h2>
+<p class="intro">すぐに作れますが、LINEなどでのプレビューは共通表示になります。見栄えを重視する場合は、上のプレビュー付き方式がおすすめです。</p>
+
+<form id="instantForm" novalidate>
+<label for="inUrl">共有したいURL</label>
+<input type="url" id="inUrl" placeholder="https://example.com/page" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false">
+<label for="inTitle">タイトル（任意）</label>
+<input type="text" id="inTitle" placeholder="例：おすすめの記事" autocomplete="off">
+<p class="message error" id="genErr" role="alert"></p>
+<button type="submit" class="btn primary" id="genBtn">即席リンクを作る</button>
+</form>
+
+<div class="result" id="result" aria-live="polite">
+<label for="outLink" style="margin-top:0">共有リンク</label>
+<div class="linkbox">
+<input type="text" id="outLink" readonly>
+<button type="button" class="btn small" id="copyBtn" style="background:#334155;color:#fff">コピー</button>
+</div>
+<div class="qrwrap" style="margin-top:16px">
+<div class="qrbox" id="qrcode" aria-label="即席共有リンクのQRコード"></div>
+<p class="note">QRコードを読み取っても同じ共有リンクが開きます</p>
+</div>
+</div>
+
+<div class="divider"></div>
+<div class="history-head">
+<h3>即席リンクの履歴</h3>
+</div>
+<div id="histList"></div>
+<p class="note">履歴はこの端末のブラウザにだけ保存されます。</p>
 </section>
+
+<p class="foot"><a href="/tools/">便利ツール一覧へ戻る</a><br>共有先ページの情報取得と専用ページ作成のため、入力URLは作成処理へ送信されます。</p>
 </div>
 
 </main>
@@ -156,7 +384,6 @@ input:focus{border-color:#2563eb}
 "use strict";
 var LS_KEY="adhub_link_history";
 /* 専用ページ自動作成の中継サーバー（Cloudflare Worker）の公開URL。
-   ここにURLを設定すると「専用ページを自動で作る」フォームが有効になる。
    GitHubのトークンはWorker側のSecretにだけ置き、このページには含めない。 */
 var SHARE_WORKER_URL="https://share.proluce.workers.dev";
 
@@ -183,6 +410,20 @@ function isSafeUrl(u){
 }
 function shareUrl(code){
   return "https://ad-hub.f5.si/tools/link.html#"+code;
+}
+function showMessage(el,text){
+  el.textContent=text;
+  el.style.display="block";
+}
+function hideMessage(el){
+  el.textContent="";
+  el.style.display="none";
+}
+function makeQr(box,text,size){
+  box.innerHTML="";
+  if(window.QRCode){
+    new QRCode(box,{text:text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});
+  }
 }
 
 /* ---------- 中継モード ---------- */
@@ -217,7 +458,141 @@ if(hash){
   return;
 }
 
-/* ---------- 生成モード ---------- */
+/* ---------- 共通 ---------- */
+function copyText(text,btn){
+  function done(){
+    if(btn){
+      var old=btn.textContent;
+      btn.textContent="コピーしました";
+      setTimeout(function(){btn.textContent=old;},1600);
+    }
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
+  }else{ fallback(); }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;
+    ta.setAttribute("readonly","");
+    ta.style.position="fixed";
+    ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    done();
+  }
+}
+
+/* ---------- 専用ページ自動作成フォーム ---------- */
+function predictSlug(u){
+  try{
+    var url=new URL(u);
+    var path=url.pathname.replace(/\.(html?|php|aspx?|jsp)$/i,"");
+    var s=(url.hostname+path).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+    if(s.length>50){ s=s.slice(0,50).replace(/-+$/,""); }
+    return s||"page";
+  }catch(e){ return "page"; }
+}
+function sanitizeSlug(s){
+  return s.toLowerCase()
+    .replace(/[^a-z0-9-]+/g,"-")
+    .replace(/-{2,}/g,"-")
+    .replace(/^-+|-+$/g,"")
+    .slice(0,60)
+    .replace(/-+$/,"");
+}
+
+var autoForm=document.getElementById("autoForm");
+var autoUrl=document.getElementById("autoUrl");
+var autoSlug=document.getElementById("autoSlug");
+var autoBtn=document.getElementById("autoBtn");
+var autoErr=document.getElementById("autoErr");
+var autoStatus=document.getElementById("autoStatus");
+var autoResult=document.getElementById("autoResult");
+var autoOutLink=document.getElementById("autoOutLink");
+var autoOpenLink=document.getElementById("autoOpenLink");
+var autoQrBox=document.getElementById("autoQrcode");
+var autoLink="";
+var autoButtonText=autoBtn.textContent;
+
+function setAutoLoading(loading){
+  autoBtn.disabled=loading;
+  autoUrl.disabled=loading;
+  autoSlug.disabled=loading;
+  autoBtn.classList.toggle("loading",loading);
+  autoBtn.textContent=loading?"作成中…":autoButtonText;
+}
+
+document.getElementById("autoCopyBtn").addEventListener("click",function(){
+  if(autoLink){ copyText(autoLink,this); }
+});
+
+autoForm.addEventListener("submit",function(event){
+  event.preventDefault();
+  hideMessage(autoErr);
+  hideMessage(autoStatus);
+  autoResult.style.display="none";
+  autoLink="";
+
+  var u=autoUrl.value.trim();
+  var slug=sanitizeSlug(autoSlug.value.trim());
+  if(!u){
+    showMessage(autoErr,"共有したいURLを入力してください。");
+    autoUrl.focus();
+    return;
+  }
+  if(!isSafeUrl(u)){
+    showMessage(autoErr,"http:// または https:// で始まるURLを入力してください。");
+    autoUrl.focus();
+    return;
+  }
+  if(!SHARE_WORKER_URL){
+    showMessage(autoStatus,"自動作成は準備中です。共有したいURLは Muse に送ってください。");
+    return;
+  }
+
+  setAutoLoading(true);
+  showMessage(autoStatus,"共有先の情報を読み取り、専用ページの作成を開始しています…");
+
+  var payload={url:u};
+  if(slug){ payload.slug=slug; }
+
+  fetch(SHARE_WORKER_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  }).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(data){
+      return {res:res,data:data};
+    });
+  }).then(function(out){
+    setAutoLoading(false);
+    hideMessage(autoStatus);
+    if(out.data&&out.data.ok){
+      autoLink=out.data.shareUrl||("https://ad-hub.f5.si/tools/s/"+(out.data.slug||predictSlug(u))+".html");
+      autoOutLink.value=autoLink;
+      autoOpenLink.href=autoLink;
+      makeQr(autoQrBox,autoLink,168);
+      autoResult.style.display="block";
+      autoResult.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }else{
+      showMessage(
+        autoErr,
+        (out.data&&out.data.error)
+          ? out.data.error
+          : "作成を開始できませんでした。時間をおいて、もう一度お試しください。"
+      );
+    }
+  }).catch(function(){
+    setAutoLoading(false);
+    hideMessage(autoStatus);
+    showMessage(autoErr,"サーバーに接続できませんでした。通信状態を確認して、もう一度お試しください。");
+  });
+});
+
+/* ---------- 即席共有リンク ---------- */
+var instantForm=document.getElementById("instantForm");
 var inUrl=document.getElementById("inUrl");
 var inTitle=document.getElementById("inTitle");
 var genErr=document.getElementById("genErr");
@@ -248,9 +623,12 @@ function renderHist(){
     var t=document.createElement("div"); t.className="t"; t.textContent=item.t||"（タイトルなし）";
     var u=document.createElement("div"); u.className="u"; u.textContent=item.u;
     var row=document.createElement("div"); row.className="row";
-    var copy=document.createElement("button"); copy.className="btn small"; copy.textContent="共有リンクをコピー";
+    var copy=document.createElement("button");
+    copy.type="button"; copy.className="btn small"; copy.textContent="共有リンクをコピー";
+    copy.style.background="#334155"; copy.style.color="#fff";
     copy.addEventListener("click",function(){ copyText(shareUrl(item.code),copy); });
-    var del=document.createElement("button"); del.className="btn small gray"; del.textContent="削除";
+    var del=document.createElement("button");
+    del.type="button"; del.className="btn small gray"; del.textContent="削除";
     del.addEventListener("click",function(){
       var h=loadHist(); h.splice(idx,1); saveHist(h); renderHist();
     });
@@ -260,35 +638,26 @@ function renderHist(){
   });
 }
 
-function copyText(text,btn){
-  function done(){
-    if(btn){ var old=btn.textContent; btn.textContent="コピーしました"; setTimeout(function(){btn.textContent=old;},1600); }
-  }
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
-  }else{ fallback(); }
-  function fallback(){
-    var ta=document.createElement("textarea");
-    ta.value=text; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); }catch(e){}
-    document.body.removeChild(ta); done();
-  }
-}
-
-document.getElementById("genBtn").addEventListener("click",function(){
-  genErr.style.display="none";
+instantForm.addEventListener("submit",function(event){
+  event.preventDefault();
+  hideMessage(genErr);
   var u=inUrl.value.trim();
   var t=inTitle.value.trim();
-  if(!u){ genErr.textContent="URLを入力してください。"; genErr.style.display="block"; return; }
-  if(!isSafeUrl(u)){ genErr.textContent="http:// または https:// で始まるURLを入力してください。"; genErr.style.display="block"; return; }
+  if(!u){
+    showMessage(genErr,"共有したいURLを入力してください。");
+    inUrl.focus();
+    return;
+  }
+  if(!isSafeUrl(u)){
+    showMessage(genErr,"http:// または https:// で始まるURLを入力してください。");
+    inUrl.focus();
+    return;
+  }
   var code=encodeData({u:u,t:t});
   currentLink=shareUrl(code);
   outLink.value=currentLink;
   result.style.display="block";
-  qrBox.innerHTML="";
-  if(window.QRCode){
-    new QRCode(qrBox,{text:currentLink,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
-  }
+  makeQr(qrBox,currentLink,180);
   var hist=loadHist();
   hist=hist.filter(function(h){return h.code!==code;});
   hist.unshift({u:u,t:t,code:code,ts:Date.now()});
@@ -298,74 +667,7 @@ document.getElementById("genBtn").addEventListener("click",function(){
 });
 
 document.getElementById("copyBtn").addEventListener("click",function(){
-  copyText(currentLink,this);
-});
-
-/* ---------- 専用ページ自動作成フォーム ---------- */
-function predictSlug(u){
-  try{
-    var url=new URL(u);
-    var path=url.pathname.replace(/\.(html?|php|aspx?|jsp)$/i,"");
-    var s=(url.hostname+path).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-    if(s.length>50){ s=s.slice(0,50).replace(/-+$/,""); }
-    return s||"page";
-  }catch(e){ return "page"; }
-}
-var autoUrl=document.getElementById("autoUrl");
-var autoSlug=document.getElementById("autoSlug");
-var autoBtn=document.getElementById("autoBtn");
-var autoErr=document.getElementById("autoErr");
-var autoStatus=document.getElementById("autoStatus");
-var autoResult=document.getElementById("autoResult");
-var autoOutLink=document.getElementById("autoOutLink");
-var autoLink="";
-
-document.getElementById("autoCopyBtn").addEventListener("click",function(){
-  copyText(autoLink,this);
-});
-
-autoBtn.addEventListener("click",function(){
-  autoErr.style.display="none";
-  autoStatus.style.display="none";
-  autoResult.style.display="none";
-  var u=autoUrl.value.trim();
-  var slug=autoSlug.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");
-  if(!u){ autoErr.textContent="URLを入力してください。"; autoErr.style.display="block"; return; }
-  if(!isSafeUrl(u)){ autoErr.textContent="http:// または https:// で始まるURLを入力してください。"; autoErr.style.display="block"; return; }
-  if(!SHARE_WORKER_URL){
-    autoStatus.textContent="自動作成は準備中です。共有したいURLは Muse に送ってください。";
-    autoStatus.style.display="block";
-    return;
-  }
-  autoBtn.disabled=true;
-  autoBtn.textContent="作成を依頼しています…";
-  var payload={url:u};
-  if(slug){ payload.slug=slug; }
-  fetch(SHARE_WORKER_URL,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(payload)
-  }).then(function(res){
-    return res.json().catch(function(){ return null; }).then(function(data){ return {res:res,data:data}; });
-  }).then(function(out){
-    autoBtn.disabled=false;
-    autoBtn.textContent="専用ページの作成を開始する";
-    if(out.data&&out.data.ok){
-      autoLink=out.data.shareUrl||("https://ad-hub.f5.si/tools/s/"+(out.data.slug||predictSlug(u))+".html");
-      autoOutLink.value=autoLink;
-      autoResult.style.display="block";
-      autoStatus.textContent="作成を開始しました。数分後に下のURLで公開されます。";
-      autoStatus.style.display="block";
-    }else{
-      autoErr.textContent=(out.data&&out.data.error)?out.data.error:"作成の依頼に失敗しました。時間をおいてもう一度お試しください。";
-      autoErr.style.display="block";
-    }
-  }).catch(function(){
-    autoBtn.disabled=false;
-    autoBtn.textContent="専用ページの作成を開始する";
-    autoErr.textContent="サーバーに接続できませんでした。時間をおいてもう一度お試しください。";
-    autoErr.style.display="block";
-  });
+  if(currentLink){ copyText(currentLink,this); }
 });
 
 renderHist();
