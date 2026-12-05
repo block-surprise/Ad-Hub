@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>プレビュー付きリンク共有｜Ad-Hub 便利ツール</title>
-<meta name="description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る共有リンクを自動で作れるツール。QRコード付きで共有でき、すぐ使える即席リンクも作れます。">
+<meta name="description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る share.ad-hub.f5.si の共有リンクを自動で作れるツール。QRコード付きで共有でき、すぐ使える即席リンクも作れます。">
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta property="og:title" content="プレビュー付きリンク共有｜Ad-Hub 便利ツール">
-<meta property="og:description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る共有リンクを自動で作れます。">
+<meta property="og:description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る share.ad-hub.f5.si の共有リンクを自動で作れます。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
 <meta property="og:url" content="https://ad-hub.f5.si/tools/link.html">
@@ -16,226 +16,79 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="プレビュー付きリンク共有｜Ad-Hub 便利ツール">
-<meta name="twitter:description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る共有リンクを自動で作れます。">
+<meta name="twitter:description" content="LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る share.ad-hub.f5.si の共有リンクを自動で作れます。">
 <meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
 <link rel="canonical" href="https://ad-hub.f5.si/tools/link.html">
 <meta name="robots" content="index,follow">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{
-  --ink:#172033;
-  --muted:#5b6474;
-  --line:#dbeafe;
-  --blue:#2563eb;
-  --violet:#7c3aed;
-  --pink:#db2777;
-  --green:#059669;
-  --panel:#fff;
-  --shadow:0 18px 45px rgba(37,99,235,.13),0 4px 14px rgba(15,23,42,.06);
-}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Segoe UI",sans-serif;
-  background:
-    radial-gradient(circle at 8% 0,rgba(59,130,246,.20),transparent 34rem),
-    radial-gradient(circle at 96% 12%,rgba(236,72,153,.16),transparent 30rem),
-    linear-gradient(160deg,#eff6ff 0%,#f8fafc 48%,#fdf2f8 100%);
-  color:var(--ink);
-  min-height:100vh;
-}
-button,input{font:inherit}
-button{-webkit-tap-highlight-color:transparent}
-.bar{
-  background:rgba(255,255,255,.92);
-  border-bottom:1px solid rgba(191,219,254,.9);
-  position:sticky;
-  top:0;
-  z-index:50;
-  backdrop-filter:blur(12px);
-}
-.bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
-.brand{font-weight:800;font-size:17px;color:#111827;text-decoration:none;margin-right:auto;letter-spacing:.01em}
-.bar a.back{color:var(--blue);text-decoration:none;font-size:14px;font-weight:700;padding:9px 10px;border-radius:999px}
-.bar a.back:active{background:#eff6ff}
-.wrap{max-width:760px;margin:0 auto;padding:26px 16px 52px}
-.hero{padding:8px 2px 20px}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:6px 11px;border-radius:999px;
-  background:rgba(255,255,255,.82);border:1px solid #bfdbfe;
-  color:#1d4ed8;font-size:12px;font-weight:800;letter-spacing:.04em;
-  box-shadow:0 4px 14px rgba(37,99,235,.08);
-}
-.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--pink))}
-h1{font-size:clamp(31px,7vw,44px);line-height:1.18;letter-spacing:-.035em;margin:14px 0 10px}
-.hero .lead{color:#475569;font-size:16px;line-height:1.75;margin:0;max-width:650px}
-.hero .lead strong{color:#1e3a8a}
-.panel{
-  background:var(--panel);
-  border:1px solid rgba(191,219,254,.95);
-  border-radius:24px;
-  padding:clamp(20px,5vw,30px);
-  box-shadow:var(--shadow);
-  margin-bottom:18px;
-}
-.main-panel{position:relative;overflow:hidden}
-.main-panel::before{
-  content:"";position:absolute;inset:0 0 auto;height:6px;
-  background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));
-}
-.card-head{display:flex;align-items:flex-start;gap:14px;margin:4px 0 18px}
-.card-icon{
-  flex:0 0 auto;width:52px;height:52px;border-radius:16px;
-  display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,var(--blue),var(--violet));
-  box-shadow:0 10px 22px rgba(37,99,235,.28);
-}
-.card-icon svg{width:28px;height:28px}
-.card-head h2{font-size:22px;line-height:1.35;margin:1px 0 5px;letter-spacing:-.02em}
-.card-head p{color:var(--muted);font-size:14px;line-height:1.65;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
-.chip{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:7px 10px;border-radius:999px;background:#eff6ff;color:#1e40af;
-  font-size:12px;font-weight:750;
-}
-.chip::before{content:"✓";color:var(--green);font-weight:900}
-label{display:block;font-size:14px;font-weight:800;color:#334155;margin:16px 0 8px}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eef6ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+.panel h2{font-size:18px;margin:0 0 6px}
+.panel .intro{color:#555;font-size:14px;line-height:1.6;margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:bold;color:#444;margin:14px 0 6px}
 label:first-of-type{margin-top:0}
-input[type=text],input[type=url]{
-  width:100%;color:var(--ink);background:#fbfdff;
-  border:2px solid #cbd5e1;border-radius:15px;outline:none;
-  padding:14px 15px;font-size:16px;min-height:56px;
-  transition:border-color .15s,box-shadow .15s,background .15s;
-}
-.main-panel input[type=url]{font-size:17px;min-height:62px;padding:16px}
-input::placeholder{color:#94a3b8}
-input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.13)}
-input:disabled{background:#f1f5f9;color:#64748b}
-.advanced{margin-top:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}
-.advanced summary{
-  cursor:pointer;list-style:none;padding:12px 14px;
-  color:#475569;font-size:13px;font-weight:750;min-height:44px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-}
-.advanced summary::-webkit-details-marker{display:none}
-.advanced summary::after{content:"＋";color:var(--blue);font-size:18px;line-height:1}
-.advanced[open] summary::after{content:"−"}
+input[type=text],input[type=url]{width:100%;font-size:16px;padding:13px 14px;border:2px solid #dbeafe;border-radius:12px;outline:none;background:#f8fbff;font-family:inherit}
+input:focus{border-color:#2563eb}
+input:disabled{background:#f3f4f6;color:#777}
+.field-note{color:#888;font-size:12px;line-height:1.6;margin:6px 0 0}
+.advanced{margin-top:14px;border:2px solid #eef2f7;border-radius:12px;background:#fbfdff}
+.advanced summary{cursor:pointer;padding:12px 14px;color:#555;font-size:13px;font-weight:bold;min-height:44px}
 .advanced-body{padding:0 14px 14px}
-.advanced-body label{margin-top:2px;font-size:13px}
-.advanced-body input{min-height:50px;padding:12px 13px}
-.field-note{color:#7c8798;font-size:12px;line-height:1.6;margin:8px 2px 0}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  border:none;border-radius:15px;cursor:pointer;text-decoration:none;
-  font-weight:850;transition:transform .12s,opacity .12s,box-shadow .12s;
-}
-.btn:active{transform:scale(.985)}
-.btn.primary{
-  width:100%;min-height:60px;margin-top:20px;padding:15px 22px;
-  color:#fff;font-size:17px;
-  background:linear-gradient(90deg,var(--blue),var(--violet));
-  box-shadow:0 12px 24px rgba(37,99,235,.27);
-}
-.btn.primary:disabled{cursor:wait;opacity:.72;box-shadow:none;transform:none}
-.btn.primary.loading::before{
-  content:"";width:19px;height:19px;flex:0 0 auto;border-radius:50%;
-  border:3px solid rgba(255,255,255,.38);border-top-color:#fff;
-  animation:spin .75s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-.btn.sub{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.advanced-body label{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;margin-top:18px;min-height:52px;text-decoration:none;font-family:inherit}
+.btn:active{opacity:.85}
+.btn:disabled{cursor:wait;opacity:.65}
+.btn.sub{background:#fff;color:#2563eb;border:2px solid #2563eb}
 .btn.gray{background:#64748b;color:#fff}
-.btn.small{width:auto;min-height:48px;padding:10px 16px;font-size:14px;white-space:nowrap}
-.message{
-  display:none;border-radius:14px;padding:13px 14px;
-  font-size:14px;line-height:1.65;margin-top:16px;
-}
+.btn.small{width:auto;min-height:48px;padding:10px 16px;font-size:14px;margin-top:0}
+.message{display:none;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:14px}
 .message.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
-.message.status{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
-.result{display:none;margin-top:22px}
-.success-box{
-  border:1px solid #a7f3d0;border-radius:19px;padding:18px;
-  background:linear-gradient(145deg,#ecfdf5,#eff6ff);
-}
-.success-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:900;color:#065f46;margin:0 0 6px}
-.success-title::before{
-  content:"✓";display:inline-flex;align-items:center;justify-content:center;
-  width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:15px;
-}
-.success-copy{color:#475569;font-size:13px;line-height:1.65;margin:0 0 14px}
-.linkbox{display:flex;gap:9px;align-items:stretch}
-.linkbox input{flex:1;min-width:0;background:#fff;font-size:15px;font-weight:700}
-.success-actions{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-top:16px}
-.qrwrap{text-align:center}
-.qrbox{
-  display:inline-flex;align-items:center;justify-content:center;
-  background:#fff;padding:10px;border:1px solid #dbeafe;border-radius:15px;
-  box-shadow:0 6px 18px rgba(15,23,42,.06);min-width:128px;min-height:128px;
-}
+.message.status{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
+.result{display:none;margin-top:20px}
+.success-box{border:2px solid #dbeafe;border-radius:14px;padding:16px;background:#f8fbff}
+.success-title{font-size:16px;font-weight:bold;color:#1d4ed8;margin:0 0 6px}
+.success-copy{color:#555;font-size:13px;line-height:1.6;margin:0 0 14px}
+.linkbox{display:flex;gap:8px;align-items:stretch}
+.linkbox input{flex:1;min-width:0;background:#fff;font-size:15px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.action-row .btn{margin-top:0}
+.open-link{margin-top:10px}
+.qrwrap{text-align:center;margin-top:16px}
+.qrbox{display:inline-block;background:#fff;padding:12px;border:1px solid #e5e7eb;border-radius:12px;min-width:60px;min-height:60px}
 .qrbox img,.qrbox canvas,.qrbox table{max-width:100%}
-.note{color:#7c8798;font-size:12px;line-height:1.65}
-.success-actions .note{margin:8px 0 0}
-.open-link{min-height:52px;padding:13px 18px;background:#fff;color:var(--blue);border:2px solid var(--blue)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 26px}
-.step{background:rgba(255,255,255,.78);border:1px solid rgba(219,234,254,.95);border-radius:17px;padding:15px 13px}
-.step-num{
-  display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;
-  border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:13px;font-weight:900;margin-bottom:8px;
-}
-.step strong{display:block;font-size:13px;line-height:1.45;margin-bottom:4px}
-.step span{display:block;color:#64748b;font-size:12px;line-height:1.55}
-.section-head{display:flex;align-items:center;gap:10px;margin:30px 2px 12px}
-.section-head h2{font-size:19px;margin:0;letter-spacing:-.02em}
-.section-head .tag{padding:4px 8px;border-radius:999px;background:#e2e8f0;color:#475569;font-size:11px;font-weight:850}
-.instant-panel{box-shadow:0 8px 24px rgba(15,23,42,.055);border-color:#e2e8f0}
-.instant-panel .intro{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
-.instant-panel input{min-height:52px}
-.instant-panel .btn.primary{min-height:54px;background:#334155;box-shadow:0 9px 20px rgba(51,65,85,.20)}
-.divider{height:1px;background:#e2e8f0;margin:24px 0}
-.history-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
-.history-head h3{font-size:16px;margin:0}
+.note{font-size:12px;color:#888;line-height:1.6}
+.qrwrap .note{margin:8px 0 0}
+.divider{height:1px;background:#eef2f7;margin:22px 0}
+.history-head h3{font-size:16px;margin:0 0 4px}
 .hist-item{border-top:1px solid #eef2f7;padding:14px 0}
 .hist-item:first-of-type{border-top:none}
-.hist-item .t{font-weight:800;font-size:15px;word-break:break-all}
-.hist-item .u{font-size:12px;color:#7c8798;word-break:break-all;margin:3px 0 10px;line-height:1.5}
+.hist-item .t{font-weight:bold;font-size:15px;word-break:break-all}
+.hist-item .u{font-size:12px;color:#888;word-break:break-all;margin:3px 0 10px;line-height:1.5}
 .hist-item .row{display:flex;gap:8px;flex-wrap:wrap}
-.empty{color:#94a3b8;font-size:14px;line-height:1.6}
-.foot{text-align:center;color:#94a3b8;font-size:12px;line-height:1.7;padding:4px 12px 0}
-.foot a{color:var(--blue);text-decoration:none;font-weight:700}
-.relay{display:none;text-align:center;margin-top:12px}
-.relay h1{font-size:27px;margin:2px 0 16px}
-.relay .dest{background:#f8fafc;border:2px solid var(--line);border-radius:17px;padding:20px;margin:16px 0;word-break:break-all}
-.relay .dest .t{font-size:20px;font-weight:900;line-height:1.45;margin-bottom:9px}
-.relay .dest .u{font-size:13px;color:var(--blue);line-height:1.6}
-.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:13px 14px;font-size:13px;line-height:1.65;text-align:left}
-.count{font-size:14px;color:#64748b;margin:15px 0}
-.relay .btn{width:100%;min-height:56px;padding:14px 20px;font-size:16px}
-.relay .btn.open{background:linear-gradient(90deg,var(--blue),var(--violet));color:#fff;box-shadow:0 10px 22px rgba(37,99,235,.24)}
+.empty{color:#999;font-size:14px;line-height:1.6}
+.foot{text-align:center;color:#999;font-size:12px;line-height:1.7;padding:4px 12px 0}
+.foot a{color:#2563eb;text-decoration:none}
+.relay{display:none;text-align:center}
+.relay h1{font-size:24px;margin:4px 0 14px}
+.relay .dest{background:#f8fbff;border:2px solid #dbeafe;border-radius:14px;padding:18px;margin:16px 0;word-break:break-all}
+.relay .dest .t{font-size:19px;font-weight:bold;line-height:1.45;margin-bottom:8px}
+.relay .dest .u{font-size:13px;color:#2563eb;line-height:1.6}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;text-align:left}
+.count{font-size:14px;color:#555;margin:14px 0}
 .relay .btn.sub{margin-top:10px}
 @media(max-width:560px){
   .wrap{padding:20px 13px 44px}
-  .hero{padding-top:4px}
-  .panel{border-radius:21px}
-  .card-head{gap:11px}
-  .card-icon{width:46px;height:46px;border-radius:14px}
-  .card-head h2{font-size:20px}
   .linkbox{flex-direction:column}
   .linkbox .btn{width:100%}
-  .success-actions{grid-template-columns:1fr}
-  .open-link{width:100%}
-  .steps{grid-template-columns:1fr;gap:8px}
-  .step{display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:start}
-  .step-num{margin:0}
-  .step strong{margin:2px 0 3px}
-  .step span{grid-column:2}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .btn{transition:none}
-  .btn.primary.loading::before{animation-duration:1.6s}
 }
 </style>
 </head>
@@ -247,7 +100,7 @@ input:disabled{background:#f1f5f9;color:#64748b}
 
 <main class="wrap">
 
-<!-- 共有リンクを開いたときの中継画面 -->
+<!-- 即席共有リンクを開いたときの中継画面 -->
 <section id="relay" class="panel relay" aria-labelledby="relayHeading">
 <h1 id="relayHeading">リンクの移動先</h1>
 <p class="warn">このリンクは Ad-Hub の共有リンクです。「開く」を押すと、下の外部サイトへ移動します。心当たりのないリンクの場合は、開かずにこのページを閉じてください。</p>
@@ -255,7 +108,7 @@ input:disabled{background:#f1f5f9;color:#64748b}
 <div class="t" id="relayTitle"></div>
 <div class="u" id="relayUrl"></div>
 </div>
-<button type="button" class="btn open" id="openBtn">開く</button>
+<button type="button" class="btn" id="openBtn">開く</button>
 <p class="count" id="countText" aria-live="polite"></p>
 <button type="button" class="btn sub" id="cancelBtn">自動で移動しない</button>
 </section>
@@ -268,28 +121,12 @@ input:disabled{background:#f1f5f9;color:#64748b}
 
 <!-- 生成画面 -->
 <div id="generator">
-<section class="hero">
-<span class="eyebrow">おすすめ・プレビュー付き</span>
-<h1>送る前に、見栄えのいい<br>共有リンクを作ろう</h1>
-<p class="lead">LINEなどで送ったとき、<strong>相手先のタイトルと画像がプレビューに出る</strong>共有リンクを自動で作成します。URLを入れてボタンを押すだけです。</p>
-</section>
+<h1>リンク共有</h1>
+<p class="lead">LINEなどで送ったとき、相手先のタイトルと画像がプレビューに出る share.ad-hub.f5.si の共有リンクを作ります。URLを入れてボタンを押すだけです。</p>
 
-<section class="panel main-panel" aria-labelledby="autoHeading">
-<div class="card-head">
-<div class="card-icon" aria-hidden="true">
-<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-</div>
-<div>
-<h2 id="autoHeading">専用ページを自動で作る</h2>
-<p>共有先の情報を読み取り、プレビュー付きの専用ページを作成します。</p>
-</div>
-</div>
-
-<div class="chips" aria-label="この方式の特長">
-<span class="chip">タイトルと画像が表示</span>
-<span class="chip">QRコードも作成</span>
-<span class="chip">数分で公開</span>
-</div>
+<section class="panel" aria-labelledby="autoHeading">
+<h2 id="autoHeading">プレビュー付きリンクを作る</h2>
+<p class="intro">共有先の情報を読み取り、share.ad-hub.f5.si に専用ページを自動で作成します。公開まで数分かかります。</p>
 
 <form id="autoForm" novalidate>
 <label for="autoUrl">共有したいURL</label>
@@ -307,43 +144,33 @@ input:disabled{background:#f1f5f9;color:#64748b}
 
 <p class="message error" id="autoErr" role="alert"></p>
 <p class="message status" id="autoStatus" aria-live="polite"></p>
-<button type="submit" class="btn primary" id="autoBtn">プレビュー付きリンクを作る</button>
+<button type="submit" class="btn" id="autoBtn">プレビュー付きリンクを作る</button>
 </form>
 
 <div class="result" id="autoResult" aria-live="polite">
 <div class="success-box">
 <p class="success-title">作成を開始しました</p>
-<p class="success-copy">公開まで数分かかります。下のURLをコピーして、そのままLINEなどへ送れます。同名のページがすでにある場合は、末尾に「-2」などが付いたURLになることがあります。</p>
+<p class="success-copy">公開まで数分かかります。下のリンクを共有するか、コピーしてLINEなどへ送れます。同名のページがすでにある場合は、末尾に「-2」などが付いたURLになることがあります。</p>
 <label for="autoOutLink" style="margin-top:0">共有リンク（予定）</label>
 <div class="linkbox">
 <input type="text" id="autoOutLink" readonly>
-<button type="button" class="btn small" id="autoCopyBtn" style="background:#2563eb;color:#fff">コピー</button>
 </div>
-<div class="success-actions">
+<div class="action-row">
+<button type="button" class="btn" id="autoShareBtn">共有する</button>
+<button type="button" class="btn sub" id="autoCopyBtn">コピー</button>
+</div>
+<a class="btn sub open-link" id="autoOpenLink" href="#" target="_blank" rel="noopener">作成先を開く</a>
 <div class="qrwrap">
 <div class="qrbox" id="autoQrcode" aria-label="共有リンクのQRコード"></div>
 <p class="note">QRコードからも開けます</p>
-</div>
-<a class="btn open-link" id="autoOpenLink" href="#" target="_blank" rel="noopener">作成先を開く</a>
 </div>
 </div>
 </div>
 </section>
 
-<div class="steps" aria-label="使い方">
-<div class="step"><span class="step-num">1</span><strong>URLを入れる</strong><span>共有したいページのURLを貼ります。</span></div>
-<div class="step"><span class="step-num">2</span><strong>自動で作成</strong><span>タイトルや画像を読み取り、専用ページを作ります。</span></div>
-<div class="step"><span class="step-num">3</span><strong>そのまま送る</strong><span>完成したリンクやQRコードを共有できます。</span></div>
-</div>
-
-<div class="section-head">
-<h2>今すぐ共有したいとき</h2>
-<span class="tag">即席リンク</span>
-</div>
-
-<section class="panel instant-panel" aria-labelledby="instantHeading">
-<h2 id="instantHeading" style="font-size:17px;margin:0 0 8px">待たずに作れる共有リンク</h2>
-<p class="intro">すぐに作れますが、LINEなどでのプレビューは共通表示になります。見栄えを重視する場合は、上のプレビュー付き方式がおすすめです。</p>
+<section class="panel" aria-labelledby="instantHeading">
+<h2 id="instantHeading">今すぐ共有したいとき</h2>
+<p class="intro">待たずに作れる即席リンクです。こちらも share.ad-hub.f5.si のリンクになりますが、LINEなどでのプレビューは共通表示になります。</p>
 
 <form id="instantForm" novalidate>
 <label for="inUrl">共有したいURL</label>
@@ -351,16 +178,19 @@ input:disabled{background:#f1f5f9;color:#64748b}
 <label for="inTitle">タイトル（任意）</label>
 <input type="text" id="inTitle" placeholder="例：おすすめの記事" autocomplete="off">
 <p class="message error" id="genErr" role="alert"></p>
-<button type="submit" class="btn primary" id="genBtn">即席リンクを作る</button>
+<button type="submit" class="btn sub" id="genBtn">即席リンクを作る</button>
 </form>
 
 <div class="result" id="result" aria-live="polite">
 <label for="outLink" style="margin-top:0">共有リンク</label>
 <div class="linkbox">
 <input type="text" id="outLink" readonly>
-<button type="button" class="btn small" id="copyBtn" style="background:#334155;color:#fff">コピー</button>
 </div>
-<div class="qrwrap" style="margin-top:16px">
+<div class="action-row">
+<button type="button" class="btn" id="shareBtn">共有する</button>
+<button type="button" class="btn sub" id="copyBtn">コピー</button>
+</div>
+<div class="qrwrap">
 <div class="qrbox" id="qrcode" aria-label="即席共有リンクのQRコード"></div>
 <p class="note">QRコードを読み取っても同じ共有リンクが開きます</p>
 </div>
@@ -409,7 +239,7 @@ function isSafeUrl(u){
   }catch(e){return false;}
 }
 function shareUrl(code){
-  return "https://ad-hub.f5.si/tools/link.html#"+code;
+  return "https://share.ad-hub.f5.si/#"+code;
 }
 function showMessage(el,text){
   el.textContent=text;
@@ -423,6 +253,41 @@ function makeQr(box,text,size){
   box.innerHTML="";
   if(window.QRCode){
     new QRCode(box,{text:text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});
+  }
+}
+function flashButton(btn,text){
+  if(!btn){return;}
+  var old=btn.textContent;
+  btn.textContent=text;
+  setTimeout(function(){btn.textContent=old;},1600);
+}
+function copyText(text,btn){
+  function done(){ flashButton(btn,"コピーしました"); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
+  }else{ fallback(); }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;
+    ta.setAttribute("readonly","");
+    ta.style.position="fixed";
+    ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    done();
+  }
+}
+function shareLink(url,btn){
+  var data={title:"共有リンク",text:"リンクを共有します",url:url};
+  if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){
+    navigator.share(data).catch(function(e){
+      if(e&&e.name==="AbortError"){return;}
+      copyText(url,btn);
+    });
+  }else{
+    copyText(url,btn);
   }
 }
 
@@ -456,32 +321,6 @@ if(hash){
     countText.textContent="自動移動を止めました。「開く」ボタンから移動できます。";
   });
   return;
-}
-
-/* ---------- 共通 ---------- */
-function copyText(text,btn){
-  function done(){
-    if(btn){
-      var old=btn.textContent;
-      btn.textContent="コピーしました";
-      setTimeout(function(){btn.textContent=old;},1600);
-    }
-  }
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
-  }else{ fallback(); }
-  function fallback(){
-    var ta=document.createElement("textarea");
-    ta.value=text;
-    ta.setAttribute("readonly","");
-    ta.style.position="fixed";
-    ta.style.opacity="0";
-    document.body.appendChild(ta);
-    ta.select();
-    try{ document.execCommand("copy"); }catch(e){}
-    document.body.removeChild(ta);
-    done();
-  }
 }
 
 /* ---------- 専用ページ自動作成フォーム ---------- */
@@ -520,12 +359,14 @@ function setAutoLoading(loading){
   autoBtn.disabled=loading;
   autoUrl.disabled=loading;
   autoSlug.disabled=loading;
-  autoBtn.classList.toggle("loading",loading);
   autoBtn.textContent=loading?"作成中…":autoButtonText;
 }
 
 document.getElementById("autoCopyBtn").addEventListener("click",function(){
   if(autoLink){ copyText(autoLink,this); }
+});
+document.getElementById("autoShareBtn").addEventListener("click",function(){
+  if(autoLink){ shareLink(autoLink,this); }
 });
 
 autoForm.addEventListener("submit",function(event){
@@ -548,12 +389,12 @@ autoForm.addEventListener("submit",function(event){
     return;
   }
   if(!SHARE_WORKER_URL){
-    showMessage(autoStatus,"自動作成は準備中です。共有したいURLは Muse に送ってください。");
+    showMessage(autoStatus,"自動作成は準備中です。");
     return;
   }
 
   setAutoLoading(true);
-  showMessage(autoStatus,"共有先の情報を読み取り、専用ページの作成を開始しています…");
+  showMessage(autoStatus,"専用ページの作成を開始しています…");
 
   var payload={url:u};
   if(slug){ payload.slug=slug; }
@@ -570,10 +411,16 @@ autoForm.addEventListener("submit",function(event){
     setAutoLoading(false);
     hideMessage(autoStatus);
     if(out.data&&out.data.ok){
-      autoLink=out.data.shareUrl||("https://ad-hub.f5.si/tools/s/"+(out.data.slug||predictSlug(u))+".html");
+      var responseSlug=sanitizeSlug(out.data.slug||"")||slug||predictSlug(u);
+      if(responseSlug==="index"||responseSlug==="404"||responseSlug==="readme"||responseSlug==="cname"){
+        responseSlug+="-2";
+      }
+      autoLink=(typeof out.data.shareUrl==="string"&&/^https:\/\/share\.ad-hub\.f5\.si\/[a-z0-9-]+\.html$/.test(out.data.shareUrl))
+        ? out.data.shareUrl
+        : "https://share.ad-hub.f5.si/"+responseSlug+".html";
       autoOutLink.value=autoLink;
       autoOpenLink.href=autoLink;
-      makeQr(autoQrBox,autoLink,168);
+      makeQr(autoQrBox,autoLink,180);
       autoResult.style.display="block";
       autoResult.scrollIntoView({behavior:"smooth",block:"nearest"});
     }else{
@@ -623,16 +470,18 @@ function renderHist(){
     var t=document.createElement("div"); t.className="t"; t.textContent=item.t||"（タイトルなし）";
     var u=document.createElement("div"); u.className="u"; u.textContent=item.u;
     var row=document.createElement("div"); row.className="row";
+    var share=document.createElement("button");
+    share.type="button"; share.className="btn small"; share.textContent="共有する";
+    share.addEventListener("click",function(){ shareLink(shareUrl(item.code),share); });
     var copy=document.createElement("button");
-    copy.type="button"; copy.className="btn small"; copy.textContent="共有リンクをコピー";
-    copy.style.background="#334155"; copy.style.color="#fff";
+    copy.type="button"; copy.className="btn small sub"; copy.textContent="コピー";
     copy.addEventListener("click",function(){ copyText(shareUrl(item.code),copy); });
     var del=document.createElement("button");
     del.type="button"; del.className="btn small gray"; del.textContent="削除";
     del.addEventListener("click",function(){
       var h=loadHist(); h.splice(idx,1); saveHist(h); renderHist();
     });
-    row.appendChild(copy); row.appendChild(del);
+    row.appendChild(share); row.appendChild(copy); row.appendChild(del);
     div.appendChild(t); div.appendChild(u); div.appendChild(row);
     list.appendChild(div);
   });
@@ -668,6 +517,9 @@ instantForm.addEventListener("submit",function(event){
 
 document.getElementById("copyBtn").addEventListener("click",function(){
   if(currentLink){ copyText(currentLink,this); }
+});
+document.getElementById("shareBtn").addEventListener("click",function(){
+  if(currentLink){ shareLink(currentLink,this); }
 });
 
 renderHist();
