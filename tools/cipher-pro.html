@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>暗号解析 本気版｜Ad-Hub 便利ツール</title>
+<title>暗号解析 PRO｜Ad-Hub 便利ツール</title>
 <meta name="description" content="XOR繰り返し鍵、換字・ヴィジュネル・プレイフェア・列転置・ヒル暗号などのソルバーと、頻度・IC・自己相関・バイグラム等のグラフで多角的に解析する本格暗号解析ツール。">
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
-<meta property="og:title" content="暗号解析 本気版｜Ad-Hub 便利ツール">
+<meta property="og:title" content="暗号解析 PRO｜Ad-Hub 便利ツール">
 <meta property="og:description" content="XOR本格解析と各種ソルバー、グラフダッシュボードで暗号文を多角的に解読します。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="Ad-Hub">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="暗号解析 本気版｜Ad-Hub 便利ツール">
+<meta name="twitter:title" content="暗号解析 PRO｜Ad-Hub 便利ツール">
 <meta name="twitter:description" content="XOR・換字・ヴィジュネル・ヒル暗号等をソルバーとグラフで本格解析。">
 <meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
 <link rel="canonical" href="https://ad-hub.f5.si/tools/cipher-pro.html">
@@ -101,13 +101,13 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 </div></header>
 
 <main class="wrap">
-<h1>暗号解析 本気版</h1>
-<p class="lead">XOR繰り返し鍵、換字・ヴィジュネル・プレイフェア・列転置・ヒル暗号などのソルバー、組み合わせ探索を深めに実行し、頻度・IC・自己相関・バイグラム・カシスキー法などのグラフで多角的に表示します。入力した内容はブラウザの中だけで処理され、送信されません。</p>
-<div class="mode-links"><a href="cipher.html">ノーマル版</a><a class="current" href="cipher-pro.html">本気版</a></div>
+<h1>暗号解析 PRO</h1>
+<p class="lead">XOR繰り返し鍵、換字・ヴィジュネル・プレイフェア・列転置・ヒル暗号などのソルバー、組み合わせ探索を最大5段階まで実行し、モールス変形やモールスを中間層に含む多段構成にも対応し、頻度・IC・自己相関・バイグラム・カシスキー法などのグラフで多角的に表示します。入力した内容はブラウザの中だけで処理され、送信されません。</p>
+<div class="mode-links"><a href="cipher.html">ノーマル版</a><a class="current" href="cipher-pro.html">PRO</a></div>
 
 <section class="panel">
-<h2>本気解析</h2>
-<p class="desc">暗号文または16進数・Base64のバイト列を貼り付けてください。XOR単一バイト／繰り返し鍵、各種ソルバー、3〜4段階の組み合わせ探索まで実行します。鍵・クリブ・抜きたい文字も指定できます。</p>
+<h2>PRO解析</h2>
+<p class="desc">暗号文または16進数・Base64のバイト列を貼り付けてください。XOR単一バイト／繰り返し鍵、各種ソルバー、最大5段階の組み合わせ探索まで実行します。モールス信号を中間層にする多段構成や、ドット／ダッシュ反転・A/B・0/1・トン／ツー表記などのモールス変形にも対応します。鍵・クリブ・抜きたい文字も指定できます。</p>
 <label for="cipherText">暗号文</label>
 <textarea id="cipherText" rows="5" placeholder="ここに暗号文を入力してください"></textarea>
 <div class="keyrow">
@@ -142,11 +142,11 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 <label for="cribText">既知平文・クリブ（任意）</label>
 <input type="text" id="cribText" placeholder="例：the / secret / こんにちは">
 </div>
-<div><label for="depthSelect">探索レベル</label><select id="depthSelect"><option value="serious" selected>本気（深め）</option></select></div>
+<div><label for="depthSelect">組み合わせ探索の深さ</label><select id="depthSelect"><option value="3">3段階</option><option value="4" selected>4段階</option><option value="5">5段階</option></select></div>
 </div>
 <div class="status" id="analyzeStatus" role="status"></div>
 <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
-<button class="btn" id="analyzeBtn" type="button">本気解析を実行</button>
+<button class="btn" id="analyzeBtn" type="button">PRO解析を実行</button>
 <button class="btn sub" id="cancelBtn" type="button" style="display:none">解析をキャンセル</button>
 <div class="samples" id="samples"></div>
 </section>
@@ -257,7 +257,7 @@ textarea:focus,input:focus,select:focus{border-color:#2563eb}
 </section>
 </main>
 
-<p class="foot"><a href="cipher.html">暗号解析ノーマル版</a> ｜ <a href="/tools/">便利ツール一覧</a> ｜ <a href="/">Ad-Hub トップ</a><br>このツールはすべてブラウザの中だけで動きます（データは送信されません）</p>
+<p class="foot"><a href="cipher.html">暗号解析（通常版）</a> ｜ <a href="/tools/">便利ツール一覧</a> ｜ <a href="/">Ad-Hub トップ</a><br>このツールはすべてブラウザの中だけで動きます（データは送信されません）</p>
 
 <script>
 "use strict";
@@ -299,8 +299,9 @@ function b64Encode(text){
   return btoa(bin);
 }
 function b64Decode(text){
-  var t = text.replace(/\s+/g, "");
+  var t = text.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
   if(t.length < 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(t)) return null;
+  while(t.length % 4) t += "=";
   try{
     var bin = atob(t);
     var bytes = new Uint8Array(bin.length);
@@ -351,9 +352,12 @@ function morseEncode(text){
     return MORSE[ch] || "";
   }).filter(Boolean).join(" ");
 }
+function normalizeMorseSymbols(text){
+  return String(text).replace(/・/g, ".").replace(/[－—–ー]/g, "-").replace(/／/g, "/");
+}
 function morseDecode(text){
-  var t = text.trim();
-  if(!/^[.\-\/\s]+$/.test(t) || !/[.\-]/.test(t)) return null;
+  var t = normalizeMorseSymbols(text).trim();
+  if(!/^[\.\-\/\s]+$/.test(t) || !/[\.\-]/.test(t)) return null;
   var words = t.split(/\s*\/\s*|\s{2,}/);
   var out = [];
   var ok = true, total = 0, known = 0;
@@ -367,6 +371,71 @@ function morseDecode(text){
   });
   if(total === 0 || known / total < 0.7) return null;
   return out.join(" ");
+}
+function morseMapCodes(text, mapper, reverseWords){
+  var t = normalizeMorseSymbols(text).trim();
+  if(!/^[\.\-\/\s]+$/.test(t) || !/[\.\-]/.test(t)) return null;
+  var words = t.split(/\s*\/\s*|\s{2,}/).map(function(w){ return w.trim().split(/\s+/).filter(Boolean); });
+  if(reverseWords){
+    words = words.slice().reverse().map(function(codes){ return codes.slice().reverse(); });
+  }
+  var mapped = words.map(function(codes){
+    return codes.map(function(code){ return mapper(code); }).join(" ");
+  }).join(" / ");
+  return morseDecode(mapped);
+}
+function morseSwapDecode(text){
+  return morseMapCodes(text, function(code){
+    return code.split("").map(function(ch){ return ch === "." ? "-" : "."; }).join("");
+  }, false);
+}
+function morseReverseCodesDecode(text){
+  return morseMapCodes(text, function(code){ return code.split("").reverse().join(""); }, false);
+}
+function morseReverseAllDecode(text){
+  return morseMapCodes(text, function(code){ return code.split("").reverse().join(""); }, true);
+}
+function morsePairDecode(text, dotToken, dashToken){
+  var t = String(text).trim();
+  if(!t || t.length > 6000) return null;
+  // 長いトークン（トン／ツー等）はプレースホルダへ先に寄せる。
+  var tokenized = t.split(/(\s+|\/)/);
+  var outParts = [];
+  var changed = 0;
+  tokenized.forEach(function(part){
+    if(/^\s+$/.test(part) || part === "/"){ outParts.push(part); return; }
+    var p = part;
+    if(dotToken.length > 1 || dashToken.length > 1){
+      p = p.split(dashToken).join("\u0002").split(dotToken).join("\u0001");
+      if(/[^\u0001\u0002]/.test(p)){ outParts.push(part); return; }
+      changed += p.length;
+      outParts.push(p.replace(/\u0001/g, ".").replace(/\u0002/g, "-"));
+      return;
+    }
+    if(!part || Array.from(part).some(function(ch){ return ch !== dotToken && ch !== dashToken; })){
+      outParts.push(part); return;
+    }
+    changed += part.length;
+    outParts.push(part.split(dotToken).join("\u0001").split(dashToken).join("-").replace(/\u0001/g, "."));
+  });
+  if(changed < 3) return null;
+  var canonical = outParts.join("");
+  if(!/^[\.\-\/\s]+$/.test(canonical)) return null;
+  return morseDecode(canonical);
+}
+function morseTonTsuDecode(text){
+  var t = String(text).trim();
+  if(!/(トン|ツー|ピッ|ピー)/.test(t)) return null;
+  var tokens = t.split(/\s+/).filter(Boolean);
+  var mapped = [];
+  for(var i = 0; i < tokens.length; i++){
+    var tok = tokens[i];
+    if(tok === "/" || tok === "／"){ mapped.push("/"); continue; }
+    tok = tok.replace(/ツー/g, "-").replace(/ピー/g, "-").replace(/トン/g, ".").replace(/ピッ/g, ".").replace(/ピ/g, ".");
+    if(!/^[\.\-]+$/.test(tok)) return null;
+    mapped.push(tok);
+  }
+  return morseDecode(mapped.join(" "));
 }
 function urlDecode(text){
   if(!/%[0-9a-fA-F]{2}/.test(text)) return null;
@@ -431,6 +500,12 @@ function scoreText(text){
       var avgLen = tokens.reduce(function(s,t){ return s + t.length; }, 0) / tokens.length;
       if(avgLen >= 2.5 && avgLen <= 7) score += 7;
       if(tokens.some(function(t){ return t.length > 18; })) score -= 7;
+    if(tokens.length >= 8){
+      var uniq = {};
+      tokens.forEach(function(t){ uniq[t] = true; });
+      var uniqRatio = Object.keys(uniq).length / tokens.length;
+      if(uniqRatio < 0.3) score -= Math.round((0.3 - uniqRatio) * 120);
+    }
     }
     if(letters.length > 14 && !/\s/.test(text.trim())) score -= 5;
   }
@@ -742,16 +817,19 @@ function polybiusEncode(text){
 }
 function a1z26Decode(text){
   var t = text.trim();
-  if(!/^[\d\s,\-]+$/.test(t)) return null;
-  var parts = t.split(/[\s,\-]+/).filter(Boolean);
-  if(parts.length < 3) return null;
-  var out = "";
-  for(var i = 0; i < parts.length; i++){
-    var n = parseInt(parts[i], 10);
-    if(isNaN(n) || n < 1 || n > 26) return null;
-    out += String.fromCharCode(96 + n);
+  if(!/^[\d\s,\-\/]+$/.test(t)) return null;
+  var words = t.split("/"), decodedWords = [], total = 0;
+  for(var wi = 0; wi < words.length; wi++){
+    var parts = words[wi].split(/[\s,\-]+/).filter(Boolean), word = "";
+    for(var i = 0; i < parts.length; i++){
+      var n = parseInt(parts[i], 10);
+      if(isNaN(n) || n < 1 || n > 26) return null;
+      word += String.fromCharCode(96 + n); total++;
+    }
+    if(word) decodedWords.push(word);
   }
-  return out;
+  if(total < 3) return null;
+  return decodedWords.join(" ");
 }
 function a1z26Encode(text){
   return text.toLowerCase().split("").map(function(ch){
@@ -1685,6 +1763,16 @@ function beamTransforms(){
     {name:"16進数", fn:hexDecode, bonus:6},
     {name:"2進数", fn:binaryDecode, bonus:6},
     {name:"モールス", fn:morseDecode, bonus:8},
+    {name:"モールス（ドット/ダッシュ反転）", fn:morseSwapDecode, bonus:8},
+    {name:"モールス（各符号を逆順）", fn:morseReverseCodesDecode, bonus:6},
+    {name:"モールス（全体を逆順）", fn:morseReverseAllDecode, bonus:5},
+    {name:"モールス（Aが短点・Bが長点）", fn:function(t){ return morsePairDecode(t, "A", "B"); }, bonus:7},
+    {name:"モールス（Aが長点・Bが短点）", fn:function(t){ return morsePairDecode(t, "B", "A"); }, bonus:5},
+    {name:"モールス（0が短点・1が長点）", fn:function(t){ return morsePairDecode(t, "0", "1"); }, bonus:7},
+    {name:"モールス（1が短点・0が長点）", fn:function(t){ return morsePairDecode(t, "1", "0"); }, bonus:5},
+    {name:"モールス（○が短点・●が長点）", fn:function(t){ return morsePairDecode(t, "○", "●"); }, bonus:6},
+    {name:"モールス（●が短点・○が長点）", fn:function(t){ return morsePairDecode(t, "●", "○"); }, bonus:4},
+    {name:"モールス（トン/ツー表記）", fn:morseTonTsuDecode, bonus:8},
     {name:"URLデコード", fn:urlDecode, bonus:6},
     {name:"ASCIIコード", fn:asciiCodesDecode, bonus:6},
     {name:"Unicode", fn:unicodeDecode, bonus:6},
@@ -1716,15 +1804,33 @@ function beamTransforms(){
   }
   return list;
 }
-function beamSearch(text){
+function beamSearch(text, requestedDepth){
   var chars = Array.from(text);
-  if(chars.length < 4 || chars.length > 1000) return [];
+  if(chars.length < 4 || chars.length > 8000) return [];
   var transforms = beamTransforms();
-  var width = chars.length > 300 ? 8 : 14;
-  var maxDepth = 4;
+  var maxDepth = Math.max(3, Math.min(5, parseInt(requestedDepth, 10) || 4));
+  var width = chars.length > 2000 ? 16 : (chars.length > 500 ? 14 : (chars.length > 300 ? 14 : (maxDepth >= 5 ? 16 : (maxDepth === 4 ? 18 : 20))));
   var seen = {};
   seen[text] = true;
-  var beam = [{text:text, path:[], score:scoreText(text)}];
+  var scoreCache = {};
+  function cachedScore(value){
+    if(Object.prototype.hasOwnProperty.call(scoreCache, value)) return scoreCache[value];
+    var sc = scoreText(value);
+    // キャッシュ肥大を避ける（同一解析内の重複評価だけを拾う）
+    if(Object.keys(scoreCache).length < 4000) scoreCache[value] = sc;
+    return sc;
+  }
+  function structuralBonus(value){
+    var t = String(value).trim();
+    if(/^[01][01\s]{15,}$/.test(t)) return 55;
+    if(/^[\d][\d\s,\-\/]{10,}$/.test(t)) return 42;
+    if(/^[.\-\/\s]{12,}$/.test(t) && /[.\-]/.test(t)) return 38;
+    if(/^[0-9a-fA-F][0-9a-fA-F\s]{15,}$/.test(t)) return 30;
+    if(/^[A-Za-z0-9+/=_-]{16,}$/.test(t)) return 22;
+    return 0;
+  }
+  var nextStateId = 1;
+  var beam = [{id:0, text:text, path:[], score:cachedScore(text), rank:cachedScore(text) + structuralBonus(text)}];
   var found = [];
   for(var depth = 1; depth <= maxDepth; depth++){
     var next = [];
@@ -1733,24 +1839,63 @@ function beamSearch(text){
         var result;
         try{ result = tr.fn(state.text); }catch(e){ result = null; }
         if(!result || result === state.text || seen[result]) return;
+        var resultChars = Array.from(result);
+        if(resultChars.length < 3 || resultChars.length > 3000) return;
         seen[result] = true;
-        var sc = Math.round((scoreText(result) + (tr.bonus || 0) - depth * 9) * 10) / 10;
-        var entry = {text:result, path:state.path.concat([tr.name]), score:sc};
+        var sc = Math.round((cachedScore(result) + (tr.bonus || 0) - depth * 7) * 10) / 10;
+        var entry = {id:nextStateId++, parentId:state.id, text:result, path:state.path.concat([tr.name]), score:sc, rank:sc + structuralBonus(result), last:tr.name};
         next.push(entry);
         if(depth >= 2) found.push(entry);
       });
     });
     if(!next.length) break;
-    next.sort(function(a,b){ return b.score - a.score; });
-    beam = next.slice(0, width);
+    next.sort(function(a,b){ return b.rank - a.rank; });
+    // 上位だけでなく、直前の変換が異なる中間結果も残す。
+    // 符号化層は途中スコアが低くても、その先で一気に読めることが多いため。
+    var decodeLast = {"Base64":1,"Base32":1,"16進数":1,"2進数":1,"モールス":1,"モールス（ドット/ダッシュ反転）":1,"モールス（各符号を逆順）":1,"モールス（全体を逆順）":1,"モールス（Aが短点・Bが長点）":1,"モールス（Aが長点・Bが短点）":1,"モールス（0が短点・1が長点）":1,"モールス（1が短点・0が長点）":1,"モールス（○が短点・●が長点）":1,"モールス（●が短点・○が長点）":1,"モールス（トン/ツー表記）":1,"URLデコード":1,"ASCIIコード":1,"Unicode":1,"HTML実体参照":1,"quoted-printable":1,"ポリュビオス":1,"A1Z26":1,"ベーコン":1};
+    var selected = [], inSelected = {}, topCount = Math.max(1, Math.ceil(width * 0.4));
+    for(var i = 0; i < next.length && selected.length < topCount; i++){
+      selected.push(next[i]); inSelected[next[i].text] = true;
+    }
+    // 各親ステートの最良の子を最低1つ残し、有望な系統が途中で消えないようにする。
+    var usedParent = {};
+    selected.forEach(function(e){ usedParent[e.parentId] = true; });
+    for(var pi = 0; pi < next.length && selected.length < width; pi++){
+      if(inSelected[next[pi].text] || usedParent[next[pi].parentId]) continue;
+      selected.push(next[pi]); inSelected[next[pi].text] = true; usedParent[next[pi].parentId] = true;
+    }
+    // 符号化デコーダは中間層として優先保持する（途中スコアが低くても深掘り価値が高い）。
+    var decodeLast = {"Base64":1,"Base32":1,"16進数":1,"2進数":1,"モールス":1,"モールス（ドット/ダッシュ反転）":1,"モールス（各符号を逆順）":1,"モールス（全体を逆順）":1,"モールス（Aが短点・Bが長点）":1,"モールス（Aが長点・Bが短点）":1,"モールス（0が短点・1が長点）":1,"モールス（1が短点・0が長点）":1,"モールス（○が短点・●が長点）":1,"モールス（●が短点・○が長点）":1,"モールス（トン/ツー表記）":1,"URLデコード":1,"ASCIIコード":1,"Unicode":1,"HTML実体参照":1,"quoted-printable":1,"ポリュビオス":1,"A1Z26":1,"ベーコン":1};
+    var decodeQuota = Math.max(1, Math.ceil(width * 0.3));
+    for(var di = 0; di < next.length && decodeQuota > 0 && selected.length < width; di++){
+      if(inSelected[next[di].text] || !decodeLast[next[di].last]) continue;
+      selected.push(next[di]); inSelected[next[di].text] = true; decodeQuota--;
+    }
+    var usedLast = {};
+    selected.forEach(function(e){ usedLast[e.last] = true; });
+    for(var j = 0; j < next.length && selected.length < width; j++){
+      var cand = next[j];
+      if(inSelected[cand.text] || usedLast[cand.last]) continue;
+      selected.push(cand); inSelected[cand.text] = true; usedLast[cand.last] = true;
+    }
+    for(var k = 0; k < next.length && selected.length < width; k++){
+      if(!inSelected[next[k].text]){ selected.push(next[k]); inSelected[next[k].text] = true; }
+    }
+    // デコーダで得た中間結果は、通常のビーム枠外でも次段の展開対象に残す（中間層対策）。
+    var extra = [];
+    for(var ei = 0; ei < next.length && extra.length < 24; ei++){
+      if(inSelected[next[ei].text] || !decodeLast[next[ei].last]) continue;
+      extra.push(next[ei]); inSelected[next[ei].text] = true;
+    }
+    beam = selected.concat(extra);
   }
   found.sort(function(a,b){ return b.score - a.score; });
-  return found.slice(0, 12).map(function(e){
-    return {method:"組み合わせ：" + e.path.join(" → "), result:e.text, score:e.score};
+  return found.slice(0, 16).map(function(e){
+    return {method:"組み合わせ（" + e.path.length + "段階）：" + e.path.join(" → "), result:e.text, score:e.score};
   });
 }
 
-/* ===== 本気版：XOR・追加暗号・ダッシュボード ===== */
+/* ===== PRO：XOR・追加暗号・ダッシュボード ===== */
 var lastInputText = "", lastXorInfo = null, lastDiagnosisData = null, lastReportText = "";
 function bytesFromHex(text){
 var t = String(text).trim().replace(/0x/gi, " ").replace(/[\s,;:_-]+/g, "");
@@ -2282,7 +2427,7 @@ return String(s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;
 }
 function buildReport(){
 var lines = [];
-lines.push("暗号解析 本気版レポート");
+lines.push("暗号解析 PROレポート");
 lines.push("生成日時: " + new Date().toLocaleString("ja-JP"));
 lines.push("");
 lines.push("");
@@ -2314,7 +2459,7 @@ lastReportText = lines.join("\n");
 return lastReportText;
 }
 
-function analyze(text, vigKey, removeChars, crib){
+function analyze(text, vigKey, removeChars, crib, comboDepth){
   var cands = [];
   function add(method, result, bonus){
     if(result === null || result === undefined || result === "" || result === text) return;
@@ -2401,6 +2546,12 @@ function analyze(text, vigKey, removeChars, crib){
   add("16進数デコード", hexDecode(text), 6);
   add("2進数デコード", binaryDecode(text), 6);
   add("モールス信号デコード", morseDecode(text), 8);
+  add("モールス信号デコード（ドット/ダッシュ反転）", morseSwapDecode(text), 8);
+  add("モールス信号デコード（各符号を逆順）", morseReverseCodesDecode(text), 6);
+  add("モールス信号デコード（全体を逆順）", morseReverseAllDecode(text), 5);
+  add("モールス信号デコード（A/B表記）", morsePairDecode(text, "A", "B"), 7);
+  add("モールス信号デコード（0/1表記）", morsePairDecode(text, "0", "1"), 7);
+  add("モールス信号デコード（トン/ツー表記）", morseTonTsuDecode(text), 8);
   add("URLデコード", urlDecode(text), 6);
   var onceDecoded = urlDecode(text);
   if(onceDecoded) add("URL二重デコード", urlDecode(onceDecoded), 5);
@@ -2409,7 +2560,7 @@ function analyze(text, vigKey, removeChars, crib){
   add("HTML実体参照デコード", htmlEntityDecode(text), 6);
   add("quoted-printableデコード", quotedPrintableDecode(text), 6);
   var inputFormat = (typeof document !== "undefined" && document.getElementById("inputFormat")) ? document.getElementById("inputFormat").value : "auto";
-  var xorRes = xorAnalysis(text, inputFormat, crib);
+  var xorRes = (Array.from(text).length <= 2000 || inputFormat === "hex" || inputFormat === "base64") ? xorAnalysis(text, inputFormat, crib) : {candidates:[], info:null};
   lastXorInfo = xorRes.info;
   xorRes.candidates.forEach(function(c){ cands.push(c); });
 
@@ -2455,8 +2606,8 @@ function analyze(text, vigKey, removeChars, crib){
   if(/^[ADFGX\s]+$/i.test(text.trim())) add("ADFGX（転置なし仮定で方陣復号）", adfgxDecode(text, 5), -6);
   if(/^[ADFGVX\s]+$/i.test(text.trim())) add("ADFGVX（転置なし仮定で方陣復号）", adfgxDecode(text, 6), -6);
 
-  /* 組み合わせ解析（ビームサーチ、本気版は3〜4段階） */
-  beamSearch(text).forEach(function(c){ cands.push(c); });
+  /* 組み合わせ解析（ビームサーチ、PROは最大5段階） */
+  beamSearch(text, comboDepth).forEach(function(c){ cands.push(c); });
 
   /* 重複統合：同じ復号結果は方式名をまとめる */
   var byResult = {}, merged = [];
@@ -2676,6 +2827,7 @@ function runAnalyze(){
   var removeChars = document.getElementById("removeChars").value;
   var crib = document.getElementById("cribText").value.trim();
   var depth = "serious";
+  var comboDepth = parseInt(document.getElementById("depthSelect").value, 10) || 4;
   var timeLimitMs = (parseInt(document.getElementById("timeLimitSelect").value, 10) || 30) * 1000;
   var startedAt = Date.now();
   var progressWrap = document.getElementById("progressWrap");
@@ -2685,10 +2837,10 @@ function runAnalyze(){
   cancelBtn.style.display = "flex";
   btn.disabled = true;
   statusEl.style.display = "block";
-  statusEl.textContent = "解析中… XOR・方式総当たり・組み合わせ探索をしています（上限 " + (timeLimitMs / 1000) + "秒）。";
+  statusEl.textContent = "解析中… XOR・方式総当たり・最大" + comboDepth + "段階の組み合わせ探索をしています（上限 " + (timeLimitMs / 1000) + "秒）。";
   setTimeout(function(){
     if(runId !== analyzeRunId) return;
-    lastCandidates = analyze(text, vigKey, removeChars, crib);
+    lastCandidates = analyze(text, vigKey, removeChars, crib, comboDepth);
     renderCandidates(); renderDashboard(text, lastXorInfo); progressBar.style.width = "25%";
     var steps = [
       {label:"ヴィジュネル自動解析", fn:function(){ return solveVigenereAuto(text, crib, depth); }},
@@ -2702,7 +2854,7 @@ function runAnalyze(){
       if(runId !== analyzeRunId) return;
       if(idx >= steps.length || Date.now() - startedAt > timeLimitMs){
         var timedOut = idx < steps.length;
-        statusEl.textContent = timedOut ? "時間上限に達したため、ここまでの結果を表示しています。" : "本気解析完了。最有力候補を一番上に表示しています。";
+        statusEl.textContent = timedOut ? "時間上限に達したため、ここまでの結果を表示しています。" : "PRO解析完了。最有力候補を一番上に表示しています。";
         progressBar.style.width = "100%";
         cancelBtn.style.display = "none";
         btn.disabled = false;
@@ -2760,6 +2912,11 @@ var SAMPLES = [
   {label:"アトバシュ", text:"Gsrh rh z hvxivg nvhhztv."},
   {label:"16進数", text:"48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21"},
   {label:"ベーコン暗号", text:"AABBB AABAA ABABA ABABA ABBAB"},
+  {label:"5段階（モールス→2進数→逆順→A1Z26→シーザー）", text:"----- ----- .---- .---- .---- ----- ----- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- ----- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- ----- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- .---- ----- ----- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- .---- ----- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- ----- .---- .---- .---- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- .---- ----- ----- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- .---- ----- ----- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- ----- .---- .---- .---- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- ----- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- ----- .---- .---- .---- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- ----- .---- .---- .---- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- .---- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- ----- .---- .---- .---- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- .---- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- .---- ----- ----- ----- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- .---- ----- / ----- ----- .---- .---- ----- ----- .---- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- ----- .---- .---- .---- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- .---- ----- ----- ----- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- .---- ----- ----- ----- / ----- ----- .---- ----- .---- .---- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .---- / ----- ----- .---- .---- ----- ----- ----- .----"},
+  {label:"モールス中間層（Base64→モールス→シーザー）", text:"LS4tIC4uLi4gLS0tIC0tLSAuLS4gLyAtLS4uIC4tLiAuLi0gLS0tIC0tLiAvIC4tLSAtLi0gLi0uLiAuLi4tIC8gLi0uLiAuLi4tIC8gLS4uIC8gLi4uLSAuLi4uIC4uLS4gLi4tIC4uLi4gLi0tIC8gLi0tLiAuLi4uIC4uLi0gLi4uLSAtLi4gLi0tLSAuLi4u"},
+  {label:"モールス反転", text:"---- - -.-- -.-- ... / -.. ... -.- -.-- .-- / . ---- -- --- / -- --- / -. / --- - .-.- -.- - . / .. - --- --- -. ..- -"},
+  {label:"モールスA/B表記", text:"AAAA A ABAA ABAA BBB / ABB BBB ABA ABAA BAA / B AAAA AA AAA / AA AAA / AB / AAA A BABA ABA A B / BB A AAA AAA AB BBA A"},
+  {label:"モールス トン/ツー表記", text:"トントントントン トン トンツートントン トンツートントン ツーツーツー / トンツーツー ツーツーツー トンツートン トンツートントン ツートントン / ツー トントントントン トントン トントントン / トントン トントントン / トンツー / トントントン トン ツートンツートン トンツートン トン ツー / ツーツー トン トントントン トントントン トンツー ツーツートン トン"},
   {label:"繰り返し鍵XOR", text:"3f2d3c0138203a532e31794c2e362a402c207948386531482f213c4f6b3037452e3779552320794e27217943392c3d462e6538556b2138562565384f2f652d492e653244326530526b373c402f3c"},
   {label:"ヒル暗号2x2", text:"avousslcpuouckegactcsvzvvbvaezhixfmlxwbkmiobognawpavqggyaclcjpjvpjkozz"}
 ];
