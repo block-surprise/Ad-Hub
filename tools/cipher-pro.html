@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暗号解析 本気版｜Ad-Hub 便利ツール</title>
+<meta name="description" content="XOR繰り返し鍵、換字・ヴィジュネル・プレイフェア・列転置・ヒル暗号などのソルバーと、頻度・IC・自己相関・バイグラム等のグラフで多角的に解析する本格暗号解析ツール。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="暗号解析 本気版｜Ad-Hub 便利ツール">
+<meta property="og:description" content="XOR本格解析と各種ソルバー、グラフダッシュボードで暗号文を多角的に解読します。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/cipher-pro.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="暗号解析 本気版｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="XOR・換字・ヴィジュネル・ヒル暗号等をソルバーとグラフで本格解析。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/cipher-pro.html">
+<meta name="robots" content="index,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eef6ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:4px 0 8px}
+.lead{color:#555;font-size:15px;line-height:1.7;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+.panel h2{font-size:19px;margin:0 0 6px}
+.panel .desc{color:#666;font-size:13px;line-height:1.6;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:bold;color:#444;margin:0 0 6px}
+textarea,input[type=text],input[type=number],select{width:100%;font-size:16px;padding:13px 14px;border:2px solid #dbeafe;border-radius:12px;outline:none;background:#fbfdff;line-height:1.6}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;word-break:break-all}
+textarea:focus,input:focus,select:focus{border-color:#2563eb}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#2563eb;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 20px;cursor:pointer;width:100%;min-height:54px;margin-top:14px}
+.btn:active{opacity:.85}
+.btn.sub{background:#fff;color:#2563eb;border:2px solid #2563eb}
+.btn.small{width:auto;min-height:44px;padding:9px 16px;font-size:14px;margin-top:0}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.samples button{border:2px solid #dbeafe;background:#eff6ff;color:#1d4ed8;font-weight:bold;font-size:13px;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px}
+.samples button:active{background:#dbeafe}
+.keyrow{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:560px){.keyrow{grid-template-columns:1fr 1fr}}
+.cand{border:2px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
+.cand.top{border-color:#2563eb;background:#eff6ff;border-width:3px;padding:18px;box-shadow:0 6px 18px rgba(37,99,235,.15)}
+.cand.top .result{font-size:18px;background:#fff}
+.badge{font-size:12px;font-weight:bold;color:#fff;background:#f59e0b;border-radius:999px;padding:4px 11px}
+.rank{font-size:12px;font-weight:bold;color:#64748b}
+.cand-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.method{font-weight:bold;font-size:15px}
+.score{font-size:12px;font-weight:bold;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:3px 10px}
+.cand .copy{margin-left:auto;border:2px solid #2563eb;background:#fff;color:#2563eb;font-weight:bold;font-size:13px;border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px}
+.cand .result{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.7;word-break:break-all;white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:12px}
+.empty{color:#888;font-size:14px;line-height:1.7}
+.freq-row{display:grid;grid-template-columns:22px 1fr 86px;align-items:center;gap:8px;margin-bottom:5px;font-size:13px}
+.freq-letter{font-weight:bold;text-align:center;font-family:ui-monospace,Menlo,monospace}
+.freq-bars{position:relative;height:18px}
+.freq-bar{position:absolute;left:0;height:8px;border-radius:4px;background:#2563eb;min-width:2px}
+.freq-bar.std{top:10px;background:#f9a8d4}
+.freq-val{color:#555;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.legend{font-size:12px;color:#666;margin:0 0 12px}
+.legend .sw{display:inline-block;width:14px;height:8px;border-radius:4px;vertical-align:middle;margin:0 4px 2px 10px}
+.sub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-bottom:14px}
+.sub-cell{background:#f8fafc;border:2px solid #e5e7eb;border-radius:12px;padding:8px 4px;text-align:center}
+.sub-cell .from{font-weight:bold;font-family:ui-monospace,Menlo,monospace;font-size:16px}
+.sub-cell .cnt{display:block;color:#888;font-size:11px;margin:2px 0 6px}
+.sub-cell input{width:44px;text-align:center;font-size:16px;padding:7px 2px;border:2px solid #dbeafe;border-radius:9px;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace}
+.preview{font-family:ui-monospace,Menlo,monospace;font-size:15px;line-height:1.8;word-break:break-all;white-space:pre-wrap;background:#f8fafc;border-radius:12px;padding:14px;min-height:56px}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.row2 .btn{flex:1;min-width:150px}
+.foot{text-align:center;color:#999;font-size:12px;padding:0 20px 32px;line-height:1.7}
+.foot a{color:#2563eb;text-decoration:none}
+.detail{font-size:13px;color:#475569;line-height:1.7;margin-top:8px;word-break:break-all}
+.status{font-size:14px;font-weight:bold;color:#1d4ed8;background:#eff6ff;border-radius:10px;padding:10px 12px;margin-top:12px;display:none;line-height:1.6}
+.diag{font-size:14px;line-height:1.8;color:#334155}
+.diag .guess{font-weight:bold;color:#1d4ed8}
+.btn:disabled{opacity:.55;cursor:wait}
+
+.wrap{max-width:980px}.bar-in{max-width:980px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.metric{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:12px}.metric span{display:block;color:#64748b;font-size:12px;font-weight:bold}.metric strong{display:block;font-size:19px;margin-top:4px;word-break:break-all}
+.chart-grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:760px){.chart-grid{grid-template-columns:1fr 1fr}}
+.chart-box{background:#fbfdff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;overflow:hidden}.chart-box h3{margin:0 0 8px;font-size:16px}
+.heat-grid{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}.heat-cell{aspect-ratio:1;border-radius:2px;background:rgba(37,99,235,.03)}
+.bigram-grid{display:grid;grid-template-columns:14px repeat(26,1fr);gap:1px;align-items:center}.bigram-cell{aspect-ratio:1;border-radius:1px}.axis{font-size:8px;color:#64748b;text-align:center;font-family:ui-monospace,monospace}
+.repeat-row{display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:13px}.repeat-row code{font-weight:bold;color:#1d4ed8}
+.progress-wrap{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:12px;display:none}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#db2777);transition:width .25s}
+.breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}.bd{font-size:11px;color:#475569}.bd-track{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:3px}.bd-fill{height:100%;background:#2563eb}
+.mode-links{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}.mode-links a{flex:1;min-width:150px;text-align:center;text-decoration:none;font-weight:bold;border-radius:12px;padding:12px;border:2px solid #2563eb;color:#2563eb;background:#fff}.mode-links a.current{background:#2563eb;color:#fff}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+<h1>暗号解析 本気版</h1>
+<p class="lead">XOR繰り返し鍵、換字・ヴィジュネル・プレイフェア・列転置・ヒル暗号などのソルバー、組み合わせ探索を深めに実行し、頻度・IC・自己相関・バイグラム・カシスキー法などのグラフで多角的に表示します。入力した内容はブラウザの中だけで処理され、送信されません。</p>
+<div class="mode-links"><a href="cipher.html">ノーマル版</a><a class="current" href="cipher-pro.html">本気版</a></div>
+
+<section class="panel">
+<h2>本気解析</h2>
+<p class="desc">暗号文または16進数・Base64のバイト列を貼り付けてください。XOR単一バイト／繰り返し鍵、各種ソルバー、3〜4段階の組み合わせ探索まで実行します。鍵・クリブ・抜きたい文字も指定できます。</p>
+<label for="cipherText">暗号文</label>
+<textarea id="cipherText" rows="5" placeholder="ここに暗号文を入力してください"></textarea>
+<div class="keyrow">
+<div>
+<label for="inputFormat">入力形式（XOR解析用）</label>
+<select id="inputFormat">
+<option value="auto">自動判定</option>
+<option value="hex">16進数</option>
+<option value="base64">Base64</option>
+<option value="raw">生テキスト（UTF-8バイト列）</option>
+</select>
+</div>
+<div>
+<label for="timeLimitSelect">解析時間の上限</label>
+<select id="timeLimitSelect">
+<option value="10">10秒</option>
+<option value="30" selected>30秒</option>
+<option value="60">60秒</option>
+</select>
+</div>
+</div>
+<div class="keyrow">
+<div>
+<label for="vigKey">鍵（任意：ヴィジュネル／ボーフォート／オートキー／プレイフェア／バイフィド等）</label>
+<input type="text" id="vigKey" placeholder="例：KEY">
+</div>
+<div>
+<label for="removeChars">抜きたい文字（任意）</label>
+<input type="text" id="removeChars" placeholder="例：x（入力した文字を全部抜く候補も出します）">
+</div>
+<div>
+<label for="cribText">既知平文・クリブ（任意）</label>
+<input type="text" id="cribText" placeholder="例：the / secret / こんにちは">
+</div>
+<div><label for="depthSelect">探索レベル</label><select id="depthSelect"><option value="serious" selected>本気（深め）</option></select></div>
+</div>
+<div class="status" id="analyzeStatus" role="status"></div>
+<div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+<button class="btn" id="analyzeBtn" type="button">本気解析を実行</button>
+<button class="btn sub" id="cancelBtn" type="button" style="display:none">解析をキャンセル</button>
+<div class="samples" id="samples"></div>
+</section>
+
+<section class="panel">
+<h2>暗号タイプ診断</h2>
+<p class="desc">文字種・一致指数（IC）・エントロピーなどから、暗号の種類の見立てを表示します。</p>
+<div id="diagnosis"><p class="empty">まだ診断していません。</p></div>
+</section>
+
+<section class="panel">
+<h2>解析ダッシュボード</h2>
+<p class="desc">数値カードとグラフで、暗号文の性質を様々な角度から表示します。</p>
+<div class="metric-grid" id="metricCards"><p class="empty">まだ解析していません。</p></div>
+<div class="chart-grid" style="margin-top:16px">
+<div class="chart-box"><h3>バイト分布ヒートマップ（0x00〜0xFF）</h3><div class="heat-grid" id="byteHeatmap"></div></div>
+<div class="chart-box"><h3>XOR解析サマリー</h3><div id="xorSummary"><p class="empty">まだ解析していません。</p></div></div>
+<div class="chart-box"><h3>鍵長ごとのIC（英字列）</h3><div id="keyIcChart"></div></div>
+<div class="chart-box"><h3>自己相関（バイト列・ずらし1〜40）</h3><div id="autocorrChart"></div></div>
+<div class="chart-box"><h3>バイグラム（2文字組）ヒートマップ</h3><div id="bigramHeatmap"></div></div>
+<div class="chart-box"><h3>繰り返し部分文字列（カシスキー法）</h3><div id="kasiskiList"></div></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>復号候補</h2>
+<p class="desc">英語・日本語らしさや文字の自然さで評価し、一番合ってそうな候補を「最有力候補」として一番上に大きく表示します。同点に近い場合は上位をいくつか見比べてください。</p>
+<div id="candidates"><p class="empty">まだ解析していません。</p></div>
+<button class="btn sub" id="showAllBtn" type="button" style="display:none">候補をすべて表示</button>
+<div class="row2" style="margin-top:12px">
+<button class="btn sub" id="reportCopyBtn" type="button">解析レポートをコピー</button>
+<button class="btn sub" id="reportDownloadBtn" type="button">レポートをダウンロード</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>文字頻度分析</h2>
+<p class="desc">暗号文の英字の出現頻度です。換字式暗号では、よく出る文字が E や T に対応していることが多いです。</p>
+<p class="legend">青<span class="sw" style="background:#2563eb"></span>暗号文　ピンク<span class="sw" style="background:#f9a8d4"></span>英語の標準頻度</p>
+<div id="freqChart"><p class="empty">暗号文を入れると表示されます。</p></div>
+</section>
+
+<section class="panel">
+<h2>換字式の手動置換</h2>
+<p class="desc">単一換字式暗号用です。暗号文字（上）に対応する平文字を入力すると、下に復号プレビューが出ます。初期値は頻度順の推定です。</p>
+<div class="sub-grid" id="subGrid"></div>
+<div class="row2">
+<button class="btn sub" id="subEstimateBtn" type="button">頻度順の推定に戻す</button>
+<button class="btn sub" id="subClearBtn" type="button">対応をクリア</button>
+</div>
+<label for="subPreview" style="margin-top:16px">復号プレビュー</label>
+<div class="preview" id="subPreview"></div>
+</section>
+
+<section class="panel">
+<h2>暗号化・変換</h2>
+<p class="desc">平文を各方式に変換します。作った暗号文を友達に送って解いてもらうのにどうぞ。</p>
+<label for="plainText">平文</label>
+<textarea id="plainText" rows="4" placeholder="ここに平文を入力してください"></textarea>
+<div class="keyrow">
+<div>
+<label for="encMethod">方式</label>
+<select id="encMethod">
+<option value="caesar">シーザー暗号</option>
+<option value="rot13">ROT13</option>
+<option value="atbash">アトバシュ</option>
+<option value="reverse">逆順</option>
+<option value="vigenere">ヴィジュネル暗号</option>
+<option value="base64">Base64</option>
+<option value="hex">16進数</option>
+<option value="binary">2進数</option>
+<option value="morse">モールス信号</option>
+<option value="url">URLエンコード</option>
+<option value="jisKanaDecode">JISかな配列（英字キー→かな）</option>
+<option value="jisKanaEncode">JISかな配列（かな→英字キー）</option>
+<option value="romajiKana">ローマ字→かな</option>
+<option value="kanaRomaji">かな→ローマ字</option>
+<option value="neighborLeft">キーボード左ずらし</option>
+<option value="neighborRight">キーボード右ずらし</option>
+<option value="dvorakQwerty">Dvorak→QWERTY</option>
+<option value="qwertyDvorak">QWERTY→Dvorak</option>
+<option value="rot47">ROT47</option>
+<option value="affine">アフィン暗号</option>
+<option value="kanaCaesar">かなシーザー</option>
+<option value="railFence">レールフェンス</option>
+<option value="polybius">ポリュビオス方陣</option>
+<option value="a1z26">A1Z26</option>
+<option value="bacon">ベーコン暗号</option>
+<option value="playfair">プレイフェア暗号</option>
+<option value="beaufort">ボーフォート暗号</option>
+<option value="autokey">オートキー暗号</option>
+<option value="base32">Base32</option>
+<option value="asciiCodes">ASCIIコード列</option>
+<option value="unicodeCodes">Unicodeコードポイント</option>
+<option value="htmlEntity">HTML実体参照</option>
+<option value="quotedPrintable">quoted-printable</option>
+</select>
+</div>
+<div>
+<label for="encParam">シフト数／鍵／アフィン「a,b」／レールフェンス段数</label>
+<input type="text" id="encParam" value="3">
+</div>
+</div>
+<button class="btn" id="encryptBtn" type="button">変換する</button>
+<label for="encResult" style="margin-top:16px">変換結果</label>
+<textarea id="encResult" rows="4" readonly placeholder="結果がここに出ます"></textarea>
+<button class="btn sub" id="encCopyBtn" type="button">結果をコピー</button>
+</section>
+</main>
+
+<p class="foot"><a href="cipher.html">暗号解析ノーマル版</a> ｜ <a href="/tools/">便利ツール一覧</a> ｜ <a href="/">Ad-Hub トップ</a><br>このツールはすべてブラウザの中だけで動きます（データは送信されません）</p>
+
+<script>
+"use strict";
+var ENG_FREQ = {a:8.17,b:1.49,c:2.78,d:4.25,e:12.70,f:2.23,g:2.02,h:6.09,i:6.97,j:0.15,k:0.77,l:4.03,m:2.41,n:6.75,o:7.51,p:1.93,q:0.10,r:5.99,s:6.33,t:9.06,u:2.76,v:0.98,w:2.36,x:0.15,y:1.97,z:0.07};
+var COMMON_WORDS = [" the "," and "," of "," to "," in "," is "," you "," that "," it "," he "," was "," for "," on "," are "," with "," as "," his "," they "," at "," be "," this "," have "," from "," or "," one "," had "," by "," word "," but "," not "," what "," all "," were "," we "," when "," your "," can "," said "," there "," use "," an "," each "," which "," she "," do "," how "," their "," will "," up "," other "," about "," out "," many "," then "," them "," these "," so "," some "," her "," would "," make "," like "," him "," into "," time "," has "," look "," two "," more "," write "," go "," see "," number "," no "," way "," could "," people "," my "," than "," first "," water "," been "," call "," who "," oil "," its "," now "," find "," long "," down "," day "," did "," get "," come "," made "," may "," part "," hello "," world "," secret "," code "," message "," attack "," dawn "," meet "," password "," treasure "," this is "," i am "," we are "," thank "," please "," good "," morning "," night "," love "," friend "];
+var MORSE = {a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.","0":"-----",".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-","&":".-...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-",'"':".-..-.","$":"...-..-","@":".--.-."};
+var MORSE_REV = {};
+Object.keys(MORSE).forEach(function(k){ MORSE_REV[MORSE[k]] = k; });
+
+function caesar(text, shift){
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    return String.fromCharCode((ch.charCodeAt(0) - base + shift % 26 + 26) % 26 + base);
+  });
+}
+function atbash(text){
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    return String.fromCharCode(base + 25 - (ch.charCodeAt(0) - base));
+  });
+}
+function reverseText(text){ return Array.from(text).reverse().join(""); }
+function vigenere(text, key, decrypt){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var i = 0;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var s = k.charCodeAt(i % k.length) - 97;
+    i++;
+    if(decrypt) s = -s;
+    return String.fromCharCode((ch.charCodeAt(0) - base + s % 26 + 26) % 26 + base);
+  });
+}
+function b64Encode(text){
+  var bytes = new TextEncoder().encode(text);
+  var bin = "";
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function b64Decode(text){
+  var t = text.replace(/\s+/g, "");
+  if(t.length < 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(t)) return null;
+  try{
+    var bin = atob(t);
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+  }catch(e){ return null; }
+}
+function hexEncode(text){
+  return Array.from(new TextEncoder().encode(text)).map(function(b){
+    return b.toString(16).padStart(2, "0");
+  }).join(" ");
+}
+function hexDecode(text){
+  var t = text.trim().replace(/^0x/i, "").replace(/[\s,]+/g, "");
+  if(t.length < 2 || t.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(t)) return null;
+  try{
+    var bytes = new Uint8Array(t.length / 2);
+    for(var i = 0; i < bytes.length; i++) bytes[i] = parseInt(t.substr(i * 2, 2), 16);
+    return new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+  }catch(e){ return null; }
+}
+function binaryEncode(text){
+  return Array.from(new TextEncoder().encode(text)).map(function(b){
+    return b.toString(2).padStart(8, "0");
+  }).join(" ");
+}
+function binaryDecode(text){
+  var parts = text.trim().split(/[\s,]+/).filter(Boolean);
+  if(parts.length < 1) return null;
+  var joined = parts.join("");
+  if(!/^[01]+$/.test(joined)) return null;
+  var groups;
+  if(parts.length > 1 && parts.every(function(p){ return p.length <= 8; })){
+    groups = parts;
+  }else{
+    if(joined.length % 8 !== 0) return null;
+    groups = joined.match(/.{8}/g);
+  }
+  try{
+    var bytes = new Uint8Array(groups.length);
+    groups.forEach(function(g, i){ bytes[i] = parseInt(g, 2); });
+    return new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+  }catch(e){ return null; }
+}
+function morseEncode(text){
+  return text.toLowerCase().split("").map(function(ch){
+    if(ch === " ") return "/";
+    return MORSE[ch] || "";
+  }).filter(Boolean).join(" ");
+}
+function morseDecode(text){
+  var t = text.trim();
+  if(!/^[.\-\/\s]+$/.test(t) || !/[.\-]/.test(t)) return null;
+  var words = t.split(/\s*\/\s*|\s{2,}/);
+  var out = [];
+  var ok = true, total = 0, known = 0;
+  words.forEach(function(w){
+    var letters = w.trim().split(/\s+/).filter(Boolean).map(function(code){
+      total++;
+      if(MORSE_REV[code]){ known++; return MORSE_REV[code]; }
+      ok = false; return "?";
+    });
+    out.push(letters.join(""));
+  });
+  if(total === 0 || known / total < 0.7) return null;
+  return out.join(" ");
+}
+function urlDecode(text){
+  if(!/%[0-9a-fA-F]{2}/.test(text)) return null;
+  try{ return decodeURIComponent(text.trim()); }catch(e){ return null; }
+}
+var JP_COMMON = ["こんにちは","ありがとう","おはよう","こんばんは","さようなら","おやすみ","すみません","お願い","ください","です","ます","した","ない","ある","いる","こと","もの","ため","よう","さん","今日","明日","昨日","私","あなた","これ","それ","あれ","ここ","そこ","どこ","何","誰","いつ","なぜ","どう","とても","少し","たくさん","秘密","暗号","答え","問題","友達","学校","先生","日本","東京","好き","大丈夫","本当","一緒","時間","場所","名前","仕事","家","行く","来る","見る","聞く","話す","思う","知る","会う","買う","食べる","飲む","作る","使う","分かる","できる","なる","する","いる","ある","ない","たい","ほしい","けど","から","まで","より","だけ","しか","ほど","くらい","ながら","について","として","によって","という","という","みたい","らしい","そうだ","だろう","でしょう","ください","ありがとうございます","よろしく","お疲れ","頑張","楽しい","嬉しい","美味しい","かわいい","すごい","やばい","まじ","ほんと"];
+var ROMAJI_COMMON = ["konnichiha","konnichiwa","arigatou","ohayou","konbanha","konbanwa","sayounara","oyasumi","sumimasen","onegai","kudasai","desu","masu","shita","nai","aru","iru","koto","mono","tame","watashi","anata","kore","sore","are","koko","soko","doko","nani","dare","itsu","naze","dou","totemo","sukoshi","takusan","himitsu","angou","kotae","mondai","tomodachi","gakkou","sensei","nihon","toukyou","suki","daijoubu","hontou","issho","jikan","basho","namae","shigoto","iku","kuru","miru","kiku","hanasu","omou","shiru","au","kau","taberu","nomu","tsukuru","tsukau","wakaru","dekiru","naru","suru","tai","hoshii","kedo","kara","made","yori","dake","shika","hodo","kurai","nagara","ni tsuite","to shite","to iu","mitai","rashii","darou","deshou","yoroshiku","tanoshii","ureshii","oishii","kawaii","sugoi","honto","ashita","kyou","kinou"];
+function scoreText(text){
+  if(!text) return -999;
+  var score = 0;
+  var len = Array.from(text).length;
+  var lower = " " + text.toLowerCase() + " ";
+  var letters = lower.replace(/[^a-z]/g, "");
+  var kana = (text.match(/[぀-ヿ]/g) || []).length;
+  var kanji = (text.match(/[一-鿿]/g) || []).length;
+  var printable = Array.from(text).filter(function(ch){
+    var c = ch.codePointAt(0);
+    return (c >= 32 && c <= 126) || c === 10 || c === 13 || c === 9 ||
+      (c >= 0x3040 && c <= 0x30ff) || (c >= 0x4e00 && c <= 0x9fff) ||
+      (c >= 0xff00 && c <= 0xffef) || c === 0x3001 || c === 0x3002;
+  }).length;
+  score += (printable / Math.max(1, len)) * 14;
+  if(text.indexOf("\uFFFD") !== -1) score -= 30;
+  var controls = Array.from(text).filter(function(ch){
+    var c = ch.codePointAt(0);
+    return c < 32 && c !== 10 && c !== 13 && c !== 9;
+  }).length;
+  score -= controls * 8;
+  var symbols = (text.match(/[^a-zA-Z0-9\s぀-ヿ一-鿿、。！？!?.,'’"“”\-]/g) || []).length;
+  score -= (symbols / Math.max(1, len)) * 22;
+
+  if(letters.length >= 3){
+    var counts = {};
+    for(var i = 0; i < letters.length; i++) counts[letters[i]] = (counts[letters[i]] || 0) + 1;
+    var chi = 0;
+    Object.keys(ENG_FREQ).forEach(function(ch){
+      var expected = ENG_FREQ[ch] / 100 * letters.length;
+      var observed = counts[ch] || 0;
+      chi += Math.pow(observed - expected, 2) / expected;
+    });
+    score += Math.max(0, 50 - chi / letters.length * 22);
+    var vowels = (letters.match(/[aeiou]/g) || []).length;
+    var vowelRatio = vowels / letters.length;
+    if(letters.length >= 8){
+      if(vowelRatio >= 0.28 && vowelRatio <= 0.52) score += 10;
+      else if(vowelRatio < 0.15 || vowelRatio > 0.68) score -= 12;
+    }
+    var wordHits = 0;
+    COMMON_WORDS.forEach(function(w){
+      var idx = 0;
+      while((idx = lower.indexOf(w, idx)) !== -1){ wordHits++; idx += w.length; }
+    });
+    score += Math.min(85, wordHits * 18);
+    var romajiHits = 0;
+    ROMAJI_COMMON.forEach(function(w){
+      if(lower.indexOf(" " + w + " ") !== -1 || lower.indexOf(" " + w + ",") !== -1 ||
+         lower.indexOf(" " + w + ".") !== -1) romajiHits++;
+    });
+    score += Math.min(45, romajiHits * 11);
+    var tokens = text.trim().split(/\s+/).filter(Boolean);
+    if(tokens.length >= 2){
+      var avgLen = tokens.reduce(function(s,t){ return s + t.length; }, 0) / tokens.length;
+      if(avgLen >= 2.5 && avgLen <= 7) score += 7;
+      if(tokens.some(function(t){ return t.length > 18; })) score -= 7;
+    }
+    if(letters.length > 14 && !/\s/.test(text.trim())) score -= 5;
+  }
+
+  if(kana + kanji > 0){
+    score += Math.min(12, (kana + kanji) / Math.max(1, len) * 14);
+    var particleHits = 0;
+    ["は","が","を","に","の","へ","と","で","も","から","まで","より","です","ます","した","ない","ある","いる","こと","もの","たい","けど","ので","のに","なら","でも","だけ","しか","ほど","くらい","ながら","について","として","という"].forEach(function(p){
+      var idx = 0;
+      while((idx = text.indexOf(p, idx)) !== -1){ particleHits++; idx += p.length; }
+    });
+    score += Math.min(18, particleHits * 2);
+    var jpScore = 0;
+    JP_COMMON.forEach(function(w){
+      if(text.indexOf(w) !== -1) jpScore += w.length >= 3 ? 12 : 4;
+    });
+    score += Math.min(48, jpScore);
+    if(/[。！？]/.test(text)) score += 4;
+    if(kana >= 4 && particleHits === 0 && jpScore === 0) score -= 8;
+  }
+
+  var digits = (text.match(/[0-9]/g) || []).length;
+  if(len >= 6 && digits / len > 0.7) score -= 16;
+  if(/(.)\1{4,}/.test(text)) score -= 8;
+  return Math.round(score * 10) / 10;
+}
+function scoreEnglish(text){ return scoreText(text); }
+function estimateVigenere(text){
+  var lettersOnly = text.toLowerCase().replace(/[^a-z]/g, "");
+  if(lettersOnly.length < 40) return [];
+  var results = [];
+  for(var keyLen = 2; keyLen <= 12; keyLen++){
+    var key = "";
+    for(var col = 0; col < keyLen; col++){
+      var column = "";
+      for(var i = col; i < lettersOnly.length; i += keyLen) column += lettersOnly[i];
+      var bestShift = 0, bestScore = -Infinity;
+      for(var s = 0; s < 26; s++){
+        var decoded = caesar(column, -s), sc = 0;
+        for(var j = 0; j < decoded.length; j++) sc += Math.log(ENG_FREQ[decoded[j]] / 100);
+        if(sc > bestScore){ bestScore = sc; bestShift = s; }
+      }
+      key += String.fromCharCode(97 + bestShift);
+    }
+    var plain = vigenere(text, key, true);
+    results.push({method:"ヴィジュネル暗号（鍵推定：" + key.toUpperCase() + "）", result:plain, score:scoreEnglish(plain) - keyLen});
+  }
+  results.sort(function(a,b){ return b.score - a.score; });
+  return results.slice(0, 3);
+}
+/* ===== 追加方式：キーボード系 ===== */
+var JIS_KANA = {
+  "1":"ぬ","2":"ふ","3":"あ","4":"う","5":"え","6":"お","7":"や","8":"ゆ","9":"よ","0":"わ","-":"ほ","^":"へ","\\":"ー",
+  "q":"た","w":"て","e":"い","r":"す","t":"か","y":"ん","u":"な","i":"に","o":"ら","p":"せ","@":"゛","[":"゜",
+  "a":"ち","s":"と","d":"し","f":"は","g":"き","h":"く","j":"ま","k":"の","l":"り",";":"れ",":":"け","]":"む",
+  "z":"つ","x":"さ","c":"そ","v":"ひ","b":"こ","n":"み","m":"も",",":"ね",".":"る","/":"め",
+  "Q":"た","W":"て","E":"ぃ","R":"す","T":"か","Y":"ん","U":"な","I":"に","O":"ら","P":"せ",
+  "A":"ち","S":"と","D":"し","F":"は","G":"き","H":"く","J":"ま","K":"の","L":"り",
+  "Z":"っ","X":"さ","C":"そ","V":"ひ","B":"こ","N":"み","M":"も",
+  "#":"ぁ","$":"ぅ","%":"ぇ","&":"ぉ","'":"ゃ","(":"ゅ",")":"ょ","~":"を","`":"ろ","_":"ろ","|":"ー","{":"゜","}":"む","+":"れ","*":"け","<":"、",">":"。","?":"・"," ":" ","　":"　","\n":"\n"
+};
+var DAKUTEN = {"か":"が","き":"ぎ","く":"ぐ","け":"げ","こ":"ご","さ":"ざ","し":"じ","す":"ず","せ":"ぜ","そ":"ぞ","た":"だ","ち":"ぢ","つ":"づ","て":"で","と":"ど","は":"ば","ひ":"び","ふ":"ぶ","へ":"べ","ほ":"ぼ","う":"ゔ"};
+var HANDAKUTEN = {"は":"ぱ","ひ":"ぴ","ふ":"ぷ","へ":"ぺ","ほ":"ぽ"};
+function jisKanaDecode(text){
+  var chars = Array.from(text);
+  var mappable = 0, letters = 0;
+  chars.forEach(function(ch){
+    if(JIS_KANA[ch] !== undefined) mappable++;
+    if(/[a-z]/i.test(ch)) letters++;
+  });
+  if(letters < 1 || mappable / Math.max(1, chars.length) < 0.75) return null;
+  var out = [];
+  chars.forEach(function(ch){
+    var k = JIS_KANA[ch];
+    if(k === "゛" || k === "゜"){
+      var prev = out[out.length - 1];
+      var table = k === "゛" ? DAKUTEN : HANDAKUTEN;
+      if(prev && table[prev]) out[out.length - 1] = table[prev];
+      else out.push(k);
+    }else if(k !== undefined) out.push(k);
+    else out.push(ch);
+  });
+  return out.join("");
+}
+var KANA_TO_JIS = {};
+Object.keys(JIS_KANA).forEach(function(key){
+  var kana = JIS_KANA[key];
+  if(kana === " " || kana === "　" || kana === "\n") return;
+  if(!KANA_TO_JIS[kana] || /^[a-z0-9]$/.test(key)) KANA_TO_JIS[kana] = key;
+});
+Object.keys(DAKUTEN).forEach(function(base){
+  if(KANA_TO_JIS[base]) KANA_TO_JIS[DAKUTEN[base]] = KANA_TO_JIS[base] + "@";
+});
+Object.keys(HANDAKUTEN).forEach(function(base){
+  if(KANA_TO_JIS[base]) KANA_TO_JIS[HANDAKUTEN[base]] = KANA_TO_JIS[base] + "[";
+});
+KANA_TO_JIS["ー"] = "\\";
+KANA_TO_JIS["、"] = "<";
+KANA_TO_JIS["。"] = ">";
+function jisKanaEncode(text){
+  if(!/[぀-ヿ]/.test(text)) return null;
+  var out = "", converted = 0, total = 0;
+  Array.from(text).forEach(function(ch){
+    if(ch === " " || ch === "　"){ out += " "; return; }
+    total++;
+    var hira = ch.replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    if(KANA_TO_JIS[hira]){ out += KANA_TO_JIS[hira]; converted++; }
+    else out += ch;
+  });
+  return converted >= 2 && converted / Math.max(1, total) >= 0.6 ? out : null;
+}
+var KEY_ROWS = ["`1234567890-=","qwertyuiop[]\\","asdfghjkl;'","zxcvbnm,./"];
+function neighborShift(text, dir){
+  var map = {};
+  KEY_ROWS.forEach(function(row){
+    for(var i = 0; i < row.length; i++){
+      var j = i + dir;
+      if(j >= 0 && j < row.length) map[row[i]] = row[j];
+    }
+  });
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var lower = ch.toLowerCase();
+    if(map[lower]){
+      changed++;
+      return ch === lower ? map[lower] : map[lower].toUpperCase();
+    }
+    return ch;
+  }).join("");
+  return changed >= 3 ? out : null;
+}
+var US_TO_JIS_SYMBOL = {"@":'"',"^":"&","&":"'","*":"(","(" :")",")":"~","_":"=","=":"^","+":"~","[":"@","{":"`","]":"[","}":"{",":":"+","'":":",'"':"*","\\":"]","|":"}"};
+var JIS_TO_US_SYMBOL = {};
+Object.keys(US_TO_JIS_SYMBOL).forEach(function(k){
+  if(!JIS_TO_US_SYMBOL[US_TO_JIS_SYMBOL[k]]) JIS_TO_US_SYMBOL[US_TO_JIS_SYMBOL[k]] = k;
+});
+function symbolLayoutConvert(text, map){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    if(map[ch]){ changed++; return map[ch]; }
+    return ch;
+  }).join("");
+  return changed >= 1 ? out : null;
+}
+var QWERTY_TO_DVORAK = {"q":"'","w":",","e":".","r":"p","t":"y","y":"f","u":"g","i":"c","o":"r","p":"l","[":"/","]":"=","a":"a","s":"o","d":"e","f":"u","g":"i","h":"d","j":"h","k":"t","l":"n",";":"s","'":"-","z":";","x":"q","c":"j","v":"k","b":"x","n":"b","m":"m",",":"w",".":"v","/":"z","-":"[","=":"]"};
+var DVORAK_TO_QWERTY = {};
+Object.keys(QWERTY_TO_DVORAK).forEach(function(k){ DVORAK_TO_QWERTY[QWERTY_TO_DVORAK[k]] = k; });
+function layoutConvert(text, map){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var lower = ch.toLowerCase();
+    if(map[lower] !== undefined){
+      changed++;
+      return ch === lower ? map[lower] : map[lower].toUpperCase();
+    }
+    return ch;
+  }).join("");
+  return changed >= 3 ? out : null;
+}
+
+/* ===== ローマ字⇔かな ===== */
+var ROMAJI_TABLE = {
+  "a":"あ","i":"い","u":"う","e":"え","o":"お",
+  "ka":"か","ki":"き","ku":"く","ke":"け","ko":"こ","ga":"が","gi":"ぎ","gu":"ぐ","ge":"げ","go":"ご",
+  "sa":"さ","shi":"し","si":"し","su":"す","se":"せ","so":"そ","za":"ざ","ji":"じ","zi":"じ","zu":"ず","ze":"ぜ","zo":"ぞ",
+  "ta":"た","chi":"ち","ti":"ち","tsu":"つ","tu":"つ","te":"て","to":"と","da":"だ","di":"ぢ","du":"づ","de":"で","do":"ど",
+  "na":"な","ni":"に","nu":"ぬ","ne":"ね","no":"の",
+  "ha":"は","hi":"ひ","fu":"ふ","hu":"ふ","he":"へ","ho":"ほ","ba":"ば","bi":"び","bu":"ぶ","be":"べ","bo":"ぼ","pa":"ぱ","pi":"ぴ","pu":"ぷ","pe":"ぺ","po":"ぽ",
+  "ma":"ま","mi":"み","mu":"む","me":"め","mo":"も",
+  "ya":"や","yu":"ゆ","yo":"よ","ra":"ら","ri":"り","ru":"る","re":"れ","ro":"ろ","wa":"わ","wo":"を",
+  "kya":"きゃ","kyu":"きゅ","kyo":"きょ","gya":"ぎゃ","gyu":"ぎゅ","gyo":"ぎょ",
+  "sha":"しゃ","shu":"しゅ","sho":"しょ","sya":"しゃ","syu":"しゅ","syo":"しょ",
+  "ja":"じゃ","ju":"じゅ","jo":"じょ","jya":"じゃ","jyu":"じゅ","jyo":"じょ","zya":"じゃ","zyu":"じゅ","zyo":"じょ",
+  "cha":"ちゃ","chu":"ちゅ","cho":"ちょ","tya":"ちゃ","tyu":"ちゅ","tyo":"ちょ",
+  "nya":"にゃ","nyu":"にゅ","nyo":"にょ","hya":"ひゃ","hyu":"ひゅ","hyo":"ひょ",
+  "bya":"びゃ","byu":"びゅ","byo":"びょ","pya":"ぴゃ","pyu":"ぴゅ","pyo":"ぴょ",
+  "mya":"みゃ","myu":"みゅ","myo":"みょ","rya":"りゃ","ryu":"りゅ","ryo":"りょ",
+  "fa":"ふぁ","fi":"ふぃ","fe":"ふぇ","fo":"ふぉ","wi":"うぃ","we":"うぇ","va":"ゔぁ","vi":"ゔぃ","vu":"ゔ","ve":"ゔぇ","vo":"ゔぉ",
+  "xa":"ぁ","xi":"ぃ","xu":"ぅ","xe":"ぇ","xo":"ぉ","xya":"ゃ","xyu":"ゅ","xyo":"ょ","xtsu":"っ","xtu":"っ"
+};
+var KANA_TO_ROMAJI = {};
+Object.keys(ROMAJI_TABLE).forEach(function(k){
+  var kana = ROMAJI_TABLE[k];
+  if(!KANA_TO_ROMAJI[kana] || k.length < KANA_TO_ROMAJI[kana].length) KANA_TO_ROMAJI[kana] = k;
+});
+KANA_TO_ROMAJI["し"]="shi"; KANA_TO_ROMAJI["ち"]="chi"; KANA_TO_ROMAJI["つ"]="tsu"; KANA_TO_ROMAJI["ふ"]="fu"; KANA_TO_ROMAJI["じ"]="ji";
+function romajiToKana(text){
+  var lower = text.toLowerCase();
+  if(!/[a-z]/.test(lower)) return null;
+  var out = "", i = 0, converted = 0, letters = 0;
+  while(i < lower.length){
+    var ch = lower[i];
+    if(!/[a-z]/.test(ch)){ out += text[i]; i++; continue; }
+    letters++;
+    if(ch === "n" && (i + 1 >= lower.length || !/[aiueoy]/.test(lower[i + 1]))){
+      if(lower[i + 1] === "n" && /[aiueo]/.test(lower[i + 2] || "")){
+        out += "ん"; i++; converted++; continue;
+      }
+      out += "ん"; i++; converted++; continue;
+    }
+    if(i + 1 < lower.length && ch === lower[i + 1] && !"aiueon".includes(ch)){
+      out += "っ"; i++; converted++; continue;
+    }
+    if(lower.substr(i, 3) === "tch"){ out += "っ"; i++; converted++; continue; }
+    var matched = null;
+    for(var len = 3; len >= 1; len--){
+      var part = lower.substr(i, len);
+      if(ROMAJI_TABLE[part]){ matched = part; break; }
+    }
+    if(matched){
+      out += ROMAJI_TABLE[matched];
+      converted += matched.length;
+      i += matched.length;
+    }else{
+      out += text[i]; i++;
+    }
+  }
+  if(converted < 3 || converted / Math.max(1, letters) < 0.7) return null;
+  return out;
+}
+function kanaToRomaji(text){
+  if(!/[぀-ヿ]/.test(text)) return null;
+  var hira = text.replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+  var out = "", i = 0;
+  while(i < hira.length){
+    var two = hira.substr(i, 2), one = hira[i];
+    if(one === "っ"){
+      var next = KANA_TO_ROMAJI[hira.substr(i + 1, 2)] || KANA_TO_ROMAJI[hira[i + 1]] || "";
+      out += next ? next[0] : "";
+      i++; continue;
+    }
+    if(one === "ー"){ out += "-"; i++; continue; }
+    if(one === "ん"){ out += "n"; i++; continue; }
+    if(KANA_TO_ROMAJI[two]){ out += KANA_TO_ROMAJI[two]; i += 2; continue; }
+    if(KANA_TO_ROMAJI[one]){ out += KANA_TO_ROMAJI[one]; i++; continue; }
+    out += one; i++;
+  }
+  return out;
+}
+
+/* ===== 古典・置換系 ===== */
+function modInv(a, m){
+  for(var x = 1; x < m; x++) if((a * x) % m === 1) return x;
+  return null;
+}
+function affineDecrypt(text, a, b){
+  var inv = modInv(a, 26);
+  if(inv === null) return null;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var x = ch.charCodeAt(0) - base;
+    return String.fromCharCode(base + ((inv * (x - b)) % 26 + 26) % 26);
+  });
+}
+function affineEncrypt(text, a, b){
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var x = ch.charCodeAt(0) - base;
+    return String.fromCharCode(base + (a * x + b) % 26);
+  });
+}
+function rot47(text){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var code = ch.charCodeAt(0);
+    if(code >= 33 && code <= 126){
+      changed++;
+      return String.fromCharCode(33 + (code - 33 + 47) % 94);
+    }
+    return ch;
+  }).join("");
+  return changed >= 3 ? out : null;
+}
+var GOJUON = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+function kanaCaesar(text, shift){
+  var changed = 0;
+  var out = Array.from(text).map(function(ch){
+    var isKata = /[ァ-ヶ]/.test(ch);
+    var hira = isKata ? String.fromCharCode(ch.charCodeAt(0) - 0x60) : ch;
+    var idx = GOJUON.indexOf(hira);
+    if(idx === -1) return ch;
+    changed++;
+    var shifted = GOJUON[(idx + shift % GOJUON.length + GOJUON.length) % GOJUON.length];
+    return isKata ? String.fromCharCode(shifted.charCodeAt(0) + 0x60) : shifted;
+  }).join("");
+  return changed >= 2 ? out : null;
+}
+var POLYBIUS_SQUARE = "abcdefghiklmnopqrstuvwxyz";
+function polybiusDecode(text){
+  var t = text.trim();
+  if(!/^[1-5\s,\-]+$/.test(t)) return null;
+  var digits = t.replace(/[^1-5]/g, "");
+  if(digits.length < 4 || digits.length % 2 !== 0) return null;
+  var out = "";
+  for(var i = 0; i < digits.length; i += 2){
+    var r = +digits[i] - 1, c = +digits[i + 1] - 1;
+    out += POLYBIUS_SQUARE[r * 5 + c];
+  }
+  return out;
+}
+function polybiusEncode(text){
+  var out = [];
+  text.toLowerCase().replace(/j/g, "i").split("").forEach(function(ch){
+    var idx = POLYBIUS_SQUARE.indexOf(ch);
+    if(idx !== -1) out.push(String(Math.floor(idx / 5) + 1) + String(idx % 5 + 1));
+    else if(ch === " ") out.push("/");
+  });
+  return out.join(" ");
+}
+function a1z26Decode(text){
+  var t = text.trim();
+  if(!/^[\d\s,\-]+$/.test(t)) return null;
+  var parts = t.split(/[\s,\-]+/).filter(Boolean);
+  if(parts.length < 3) return null;
+  var out = "";
+  for(var i = 0; i < parts.length; i++){
+    var n = parseInt(parts[i], 10);
+    if(isNaN(n) || n < 1 || n > 26) return null;
+    out += String.fromCharCode(96 + n);
+  }
+  return out;
+}
+function a1z26Encode(text){
+  return text.toLowerCase().split("").map(function(ch){
+    if(ch >= "a" && ch <= "z") return String(ch.charCodeAt(0) - 96);
+    return ch === " " ? "/" : "";
+  }).filter(Boolean).join("-");
+}
+var BACON_ALPHABET = "abcdefghiklmnopqrstuwxyz";
+function baconDecode(text){
+  var t = text.trim().toUpperCase();
+  if(!/^[AB\s]+$/.test(t)) return null;
+  var groups = t.replace(/\s+/g, "");
+  if(groups.length < 5 || groups.length % 5 !== 0) return null;
+  var out = "";
+  for(var i = 0; i < groups.length; i += 5){
+    var idx = parseInt(groups.substr(i, 5).replace(/A/g, "0").replace(/B/g, "1"), 2);
+    if(idx >= BACON_ALPHABET.length) return null;
+    out += BACON_ALPHABET[idx];
+  }
+  return out;
+}
+function baconEncode(text){
+  return text.toLowerCase().replace(/j/g, "i").replace(/v/g, "u").split("").map(function(ch){
+    var idx = BACON_ALPHABET.indexOf(ch);
+    if(idx === -1) return ch === " " ? "/" : "";
+    return idx.toString(2).padStart(5, "0").replace(/0/g, "A").replace(/1/g, "B");
+  }).filter(Boolean).join(" ");
+}
+function playfairSquare(key){
+  var seen = {}, sq = "";
+  (key.toLowerCase().replace(/j/g, "i") + "abcdefghiklmnopqrstuvwxyz").split("").forEach(function(ch){
+    if(ch >= "a" && ch <= "z" && !seen[ch]){ seen[ch] = true; sq += ch; }
+  });
+  return sq;
+}
+function playfair(text, key, decrypt){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var sq = playfairSquare(k);
+  var letters = text.toLowerCase().replace(/j/g, "i").replace(/[^a-z]/g, "");
+  if(letters.length < 2) return null;
+  var pairs = [];
+  if(decrypt){
+    if(letters.length % 2 !== 0) letters += "x";
+    for(var i = 0; i < letters.length; i += 2) pairs.push([letters[i], letters[i + 1]]);
+  }else{
+    var j = 0;
+    while(j < letters.length){
+      var a = letters[j], b = letters[j + 1] || "x";
+      if(a === b){ b = "x"; j += 1; }else j += 2;
+      pairs.push([a, b]);
+    }
+  }
+  var dir = decrypt ? -1 : 1;
+  return pairs.map(function(pair){
+    var i1 = sq.indexOf(pair[0]), i2 = sq.indexOf(pair[1]);
+    var r1 = Math.floor(i1 / 5), c1 = i1 % 5, r2 = Math.floor(i2 / 5), c2 = i2 % 5;
+    if(r1 === r2){
+      c1 = (c1 + dir + 5) % 5; c2 = (c2 + dir + 5) % 5;
+    }else if(c1 === c2){
+      r1 = (r1 + dir + 5) % 5; r2 = (r2 + dir + 5) % 5;
+    }else{
+      var tmp = c1; c1 = c2; c2 = tmp;
+    }
+    return sq[r1 * 5 + c1] + sq[r2 * 5 + c2];
+  }).join("");
+}
+function beaufort(text, key){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var i = 0;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var p = ch.charCodeAt(0) - base;
+    var kv = k.charCodeAt(i % k.length) - 97;
+    i++;
+    return String.fromCharCode(base + ((kv - p) % 26 + 26) % 26);
+  });
+}
+function autokeyDecrypt(text, key){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var stream = k.split("").map(function(ch){ return ch.charCodeAt(0) - 97; });
+  var idx = 0;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var c = ch.charCodeAt(0) - base;
+    var p = ((c - stream[idx]) % 26 + 26) % 26;
+    stream.push(p);
+    idx++;
+    return String.fromCharCode(base + p);
+  });
+}
+function autokeyEncrypt(text, key){
+  var k = key.toLowerCase().replace(/[^a-z]/g, "");
+  if(!k) return null;
+  var stream = k.split("").map(function(ch){ return ch.charCodeAt(0) - 97; });
+  var idx = 0;
+  return text.replace(/[a-z]/gi, function(ch){
+    var base = ch <= "Z" ? 65 : 97;
+    var p = ch.charCodeAt(0) - base;
+    var c = (p + stream[idx]) % 26;
+    stream.push(p);
+    idx++;
+    return String.fromCharCode(base + c);
+  });
+}
+
+/* ===== 転置系 ===== */
+function railFenceDecrypt(text, rails){
+  var chars = Array.from(text);
+  if(rails < 2 || chars.length < rails) return null;
+  var pattern = [], rail = 0, dir = 1;
+  for(var i = 0; i < chars.length; i++){
+    pattern.push(rail);
+    if(rail === 0) dir = 1;
+    else if(rail === rails - 1) dir = -1;
+    rail += dir;
+  }
+  var counts = new Array(rails).fill(0);
+  pattern.forEach(function(r){ counts[r]++; });
+  var rows = [], pos = 0;
+  counts.forEach(function(cnt){
+    rows.push(chars.slice(pos, pos + cnt));
+    pos += cnt;
+  });
+  var idx = new Array(rails).fill(0);
+  return pattern.map(function(r){ return rows[r][idx[r]++]; }).join("");
+}
+function railFenceEncrypt(text, rails){
+  var rows = Array.from({length: rails}, function(){ return []; });
+  var rail = 0, dir = 1;
+  Array.from(text).forEach(function(ch){
+    rows[rail].push(ch);
+    if(rail === 0) dir = 1;
+    else if(rail === rails - 1) dir = -1;
+    rail += dir;
+  });
+  return rows.map(function(r){ return r.join(""); }).join("");
+}
+function columnarDecrypt(text, order){
+  var cols = order.length;
+  var chars = Array.from(text);
+  var rows = Math.ceil(chars.length / cols);
+  var colLens = [];
+  for(var c = 0; c < cols; c++){
+    colLens.push(rows - (c >= chars.length % cols && chars.length % cols !== 0 ? 1 : 0));
+    if(chars.length % cols === 0) colLens[c] = rows;
+  }
+  var columns = new Array(cols), pos = 0;
+  order.forEach(function(colIdx){
+    columns[colIdx] = chars.slice(pos, pos + colLens[colIdx]);
+    pos += colLens[colIdx];
+  });
+  var out = "";
+  for(var r = 0; r < rows; r++){
+    for(var cc = 0; cc < cols; cc++){
+      if(columns[cc][r] !== undefined) out += columns[cc][r];
+    }
+  }
+  return out;
+}
+function permutations(arr){
+  if(arr.length <= 1) return [arr];
+  var out = [];
+  arr.forEach(function(v, i){
+    var rest = arr.slice(0, i).concat(arr.slice(i + 1));
+    permutations(rest).forEach(function(p){ out.push([v].concat(p)); });
+  });
+  return out;
+}
+
+/* ===== 符号化系 ===== */
+var BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32Decode(text){
+  var t = text.trim().toUpperCase().replace(/[\s\-]+/g, "").replace(/=+$/, "");
+  if(t.length < 8 || !/^[A-Z2-7]+$/.test(t)) return null;
+  var bits = 0, value = 0, bytes = [];
+  for(var i = 0; i < t.length; i++){
+    value = (value << 5) | BASE32_ALPHABET.indexOf(t[i]);
+    bits += 5;
+    if(bits >= 8){
+      bytes.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  try{ return new TextDecoder("utf-8", {fatal:true}).decode(new Uint8Array(bytes)); }
+  catch(e){ return null; }
+}
+function base32Encode(text){
+  var bytes = new TextEncoder().encode(text);
+  var bits = 0, value = 0, out = "";
+  bytes.forEach(function(b){
+    value = (value << 8) | b; bits += 8;
+    while(bits >= 5){
+      out += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  });
+  if(bits > 0) out += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  while(out.length % 8 !== 0) out += "=";
+  return out;
+}
+function asciiCodesDecode(text){
+  var t = text.trim();
+  if(!/^[\d\s,\-]+$/.test(t)) return null;
+  var parts = t.split(/[\s,\-]+/).filter(Boolean);
+  if(parts.length < 3) return null;
+  var bytes = [];
+  for(var i = 0; i < parts.length; i++){
+    var n = parseInt(parts[i], 10);
+    if(isNaN(n) || n < 0 || n > 255) return null;
+    bytes.push(n);
+  }
+  try{ return new TextDecoder("utf-8", {fatal:true}).decode(new Uint8Array(bytes)); }
+  catch(e){ return null; }
+}
+function unicodeDecode(text){
+  var t = text.trim();
+  var matches = t.match(/U\+[0-9a-fA-F]{2,6}|\\u[0-9a-fA-F]{4}|&#x?[0-9a-fA-F]+;/g);
+  if(!matches || matches.length < 2) return null;
+  var out = t.replace(/\s+(?=U\+|\\u|&#)/g, "").replace(/U\+([0-9a-fA-F]{2,6})|\\u([0-9a-fA-F]{4})|&#x([0-9a-fA-F]+);|&#(\d+);/g,
+    function(m, a, b, c, d){
+      var code = parseInt(a || b || c || d, d ? 10 : 16);
+      try{ return String.fromCodePoint(code); }catch(e){ return m; }
+    });
+  return out !== t ? out : null;
+}
+var HTML_ENTITIES = {"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&apos;":"'","&nbsp;":" ","&copy;":"©","&reg;":"®","&hellip;":"…","&mdash;":"—","&ndash;":"–","&laquo;":"«","&raquo;":"»","&yen;":"¥","&hearts;":"♥","&star;":"★","&check;":"✓"};
+function htmlEntityDecode(text){
+  if(!/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/.test(text)) return null;
+  var changed = false;
+  var out = text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, function(m){
+    if(HTML_ENTITIES[m]){ changed = true; return HTML_ENTITIES[m]; }
+    var num = m.match(/^&#x([0-9a-fA-F]+);$/) || m.match(/^&#(\d+);$/);
+    if(num){
+      changed = true;
+      try{ return String.fromCodePoint(parseInt(num[1], m[2] === "x" ? 16 : 10)); }catch(e){ return m; }
+    }
+    return m;
+  });
+  return changed ? out : null;
+}
+function quotedPrintableDecode(text){
+  if(!/=[0-9a-fA-F]{2}/.test(text)) return null;
+  var bytes = [];
+  var t = text.replace(/=\r?\n/g, "");
+  for(var i = 0; i < t.length; i++){
+    if(t[i] === "=" && /^[0-9a-fA-F]{2}$/.test(t.substr(i + 1, 2))){
+      bytes.push(parseInt(t.substr(i + 1, 2), 16));
+      i += 2;
+    }else{
+      var encoded = new TextEncoder().encode(t[i]);
+      encoded.forEach(function(b){ bytes.push(b); });
+    }
+  }
+  try{ return new TextDecoder("utf-8", {fatal:true}).decode(new Uint8Array(bytes)); }
+  catch(e){ return null; }
+}
+function quotedPrintableEncode(text){
+  return Array.from(new TextEncoder().encode(text)).map(function(b){
+    if(b >= 33 && b <= 126 && b !== 61) return String.fromCharCode(b);
+    if(b === 32) return " ";
+    return "=" + b.toString(16).toUpperCase().padStart(2, "0");
+  }).join("");
+}
+function xorBruteForce(text){
+  var t = text.trim().replace(/[\s,]+/g, "");
+  if(t.length < 4 || t.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(t)) return [];
+  var bytes = [];
+  for(var i = 0; i < t.length; i += 2) bytes.push(parseInt(t.substr(i, 2), 16));
+  var results = [];
+  for(var key = 1; key < 256; key++){
+    var decoded = bytes.map(function(b){ return b ^ key; });
+    var printable = decoded.filter(function(b){ return b >= 32 && b <= 126; }).length;
+    if(printable / decoded.length < 0.9) continue;
+    var plain = decoded.map(function(b){ return String.fromCharCode(b); }).join("");
+    results.push({method:"XOR単一バイト（鍵 0x" + key.toString(16).toUpperCase().padStart(2, "0") + "）", result:plain, score:scoreText(plain) - 4});
+  }
+  results.sort(function(a,b){ return b.score - a.score; });
+  return results.slice(0, 3);
+}
+function wordReverse(text){
+  if(!/\s/.test(text.trim())) return null;
+  return text.trim().split(/\s+/).reverse().join(" ");
+}
+function eachWordReverse(text){
+  if(!/[a-z]/i.test(text)) return null;
+  return text.split(/(\s+)/).map(function(part){
+    return /^\s+$/.test(part) ? part : reverseText(part);
+  }).join("");
+}
+/* ===== 文字を抜く・取り出す系 ===== */
+function extractEvery(text, n, offset){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length > 1){
+    var joined = words.map(function(w){
+      return Array.from(w).filter(function(_, i){ return i % n === offset; }).join("");
+    }).join(" ");
+    return joined.replace(/\s/g, "").length >= 2 ? joined : null;
+  }
+  var chars = Array.from(text);
+  if(chars.length < n + 1) return null;
+  var out = chars.filter(function(_, i){ return i % n === offset; }).join("");
+  return out.length >= 2 ? out : null;
+}
+function removeEvery(text, n, offset){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length > 1){
+    var joined = words.map(function(w){
+      return Array.from(w).filter(function(_, i){ return i % n !== offset; }).join("");
+    }).join(" ");
+    return joined.replace(/\s/g, "").length >= 2 ? joined : null;
+  }
+  var chars = Array.from(text);
+  if(chars.length < n + 1) return null;
+  var out = chars.filter(function(_, i){ return i % n !== offset; }).join("");
+  return out.length >= 2 ? out : null;
+}
+function removeVowels(text){
+  if(!/[aeiouAEIOUあいうえおアイウエオ]/.test(text)) return null;
+  return text.replace(/[aeiouAEIOUあいうえおアイウエオ]/g, "");
+}
+function removeConsonants(text){
+  if(!/[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/.test(text)) return null;
+  return text.replace(/[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/g, "");
+}
+function wordInitials(text){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length < 3) return null;
+  return words.map(function(w){ return Array.from(w)[0]; }).join("");
+}
+function wordFinals(text){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length < 3) return null;
+  return words.map(function(w){ var a = Array.from(w); return a[a.length - 1]; }).join("");
+}
+function stripWordEdges(text, mode){
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  if(words.length < 2) return null;
+  var out = words.map(function(w){
+    var a = Array.from(w);
+    if(mode === "first") return a.slice(1).join("");
+    if(mode === "last") return a.slice(0, -1).join("");
+    return a.slice(1, -1).join("");
+  }).join(" ");
+  return out.trim() ? out : null;
+}
+function dedupeConsecutive(text){
+  var out = Array.from(text).filter(function(ch, i, arr){ return i === 0 || ch !== arr[i - 1]; }).join("");
+  return out !== text ? out : null;
+}
+function dedupeAll(text){
+  var seen = {}, out = "";
+  Array.from(text).forEach(function(ch){
+    if(!seen[ch]){ seen[ch] = true; out += ch; }
+  });
+  return out !== text && out.length >= 2 ? out : null;
+}
+function removeSpecified(text, chars){
+  if(!chars) return null;
+  var set = {};
+  Array.from(chars).forEach(function(ch){ set[ch] = true; });
+  var out = Array.from(text).filter(function(ch){ return !set[ch]; }).join("");
+  return out !== text && out.length >= 1 ? out : null;
+}
+function extractClass(text, regex){
+  var out = Array.from(text).filter(function(ch){ return regex.test(ch); }).join("");
+  return out.length >= 2 && out !== text ? out : null;
+}
+
+
+/* ===== 本気解析ソルバー ===== */
+COMMON_WORDS = COMMON_WORDS.concat([" about "," above "," after "," again "," against "," almost "," alone "," along "," already "," also "," always "," among "," another "," answer "," any "," anyone "," anything "," around "," ask "," asked "," away "," back "," because "," become "," before "," began "," behind "," below "," between "," book "," both "," bring "," build "," busy "," buy "," car "," care "," carry "," catch "," cause "," center "," certain "," change "," city "," class "," clear "," close "," cold "," color "," common "," complete "," contain "," correct "," course "," cover "," create "," cross "," cry "," cut "," dark "," decide "," deep "," develop "," different "," door "," draw "," drive "," dry "," during "," early "," earth "," east "," easy "," eat "," edge "," enough "," even "," ever "," every "," example "," face "," fact "," fall "," family "," far "," farm "," fast "," father "," feel "," feet "," few "," field "," figure "," fill "," final "," fine "," finger "," finish "," fire "," fish "," five "," floor "," fly "," follow "," food "," foot "," form "," found "," four "," free "," friend "," front "," full "," game "," garden "," general "," girl "," give "," glass "," gold "," gone "," govern "," great "," green "," ground "," group "," grow "," half "," hand "," happen "," happy "," hard "," have "," head "," hear "," heart "," heavy "," help "," here "," high "," hold "," hole "," home "," horse "," hot "," hour "," house "," however "," huge "," human "," hundred "," idea "," inch "," include "," increase "," industry "," interest "," island "," job "," join "," joy "," jump "," just "," keep "," kind "," king "," knew "," know "," land "," language "," large "," last "," late "," laugh "," law "," lay "," lead "," learn "," leave "," left "," leg "," length "," less "," letter "," level "," lie "," life "," lift "," light "," line "," list "," listen "," little "," live "," long "," look "," love "," low "," machine "," main "," major "," make "," man "," many "," map "," mark "," material "," matter "," measure "," meet "," member "," men "," might "," mile "," milk "," mind "," minute "," miss "," modern "," moment "," money "," month "," more "," morning "," most "," mother "," motion "," mountain "," move "," much "," music "," must "," name "," nation "," natural "," near "," necessary "," need "," never "," new "," next "," night "," north "," note "," nothing "," notice "," noun "," now "," number "," object "," observe "," occur "," ocean "," off "," offer "," office "," often "," oh "," oil "," old "," once "," only "," open "," opposite "," order "," other "," our "," over "," own "," page "," pair "," paper "," paragraph "," parent "," part "," particular "," party "," pass "," pattern "," people "," perhaps "," period "," person "," phrase "," pick "," picture "," piece "," place "," plain "," plan "," plane "," planet "," play "," please "," plural "," point "," poor "," popular "," position "," possible "," power "," practice "," prepare "," present "," press "," pretty "," print "," probable "," problem "," process "," produce "," product "," proper "," property "," protect "," prove "," pull "," push "," put "," question "," quick "," quiet "," quite "," quotient "," race "," radio "," rail "," rain "," raise "," range "," rather "," reach "," read "," ready "," real "," reason "," receive "," record "," red "," region "," remember "," repeat "," reply "," represent "," rest "," result "," rich "," ride "," right "," ring "," rise "," river "," road "," rock "," roll "," room "," root "," rope "," rose "," round "," row "," rule "," run "," safe "," said "," sail "," same "," sand "," sat "," save "," saw "," say "," scale "," school "," science "," score "," sea "," search "," season "," seat "," second "," section "," seed "," seem "," segment "," select "," self "," sell "," send "," sense "," sent "," sentence "," separate "," serve "," set "," settle "," seven "," several "," shall "," shape "," share "," sharp "," she "," sheet "," shell "," shine "," ship "," shoe "," shop "," short "," should "," shout "," show "," side "," sight "," sign "," silent "," silver "," similar "," simple "," since "," sing "," sister "," sit "," six "," size "," skill "," skin "," sky "," slave "," sleep "," slip "," slow "," small "," smell "," smile "," snow "," so "," soft "," soil "," soldier "," solution "," solve "," some "," son "," song "," soon "," south "," space "," speak "," special "," speed "," spell "," spend "," spot "," spread "," spring "," square "," stand "," star "," start "," state "," station "," stay "," steam "," steel "," step "," stick "," still "," stone "," stood "," stop "," store "," story "," straight "," strange "," stream "," street "," string "," strong "," student "," study "," subject "," substance "," success "," such "," sudden "," suffix "," sugar "," suggest "," suit "," summer "," sun "," supply "," support "," surface "," surprise "," swim "," symbol "," system "," table "," tail "," take "," talk "," tall "," teach "," team "," tell "," temperature "," ten "," term "," test "," than "," thank "," that "," the "," their "," them "," then "," there "," these "," they "," thick "," thin "," thing "," think "," third "," this "," those "," though "," thought "," thousand "," three "," through "," throw "," thus "," tie "," time "," tiny "," tire "," to "," together "," told "," tone "," too "," tool "," top "," total "," touch "," toward "," town "," track "," trade "," train "," travel "," tree "," triangle "," trip "," truck "," true "," try "," tube "," turn "," two "," type "," under "," unit "," until "," up "," upon "," us "," use "," usual "," valley "," value "," various "," verb "," very "," view "," village "," visit "," voice "," vowel "," wait "," walk "," wall "," want "," war "," wash "," watch "," water "," wave "," way "," we "," wear "," weather "," week "," weight "," well "," went "," were "," west "," wheel "," when "," where "," which "," while "," white "," who "," whole "," whose "," why "," wide "," wife "," wild "," will "," win "," wind "," window "," wing "," winter "," wire "," wish "," with "," woman "," wonder "," wood "," word "," work "," world "," would "," write "," written "," wrong "," wrote "," yard "," year "," yellow "," yes "," yet "," you "," young "," your "]);
+COMMON_WORDS = Array.from(new Set(COMMON_WORDS));
+var COMMON_WORD_SET = {};
+COMMON_WORDS.forEach(function(w){ COMMON_WORD_SET[w.trim()] = true; });
+var BIGRAM_W = {th:10,he:9,in:7,er:7,an:7,re:6,on:6,at:6,en:6,nd:6,ti:6,es:6,or:6,te:6,of:6,ed:6,is:6,it:6,al:6,ar:6,st:6,to:6,nt:6,ng:5,se:5,ha:5,as:5,ou:5,io:5,le:5,ve:5,co:5,me:5,de:5,hi:5,ri:5,ro:5,ic:5,ne:5,ea:5,ra:5,ce:5,li:5,ch:5,ll:5,be:5,ma:5,si:5,om:5,ur:5,ca:5,el:5,ta:5,la:5,ns:5,di:5,fo:5,ho:5,pe:5,ec:4,pr:4,no:4,ct:4,us:4,ac:4,ot:4,il:4,tr:4,ly:4,nc:4,et:4,ut:4,ss:4,so:4,rs:4,un:4,lo:4,wa:4,ge:4,ie:4,wh:4,ki:4,sh:5,ts:4,ka:4,na:4,ni:4,su:4,ku:4,mo:4,ya:4,yo:4,wa:4,wo:4,ga:4,da:4,ba:4,pa:3,ja:3,ju:3,jo:3};
+var TRIGRAM_W = {the:14,and:11,ing:11,ent:10,ion:10,her:10,for:9,tha:9,nth:9,int:9,ere:9,tio:9,ter:9,est:9,ers:9,ati:8,hat:8,ate:8,all:8,eth:8,his:8,ver:8,him:8,res:8,ont:8,are:8,was:8,one:8,our:8,out:8,day:7,get:7,has:7,man:7,old:7,see:7,now:7,way:7,who:7,did:7,its:7,let:7,put:7,say:7,she:7,too:7,use:7,that:7,with:7,this:7,from:7,they:7,have:7,been:7,were:7,will:7,what:7,when:7,your:7,can:7,said:7,there:7,each:6,which:6,about:6,would:6,there:6,other:6,after:6,first:6,never:6,these:6,think:6,where:6,being:6,every:6,great:6,found:6,still:6,those:6,under:6,while:6,desu:8,masu:8,koto:8,mono:7,tame:6,wata:6,tash:6,ashi:6,anat:6,nata:6,kore:6,sore:6,are:6,koko:6,soko:6,doko:6,nani:6,dare:6,itsu:6,naze:6,totemo:6,suko:6,oshi:6,taku:6,usan:6,himi:6,imits:6,angou:6,kotae:6,mondai:6,tomo:6,dachi:6,gakkou:6,sensei:6,nihon:6,toukyou:6,suki:6,daijoubu:6,hontou:6,issho:6,jikan:6,basho:6,namae:6,shigoto:6,iku:6,kuru:6,miru:6,kiku:6,hanasu:6,omou:6,shiru:6,au:5,kau:6,taberu:6,nomu:6,tsukuru:6,tsukau:6,wakaru:6,dekiru:6,naru:6,suru:6,tai:6,hoshii:6,kedo:6,kara:7,made:7,yori:6,dake:6,shika:6,hodo:6,kurai:6,nagara:6,mitai:6,rashii:6,darou:6,deshou:6,yoroshiku:6,tanoshii:6,ureshii:6,oishii:6,kawaii:6,sugoi:6,honto:6,ashita:6,kyou:6,kinou:6,shi:6,chi:6,tsu:6,sha:6,shu:6,sho:6,cha:6,chu:6,cho:6,kya:5,kyu:5,kyo:5,nya:5,nyu:5,nyo:5,hya:5,hyu:5,hyo:5,mya:5,myu:5,myo:5,rya:5,ryu:5,ryo:5};
+var QUADGRAM_W = {tion:13,nthe:12,ther:12,here:11,athe:11,ered:10,ting:10,ence:10,ance:10,ment:10,ions:10,ally:10,ight:10,ation:10,ould:9,have:9,been:9,were:9,they:9,with:9,this:9,that:9,from:9,will:9,what:9,when:9,your:9,said:9,each:9,which:9,about:9,would:9,there:9,other:9,after:9,first:9,never:9,these:9,think:9,where:9,being:9,every:9,great:9,found:9,still:9,those:9,under:9,while:9,ough:8,augh:8,ness:8,less:8,able:8,ible:8,ful:8,ous:8,ive:8,ity:8,ies:8,ied:8,ing:8,ers:8,est:8,ally:8,ment:8,ness:8,ship:8,hood:8,ward:8,wise:8,like:8,over:8,back:8,down:8,into:8,upon:8,onto:8,within:8,without:8,between:8,through:8,desu:9,masu:9,koto:9,watashi:9,anata:9,konnichiha:10,arigatou:10,ohayou:9,konbanha:9,sayounara:9,oyasumi:9,sumimasen:9,onegai:8,kudasai:8,tomodachi:9,gakkou:8,sensei:8,nihon:8,toukyou:8,daijoubu:8,hontou:8,issho:8,jikan:8,basho:8,namae:8,shigoto:8,taberu:8,tsukuru:8,tsukau:8,wakaru:8,dekiru:8,hoshii:8,nagara:8,deshou:8,yoroshiku:8,tanoshii:8,ureshii:8,oishii:8,kawaii:8,ashita:8,kinou:8};
+function ngramMapFromWeights(obj, n){
+  var map = {};
+  Object.keys(obj).forEach(function(k){
+    if(k.length < n) return;
+    for(var i = 0; i + n <= k.length; i++){
+      var g = k.substr(i, n), code = 0;
+      for(var j = 0; j < n; j++) code = code * 26 + (g.charCodeAt(j) - 97);
+      if(!map[code] || obj[k] > map[code]) map[code] = obj[k];
+    }
+  });
+  return map;
+}
+var BIGRAM_MAP = ngramMapFromWeights(BIGRAM_W, 2);
+var TRIGRAM_MAP = ngramMapFromWeights(TRIGRAM_W, 3);
+var QUADGRAM_MAP = ngramMapFromWeights(QUADGRAM_W, 4);
+/* 単語リストからn-gram統計を補強する */
+(function(){
+  var words = COMMON_WORDS.map(function(w){ return w.trim(); }).concat(ROMAJI_COMMON);
+  words.forEach(function(word, rank){
+    if(!/^[a-z]+$/.test(word)) return;
+    var decay = Math.min(4, rank / 140);
+    [[BIGRAM_MAP,2,6.5-decay],[TRIGRAM_MAP,3,7.5-decay],[QUADGRAM_MAP,4,8.5-decay]].forEach(function(cfg){
+      var map = cfg[0], n = cfg[1], weight = cfg[2];
+      for(var i = 0; i + n <= word.length; i++){
+        var code = 0;
+        for(var j = 0; j < n; j++) code = code * 26 + (word.charCodeAt(i + j) - 97);
+        if(!map[code] || weight > map[code]) map[code] = weight;
+      }
+    });
+  });
+})();
+function ngramScoreIndices(arr){
+  if(!arr || arr.length < 2) return -20;
+  var score = 0, count = 0;
+  for(var i = 0; i + 1 < arr.length; i++){
+    score += (BIGRAM_MAP[arr[i] * 26 + arr[i + 1]] || -3.2);
+    count++;
+  }
+  var bi = score / Math.max(1, count);
+  score = 0; count = 0;
+  for(var j = 0; j + 2 < arr.length; j++){
+    score += (TRIGRAM_MAP[(arr[j] * 26 + arr[j + 1]) * 26 + arr[j + 2]] || -4.2);
+    count++;
+  }
+  var tri = count ? score / count : -4;
+  score = 0; count = 0;
+  for(var k = 0; k + 3 < arr.length; k++){
+    score += (QUADGRAM_MAP[((arr[k] * 26 + arr[k + 1]) * 26 + arr[k + 2]) * 26 + arr[k + 3]] || -5.0);
+    count++;
+  }
+  var quad = count ? score / count : -5;
+  var vowelRun = 0, consonantRun = 0, penalty = 0;
+  arr.forEach(function(v){
+    var isVowel = v === 0 || v === 4 || v === 8 || v === 14 || v === 20;
+    if(isVowel){ vowelRun++; consonantRun = 0; }else{ consonantRun++; vowelRun = 0; }
+    if(vowelRun >= 4) penalty += 1.2;
+    if(consonantRun >= 6) penalty += 1.2;
+  });
+  return bi * 1.1 + tri * 1.5 + quad * 1.8 - penalty / Math.max(1, arr.length) * 8;
+}
+function quadgramScoreIndices(arr){
+  if(!arr || arr.length < 4) return -20;
+  var score = 0, count = 0;
+  for(var i = 0; i + 3 < arr.length; i++){
+    score += (QUADGRAM_MAP[((arr[i] * 26 + arr[i + 1]) * 26 + arr[i + 2]) * 26 + arr[i + 3]] || -6.5);
+    count++;
+  }
+  var tri = 0, tc = 0;
+  for(var j = 0; j + 2 < arr.length; j++){
+    tri += (TRIGRAM_MAP[(arr[j] * 26 + arr[j + 1]) * 26 + arr[j + 2]] || -4.5);
+    tc++;
+  }
+  return (score / Math.max(1, count)) * 2.2 + (tri / Math.max(1, tc)) * 0.7;
+}
+function lettersIndices(text){
+  var out = [];
+  String(text).toLowerCase().split("").forEach(function(ch){
+    if(ch >= "a" && ch <= "z") out.push(ch.charCodeAt(0) - 97);
+  });
+  return out;
+}
+function ngramScore(text){ return ngramScoreIndices(lettersIndices(text)); }
+function seededRng(seedText){
+  var h = 2166136261;
+  String(seedText).split("").forEach(function(ch){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); });
+  return function(){
+    h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+    return ((h >>> 0) % 1000000) / 1000000;
+  };
+}
+function indexOfCoincidence(letters){
+  var arr = typeof letters === "string" ? lettersIndices(letters) : letters;
+  if(!arr || arr.length < 2) return 0;
+  var counts = new Array(26).fill(0);
+  arr.forEach(function(v){ counts[v]++; });
+  var sum = 0;
+  counts.forEach(function(c){ sum += c * (c - 1); });
+  return sum / (arr.length * (arr.length - 1));
+}
+function shannonEntropy(text){
+  var chars = Array.from(String(text));
+  if(!chars.length) return 0;
+  var counts = {};
+  chars.forEach(function(ch){ counts[ch] = (counts[ch] || 0) + 1; });
+  var e = 0;
+  Object.keys(counts).forEach(function(k){
+    var p = counts[k] / chars.length;
+    e -= p * Math.log2(p);
+  });
+  return e;
+}
+function diagnoseCipher(text){
+  var raw = String(text || "");
+  var chars = Array.from(raw.trim());
+  var letters = lettersIndices(raw);
+  var digits = (raw.match(/[0-9]/g) || []).length;
+  var kana = (raw.match(/[぀-ヿ]/g) || []).length;
+  var symbols = chars.filter(function(ch){ return /[^a-zA-Z0-9\s぀-ヿ一-鿿]/.test(ch); }).length;
+  var unique = {};
+  letters.forEach(function(v){ unique[v] = true; });
+  var ic = indexOfCoincidence(letters);
+  var entropy = shannonEntropy(raw.trim());
+  var guesses = [];
+  var compact = raw.replace(/\s+/g, "");
+  if(/^[.\-\/ ]+$/.test(raw.trim()) && /[.\-]/.test(raw)) guesses.push("モールス信号っぽい");
+  else if(/^[0-9a-fA-F\s]+$/.test(raw.trim()) && compact.length % 2 === 0 && compact.length >= 8) guesses.push("16進数っぽい");
+  else if(/^[01\s]+$/.test(raw.trim()) && compact.length >= 8) guesses.push("2進数っぽい");
+  else if(/^[A-Za-z0-9+\/=]+$/.test(compact) && compact.length >= 12 && compact.length % 4 === 0 && /[0-9+\/=]/.test(compact)) guesses.push("Base64っぽい");
+  else if(/^[A-Z2-7=]+$/.test(compact) && compact.length >= 16) guesses.push("Base32っぽい");
+  else if(kana >= Math.max(4, chars.length * 0.5)) guesses.push("かな系（かなシーザー／JISかな配列の逆など）っぽい");
+  else if(letters.length >= 30){
+    if(ic >= 0.058) guesses.push("単一換字式／シーザー／転置式っぽい（頻度の偏りが英語に近い）");
+    else if(ic >= 0.045) guesses.push("プレイフェア／短い鍵の多表式／転置式っぽい");
+    else guesses.push("ヴィジュネル等の多表式っぽい（頻度が平ら）");
+    if(/\s/.test(raw.trim())) guesses.push("単語の区切りが残っている");
+    else guesses.push("空白が除去されている可能性");
+  }else if(letters.length > 0) guesses.push("短いため方式の特定は難しい");
+  else guesses.push("英字が少ないため符号化形式の可能性");
+  var details = [
+    "文字数 " + chars.length + "／英字 " + letters.length + "（種類 " + Object.keys(unique).length + "）／数字 " + digits + "／記号 " + symbols + "／かな " + kana,
+    "一致指数（IC）" + ic.toFixed(4) + "（英語の目安 約0.066、ランダム 約0.038）",
+    "エントロピー " + entropy.toFixed(2) + " bit/文字"
+  ];
+  return {guesses:guesses, details:details, ic:ic, entropy:entropy, letterCount:letters.length};
+}
+function cribBonus(text, crib){
+  if(!crib) return 0;
+  var c = String(crib).trim().toLowerCase();
+  if(!c) return 0;
+  return String(text).toLowerCase().indexOf(c) !== -1 ? 90 : 0;
+}
+function solverCandidateScore(text, crib, bonus){
+  return Math.round((scoreText(text) + ngramScore(text) * 4 + (bonus || 0) + cribBonus(text, crib)) * 10) / 10;
+}
+function decryptSubstitution(text, key){
+  return String(text).replace(/[a-z]/gi, function(ch){
+    var idx = ch.toLowerCase().charCodeAt(0) - 97;
+    var p = String.fromCharCode(97 + key[idx]);
+    return ch <= "Z" ? p.toUpperCase() : p;
+  });
+}
+function solveSubstitution(text, crib, depth){
+  var cipher = lettersIndices(text);
+  if(cipher.length < 50) return [];
+  var serious = depth === "serious";
+  var restarts = serious ? 32 : 12;
+  var iterations = serious ? 8000 : 4000;
+  var rng = seededRng("sub:" + text);
+  var freqOrder = "etaoinsrhldcumfpgwybvkxjqz".split("").map(function(ch){ return ch.charCodeAt(0) - 97; });
+  var counts = new Array(26).fill(0);
+  cipher.forEach(function(v){ counts[v]++; });
+  var cipherByFreq = Array.from({length:26}, function(_, i){ return i; }).sort(function(a,b){ return counts[b] - counts[a]; });
+  function initialKey(randomize){
+    var key = new Array(26);
+    cipherByFreq.forEach(function(c, i){ key[c] = freqOrder[i]; });
+    if(randomize){
+      for(var i = 0; i < 26; i++){
+        var a = Math.floor(rng() * 26), b = Math.floor(rng() * 26);
+        var t = key[a]; key[a] = key[b]; key[b] = t;
+      }
+    }
+    return key;
+  }
+  function objective(key){
+    var plain = cipher.map(function(c){ return key[c]; });
+    var s = ngramScoreIndices(plain) * 10;
+    if(crib){
+      var plainText = plain.map(function(v){ return String.fromCharCode(97 + v); }).join("");
+      if(plainText.indexOf(String(crib).toLowerCase().replace(/[^a-z]/g, "")) !== -1) s += 120;
+    }
+    return s;
+  }
+  var best = null;
+  for(var r = 0; r < restarts; r++){
+    var key = r === 0 ? initialKey(false) : initialKey(true);
+    var cur = objective(key);
+    var bestLocalKey = key.slice(), bestLocal = cur;
+    for(var it = 0; it < iterations; it++){
+      var a = Math.floor(rng() * 26), b = Math.floor(rng() * 26);
+      if(a === b) continue;
+      var tmp = key[a]; key[a] = key[b]; key[b] = tmp;
+      var next = objective(key);
+      var temp = Math.max(0.02, 2.2 * (1 - it / iterations));
+      if(next >= cur || rng() < Math.exp((next - cur) / temp)){
+        cur = next;
+        if(cur > bestLocal){ bestLocal = cur; bestLocalKey = key.slice(); }
+      }else{
+        tmp = key[a]; key[a] = key[b]; key[b] = tmp;
+      }
+    }
+    /* 最後に貪欲な山登りで仕上げる */
+    key = bestLocalKey.slice(); cur = bestLocal;
+    var improved = true, guard = 0;
+    while(improved && guard++ < 8){
+      improved = false;
+      for(var x = 0; x < 26; x++) for(var y = x + 1; y < 26; y++){
+        var t2 = key[x]; key[x] = key[y]; key[y] = t2;
+        var ns = objective(key);
+        if(ns > cur){ cur = ns; improved = true; }
+        else { t2 = key[x]; key[x] = key[y]; key[y] = t2; }
+      }
+    }
+    if(!best || cur > best.score) best = {key:key.slice(), score:cur};
+  }
+  var result = decryptSubstitution(text, best.key);
+  var mapping = [];
+  for(var i = 0; i < 26; i++) if(counts[i] > 0) mapping.push(String.fromCharCode(65 + i) + "→" + String.fromCharCode(65 + best.key[i]));
+  return [{
+    method:"単一換字式ソルバー（焼きなまし法）",
+    result:result,
+    score:solverCandidateScore(result, crib, cipher.length >= 100 ? 22 : 10),
+    detail:"対応表：" + mapping.join(" ")
+  }];
+}
+function deriveVigenereKey(letters, keyLen, beaufortMode){
+  var key = [];
+  for(var col = 0; col < keyLen; col++){
+    var column = [];
+    for(var i = col; i < letters.length; i += keyLen) column.push(letters[i]);
+    var bestShift = 0, bestScore = -Infinity;
+    for(var s = 0; s < 26; s++){
+      var sc = 0;
+      column.forEach(function(c){
+        var p = beaufortMode ? ((s - c) % 26 + 26) % 26 : ((c - s) % 26 + 26) % 26;
+        sc += Math.log((ENG_FREQ[String.fromCharCode(97 + p)] || 0.1) / 100);
+      });
+      if(sc > bestScore){ bestScore = sc; bestShift = s; }
+    }
+    key.push(bestShift);
+  }
+  return key;
+}
+function applyVigenereKey(text, key, beaufortMode){
+  var keyStr = key.map(function(v){ return String.fromCharCode(97 + v); }).join("");
+  return beaufortMode ? beaufort(text, keyStr) : vigenere(text, keyStr, true);
+}
+function solveVigenereAuto(text, crib, depth){
+  var letters = lettersIndices(text);
+  if(letters.length < 50) return [];
+  var maxKeyLen = depth === "serious" ? 20 : 16;
+  var out = [];
+  [false, true].forEach(function(beaufortMode){
+    for(var keyLen = 1; keyLen <= maxKeyLen; keyLen++){
+      var key = deriveVigenereKey(letters, keyLen, beaufortMode);
+      /* 鍵の各文字を全体スコアで山登り精錬 */
+      var plain = applyVigenereKey(text, key, beaufortMode);
+      var cur = ngramScore(plain) * 10 + cribBonus(plain, crib);
+      for(var pass = 0; pass < 2; pass++){
+        for(var pos = 0; pos < keyLen; pos++){
+          var orig = key[pos];
+          for(var s = 0; s < 26; s++){
+            if(s === orig) continue;
+            key[pos] = s;
+            var p2 = applyVigenereKey(text, key, beaufortMode);
+            var sc = ngramScore(p2) * 10 + cribBonus(p2, crib);
+            if(sc > cur){ cur = sc; orig = s; plain = p2; }
+          }
+          key[pos] = orig;
+        }
+      }
+      var avgIc = 0;
+      for(var col = 0; col < keyLen; col++){
+        var column = [];
+        for(var i = col; i < letters.length; i += keyLen) column.push(letters[i]);
+        avgIc += indexOfCoincidence(column);
+      }
+      avgIc /= keyLen;
+      var keyStr = key.map(function(v){ return String.fromCharCode(97 + v); }).join("").toUpperCase();
+      out.push({
+        method:(beaufortMode ? "ボーフォート自動解析" : "ヴィジュネル自動解析") + "（鍵推定：" + keyStr + "）",
+        result:plain,
+        score:solverCandidateScore(plain, crib, 14 - keyLen * 0.7),
+        detail:"鍵長 " + keyLen + "／列の平均IC " + avgIc.toFixed(4)
+      });
+    }
+  });
+  out.sort(function(a,b){ return b.score - a.score; });
+  var seen = {}, top = [];
+  out.forEach(function(c){
+    if(!seen[c.result] && top.length < 5){ seen[c.result] = true; top.push(c); }
+  });
+  return top;
+}
+function playfairDecryptWithSquare(letters, square){
+  var pos = {};
+  square.forEach(function(ch, i){ pos[ch] = i; });
+  var out = [];
+  for(var i = 0; i + 1 < letters.length; i += 2){
+    var a = letters[i], b = letters[i + 1];
+    var i1 = pos[a], i2 = pos[b];
+    var r1 = Math.floor(i1 / 5), c1 = i1 % 5, r2 = Math.floor(i2 / 5), c2 = i2 % 5;
+    if(r1 === r2){ c1 = (c1 + 4) % 5; c2 = (c2 + 4) % 5; }
+    else if(c1 === c2){ r1 = (r1 + 4) % 5; r2 = (r2 + 4) % 5; }
+    else { var t = c1; c1 = c2; c2 = t; }
+    out.push(square[r1 * 5 + c1], square[r2 * 5 + c2]);
+  }
+  return out;
+}
+function solvePlayfair(text, crib, depth){
+  var letters = String(text).toLowerCase().replace(/j/g, "i").replace(/[^a-z]/g, "").split("");
+  if(letters.length < 80 || letters.length % 2 !== 0) return [];
+  var serious = depth === "serious";
+  var restarts = serious ? 8 : 3;
+  var iterations = serious ? 50000 : 22000;
+  var rng = seededRng("pf:" + text);
+  var base = "abcdefghiklmnopqrstuvwxyz".split("");
+  function objective(square){
+    var plain = playfairDecryptWithSquare(letters, square);
+    var idx = plain.map(function(ch){ return ch.charCodeAt(0) - 97; });
+    var s = quadgramScoreIndices(idx) * 10;
+    var joined = plain.join("");
+    if(crib && joined.indexOf(String(crib).toLowerCase().replace(/[^a-z]/g, "")) !== -1) s += 120;
+    return s;
+  }
+  var best = null;
+  for(var r = 0; r < restarts; r++){
+    var square = base.slice();
+    for(var i = square.length - 1; i > 0; i--){
+      var j = Math.floor(rng() * (i + 1));
+      var t = square[i]; square[i] = square[j]; square[j] = t;
+    }
+    var cur = objective(square);
+    var bestLocal = cur, bestSquare = square.slice();
+    for(var it = 0; it < iterations; it++){
+      var before = square.slice();
+      var move = rng();
+      if(move < 0.88){
+        var a = Math.floor(rng() * 25), b = Math.floor(rng() * 25);
+        if(a === b) continue;
+        var tmp = square[a]; square[a] = square[b]; square[b] = tmp;
+      }else if(move < 0.94){
+        var r1 = Math.floor(rng() * 5), r2 = Math.floor(rng() * 5);
+        for(var cc = 0; cc < 5; cc++){ var t3 = square[r1 * 5 + cc]; square[r1 * 5 + cc] = square[r2 * 5 + cc]; square[r2 * 5 + cc] = t3; }
+      }else{
+        var c1 = Math.floor(rng() * 5), c2 = Math.floor(rng() * 5);
+        for(var rr2 = 0; rr2 < 5; rr2++){ var t4 = square[rr2 * 5 + c1]; square[rr2 * 5 + c1] = square[rr2 * 5 + c2]; square[rr2 * 5 + c2] = t4; }
+      }
+      var next = objective(square);
+      var temp = Math.max(0.05, 5.0 * Math.pow(0.05 / 5.0, it / iterations));
+      if(next >= cur || rng() < Math.exp((next - cur) / temp)){
+        cur = next;
+        if(cur > bestLocal){ bestLocal = cur; bestSquare = square.slice(); }
+      }else{
+        square = before;
+      }
+    }
+    if(!best || bestLocal > best.score) best = {square:bestSquare, score:bestLocal};
+  }
+  var result = playfairDecryptWithSquare(letters, best.square).join("");
+  var rows = [];
+  for(var rr = 0; rr < 5; rr++) rows.push(best.square.slice(rr * 5, rr * 5 + 5).join("").toUpperCase());
+  return [{
+    method:"プレイフェア・ソルバー（焼きなまし法）",
+    result:result,
+    score:solverCandidateScore(result, crib, 12),
+    detail:"推定鍵表：" + rows.join(" / ")
+  }];
+}
+function solveColumnar(text, crib, depth){
+  var chars = Array.from(String(text).replace(/^\r?\n+|\r?\n+$/g, ""));
+  if(chars.length < 50 || chars.length > 600) return [];
+  var serious = depth === "serious";
+  var maxKeyLen = serious ? 10 : 8;
+  var rng = seededRng("col:" + text);
+  var results = [];
+  var cipherStr = chars.join("");
+  function evaluate(order){
+    var plain = columnarDecrypt(cipherStr, order);
+    var idx = [];
+    for(var i = 0; i < plain.length; i++){
+      var code = plain.charCodeAt(i);
+      if(code >= 97 && code <= 122) idx.push(code - 97);
+      else if(code >= 65 && code <= 90) idx.push(code - 65);
+    }
+    var wordBonus = 0;
+    plain.toLowerCase().split(/[^a-z]+/).forEach(function(tok){
+      if(tok.length >= 2 && COMMON_WORD_SET[tok]) wordBonus += 7;
+    });
+    return {plain:plain, score:ngramScoreIndices(idx) * 10 + Math.min(160, wordBonus) + cribBonus(plain, crib)};
+  }
+  function localSearchOrder(startOrder){
+    var order = startOrder.slice();
+    var bestEv = evaluate(order);
+    for(var iter = 0; iter < 14; iter++){
+      var improved = null;
+      function tryOrder(candidate){
+        var ev = evaluate(candidate);
+        if(ev.score > bestEv.score + 0.001 && (!improved || ev.score > improved.ev.score)){
+          improved = {order:candidate.slice(), ev:ev};
+        }
+      }
+      var n = order.length;
+      for(var a = 0; a < n; a++) for(var b = 0; b < n; b++){
+        if(a === b) continue;
+        var swapped = order.slice();
+        var t = swapped[a]; swapped[a] = swapped[b]; swapped[b] = t;
+        tryOrder(swapped);
+        var inserted = order.slice();
+        var moved = inserted.splice(a, 1)[0];
+        inserted.splice(b, 0, moved);
+        tryOrder(inserted);
+      }
+      for(var lo = 0; lo < n; lo++) for(var hi = lo + 1; hi < n; hi++){
+        var reversed = order.slice();
+        var seg = reversed.slice(lo, hi + 1).reverse();
+        for(var si = 0; si < seg.length; si++) reversed[lo + si] = seg[si];
+        tryOrder(reversed);
+      }
+      if(!improved) break;
+      order = improved.order;
+      bestEv = improved.ev;
+    }
+    return {order:order, plain:bestEv.plain, score:bestEv.score};
+  }
+  for(var keyLen = 2; keyLen <= maxKeyLen; keyLen++){
+    var best = null;
+    if(keyLen <= 7){
+      var baseArr = Array.from({length:keyLen}, function(_, i){ return i; });
+      permutations(baseArr).forEach(function(order){
+        var ev = evaluate(order);
+        if(!best || ev.score > best.score) best = {order:order.slice(), plain:ev.plain, score:ev.score};
+      });
+    }else{
+      /* 列同士の隣接スコアによるビームサーチ */
+      var rows = Math.ceil(chars.length / keyLen);
+      var colLens = [];
+      for(var cl = 0; cl < keyLen; cl++){
+        colLens.push(chars.length % keyLen === 0 ? rows : (cl < chars.length % keyLen ? rows : rows - 1));
+      }
+      function pairScore(left, right){
+        var sc = 0, n = Math.min(left.length, right.length);
+        for(var r = 0; r < n; r++){
+          var a = left[r], b = right[r];
+          var aL = /[a-z]/i.test(a), bL = /[a-z]/i.test(b);
+          if(aL && bL){
+            sc += BIGRAM_MAP[(a.toLowerCase().charCodeAt(0) - 97) * 26 + (b.toLowerCase().charCodeAt(0) - 97)] || -3.2;
+          }else if(a === " " && bL) sc += 2.2;
+          else if(aL && b === " ") sc += 2.2;
+          else if(a === " " && b === " ") sc -= 5;
+          else sc -= 1;
+        }
+        return sc;
+      }
+      var beam = [{order:[], assigned:{}, offset:0, score:0}];
+      var beamWidth = serious ? 24000 : 4500;
+      for(var depthPos = 0; depthPos < keyLen; depthPos++){
+        var nextBeam = [];
+        beam.forEach(function(state){
+          for(var col = 0; col < keyLen; col++){
+            if(state.assigned[col] !== undefined) continue;
+            var chunk = chars.slice(state.offset, state.offset + colLens[col]);
+            var add = 0;
+            if(state.assigned[col - 1]) add += pairScore(state.assigned[col - 1], chunk);
+            if(state.assigned[col + 1]) add += pairScore(chunk, state.assigned[col + 1]);
+            var assigned = {};
+            Object.keys(state.assigned).forEach(function(k){ assigned[k] = state.assigned[k]; });
+            assigned[col] = chunk;
+            nextBeam.push({
+              order:state.order.concat([col]),
+              assigned:assigned,
+              offset:state.offset + colLens[col],
+              score:state.score + add
+            });
+          }
+        });
+        nextBeam.sort(function(a,b){ return b.score - a.score; });
+        var seenOrders = {}, groupCounts = {}, pruned = [];
+        for(var bi = 0; bi < nextBeam.length && pruned.length < beamWidth; bi++){
+          var key = nextBeam[bi].order.join(",");
+          if(seenOrders[key]) continue;
+          var group = nextBeam[bi].order.slice().sort(function(x,y){ return x - y; }).join(",");
+          if((groupCounts[group] || 0) >= (serious ? 90 : 36)) continue;
+          seenOrders[key] = true;
+          groupCounts[group] = (groupCounts[group] || 0) + 1;
+          pruned.push(nextBeam[bi]);
+        }
+        beam = pruned;
+      }
+      beam.slice(0, 120).forEach(function(state){
+        var ev = evaluate(state.order);
+        if(!best || ev.score > best.score) best = {order:state.order.slice(), plain:ev.plain, score:ev.score};
+      });
+      var seenLocal = {};
+      beam.slice(0, serious ? 24 : 10).forEach(function(state){
+        var lk = state.order.join(",");
+        if(seenLocal[lk]) return;
+        seenLocal[lk] = true;
+        var local = localSearchOrder(state.order);
+        if(!best || local.score > best.score) best = local;
+      });
+    }
+    if(best){
+      results.push({
+        method:"列転置ソルバー（鍵長" + keyLen + "・順序" + best.order.map(function(v){ return v + 1; }).join("-") + "）",
+        result:best.plain,
+        score:solverCandidateScore(best.plain, crib, 8 - keyLen * 0.5),
+        detail:"列の読み順を最適化"
+      });
+    }
+  }
+  results.sort(function(a,b){ return b.score - a.score; });
+  return results.slice(0, 3);
+}
+function solveSeriousAll(text, crib, depth){
+  var out = [];
+  solveVigenereAuto(text, crib, depth).forEach(function(c){ out.push(c); });
+  solveSubstitution(text, crib, depth).forEach(function(c){ out.push(c); });
+  solveColumnar(text, crib, depth).forEach(function(c){ out.push(c); });
+  solvePlayfair(text, crib, depth).forEach(function(c){ out.push(c); });
+  return out;
+}
+
+
+/* ===== 組み合わせ解析（ビームサーチ） ===== */
+function beamTransforms(){
+  var list = [
+    {name:"JISかな配列", fn:function(t){ return (t.match(/[a-z]/gi) || []).length >= 3 ? jisKanaDecode(t) : null; }, bonus:6},
+    {name:"ローマ字→かな", fn:romajiToKana, bonus:4},
+    {name:"かな→ローマ字", fn:kanaToRomaji, bonus:0},
+    {name:"キーボード左のキー", fn:function(t){ return neighborShift(t, -1); }, bonus:0},
+    {name:"キーボード右のキー", fn:function(t){ return neighborShift(t, 1); }, bonus:0},
+    {name:"Dvorak→QWERTY", fn:function(t){ return layoutConvert(t, DVORAK_TO_QWERTY); }, bonus:0},
+    {name:"QWERTY→Dvorak", fn:function(t){ return layoutConvert(t, QWERTY_TO_DVORAK); }, bonus:0},
+    {name:"アトバシュ", fn:atbash, bonus:0},
+    {name:"ROT47", fn:rot47, bonus:0},
+    {name:"逆順", fn:reverseText, bonus:0},
+    {name:"単語順逆転", fn:wordReverse, bonus:-10},
+    {name:"各単語逆順", fn:eachWordReverse, bonus:-10},
+    {name:"Base64", fn:b64Decode, bonus:6},
+    {name:"Base32", fn:base32Decode, bonus:6},
+    {name:"16進数", fn:hexDecode, bonus:6},
+    {name:"2進数", fn:binaryDecode, bonus:6},
+    {name:"モールス", fn:morseDecode, bonus:8},
+    {name:"URLデコード", fn:urlDecode, bonus:6},
+    {name:"ASCIIコード", fn:asciiCodesDecode, bonus:6},
+    {name:"Unicode", fn:unicodeDecode, bonus:6},
+    {name:"HTML実体参照", fn:htmlEntityDecode, bonus:6},
+    {name:"quoted-printable", fn:quotedPrintableDecode, bonus:6},
+    {name:"ポリュビオス", fn:polybiusDecode, bonus:6},
+    {name:"A1Z26", fn:a1z26Decode, bonus:6},
+    {name:"ベーコン", fn:baconDecode, bonus:10},
+    {name:"母音を抜く", fn:removeVowels, bonus:-8},
+    {name:"子音を抜く", fn:removeConsonants, bonus:-8},
+    {name:"頭文字だけ", fn:wordInitials, bonus:-8},
+    {name:"末尾文字だけ", fn:wordFinals, bonus:-8},
+    {name:"各単語の最初を抜く", fn:function(t){ return stripWordEdges(t, "first"); }, bonus:-8},
+    {name:"各単語の最後を抜く", fn:function(t){ return stripWordEdges(t, "last"); }, bonus:-8},
+    {name:"重複連続をまとめる", fn:dedupeConsecutive, bonus:-8}
+  ];
+  for(var s = 1; s < 26; s++){
+    (function(shift){
+      list.push({name:"シーザー" + shift + "文字戻し", fn:function(t){ return /[a-z]/i.test(t) ? caesar(t, -shift) : null; }, bonus:0});
+    })(s);
+  }
+  for(var n = 2; n <= 5; n++){
+    for(var off = 0; off < n; off++){
+      (function(nn, oo){
+        list.push({name:nn + "文字ごとに取り出す（" + (oo + 1) + "文字目から）", fn:function(t){ return extractEvery(t, nn, oo); }, bonus:-10});
+        list.push({name:nn + "文字ごとに抜く（" + (oo + 1) + "文字目から）", fn:function(t){ return removeEvery(t, nn, oo); }, bonus:-10});
+      })(n, off);
+    }
+  }
+  return list;
+}
+function beamSearch(text){
+  var chars = Array.from(text);
+  if(chars.length < 4 || chars.length > 1000) return [];
+  var transforms = beamTransforms();
+  var width = chars.length > 300 ? 8 : 14;
+  var maxDepth = 4;
+  var seen = {};
+  seen[text] = true;
+  var beam = [{text:text, path:[], score:scoreText(text)}];
+  var found = [];
+  for(var depth = 1; depth <= maxDepth; depth++){
+    var next = [];
+    beam.forEach(function(state){
+      transforms.forEach(function(tr){
+        var result;
+        try{ result = tr.fn(state.text); }catch(e){ result = null; }
+        if(!result || result === state.text || seen[result]) return;
+        seen[result] = true;
+        var sc = Math.round((scoreText(result) + (tr.bonus || 0) - depth * 9) * 10) / 10;
+        var entry = {text:result, path:state.path.concat([tr.name]), score:sc};
+        next.push(entry);
+        if(depth >= 2) found.push(entry);
+      });
+    });
+    if(!next.length) break;
+    next.sort(function(a,b){ return b.score - a.score; });
+    beam = next.slice(0, width);
+  }
+  found.sort(function(a,b){ return b.score - a.score; });
+  return found.slice(0, 12).map(function(e){
+    return {method:"組み合わせ：" + e.path.join(" → "), result:e.text, score:e.score};
+  });
+}
+
+/* ===== 本気版：XOR・追加暗号・ダッシュボード ===== */
+var lastInputText = "", lastXorInfo = null, lastDiagnosisData = null, lastReportText = "";
+function bytesFromHex(text){
+var t = String(text).trim().replace(/0x/gi, " ").replace(/[\s,;:_-]+/g, "");
+if(t.length < 2 || t.length % 2!== 0 ||!/^[0-9a-fA-F]+$/.test(t)) return null;
+var out = [];
+for(var i = 0; i < t.length; i += 2) out.push(parseInt(t.substr(i, 2), 16));
+return out;
+}
+function bytesFromBase64(text){
+var t = String(text).trim().replace(/\s+/g, "");
+if(t.length < 4 ||!/^[A-Za-z0-9+/=_-]+$/.test(t)) return null;
+t = t.replace(/-/g, "+").replace(/_/g, "/");
+while(t.length % 4) t += "=";
+try{
+var bin = atob(t), out = [];
+for(var i = 0; i < bin.length; i++) out.push(bin.charCodeAt(i));
+return out;
+}catch(e){ return null;}
+}
+function bytesFromEscaped(text){
+var t = String(text).trim();
+if(!/\\x[0-9a-fA-F]{2}/.test(t)) return null;
+var out = [], re = /\\x([0-9a-fA-F]{2})/g, m;
+while((m = re.exec(t))!== null) out.push(parseInt(m[1], 16));
+return out.length? out: null;
+}
+function parseCipherBytes(text, format){
+format = format || "auto";
+var bytes = null, used = "";
+if(format === "hex"){ bytes = bytesFromHex(text); used = "16進数";}
+else if(format === "base64"){ bytes = bytesFromBase64(text); used = "Base64";}
+else if(format === "raw"){ bytes = Array.from(new TextEncoder().encode(String(text))); used = "生テキスト（UTF-8バイト列）";}
+else{
+bytes = bytesFromEscaped(text); if(bytes) used = "\\xエスケープ列";
+if(!bytes){ bytes = bytesFromHex(text); if(bytes) used = "16進数（自動判定）";}
+if(!bytes && /^[A-Za-z0-9+/=\s_-]+$/.test(String(text).trim()) && /[+/=]/.test(text)){
+bytes = bytesFromBase64(text); if(bytes) used = "Base64（自動判定）";
+}
+if(!bytes){ bytes = Array.from(new TextEncoder().encode(String(text))); used = "生テキスト（UTF-8バイト列）";}
+}
+return bytes && bytes.length? {bytes:bytes, format:used}: null;
+}
+function bytesToText(bytes){
+try{ return new TextDecoder("utf-8", {fatal:true}).decode(new Uint8Array(bytes));}
+catch(e){ return bytes.map(function(b){ return b >= 32 && b <= 126 || b === 10 || b === 13 || b === 9? String.fromCharCode(b): "�";}).join("");}
+}
+function printableRatioBytes(bytes){
+if(!bytes.length) return 0;
+return bytes.filter(function(b){ return (b >= 32 && b <= 126) || b === 10 || b === 13 || b === 9;}).length / bytes.length;
+}
+function bytePlainScore(bytes){
+if(!bytes.length) return -999;
+var score = printableRatioBytes(bytes) * 55;
+var counts = new Array(256).fill(0);
+bytes.forEach(function(b){ counts[b]++;});
+var expected = {" ":18.0,e:10.2,t:7.5,a:6.5,o:6.1,i:5.7,n:5.7,s:5.3,r:4.9,h:4.9,l:3.3,d:3.3,c:2.2,u:2.2,m:2.0,f:1.8,w:1.7,g:1.6,y:1.6,p:1.5,b:1.2,v:0.8,k:0.6,j:0.15,x:0.15,q:0.1,z:0.07};
+Object.keys(expected).forEach(function(ch){
+var exp = expected[ch] / 100 * bytes.length;
+var obs = (counts[ch.charCodeAt(0)] || 0) + (counts[ch.toUpperCase().charCodeAt(0)] || 0);
+if(ch === " ") obs = counts[32] || 0;
+score -= Math.pow(obs - exp, 2) / Math.max(1, exp) * 0.55;
+});
+bytes.forEach(function(b){
+if(b < 32 && b!== 10 && b!== 13 && b!== 9) score -= 7;
+else if(b >= 127 && b < 160) score -= 4;
+else if(b >= 33 && b <= 126 &&!/[a-zA-Z0-9.,!?'"-]/.test(String.fromCharCode(b))) score -= 0.7;
+});
+var spaces = counts[32] || 0;
+if(bytes.length >= 20){
+var spaceRatio = spaces / bytes.length;
+if(spaceRatio >= 0.08 && spaceRatio <= 0.28) score += 18;
+else if(spaceRatio === 0) score -= 14;
+}
+var commonPairs = {"th":7,"he":7,"in":5,"er":5,"an":5,"ou":4,"ea":4,"ed":4,"es":4,"st":4,"en":4,"at":4,"on":4,"te":4,"or":4,"ti":4,"hi":4,"as":4,"it":4,"is":4,"ar":4,"al":4,"se":4,"le":4,"sa":4,"si":4,"ta":4,"na":4,"ka":4,"ni":4,"su":4,"ku":4,"mo":4,"ya":4,"yo":4,"wa":4,"wo":4,"ga":4,"da":4};
+for(var bi = 0; bi + 1 < bytes.length; bi++){
+var b1 = bytes[bi] >= 65 && bytes[bi] <= 90 ? bytes[bi] + 32 : bytes[bi];
+var b2 = bytes[bi + 1] >= 65 && bytes[bi + 1] <= 90 ? bytes[bi + 1] + 32 : bytes[bi + 1];
+var pair = String.fromCharCode(b1, b2);
+if(commonPairs[pair]) score += commonPairs[pair] / Math.max(1, bytes.length) * 22;
+}
+return Math.round(score * 10) / 10;
+}
+function xorBytesWithKey(bytes, key){
+return bytes.map(function(b, i){ return b ^ key[i % key.length];});
+}
+function keyToDisplay(key){
+var printable = key.every(function(b){ return b >= 32 && b <= 126;});
+var hex = key.map(function(b){ return b.toString(16).toUpperCase().padStart(2, "0");}).join(" ");
+return printable? "「" + key.map(function(b){ return String.fromCharCode(b);}).join("") + "」 / hex " + hex: "hex " + hex;
+}
+function byteColumnIc(bytes, keyLen){
+var total = 0, used = 0;
+for(var col = 0; col < keyLen; col++){
+var counts = new Array(256).fill(0), n = 0;
+for(var i = col; i < bytes.length; i += keyLen){ counts[bytes[i]]++; n++;}
+if(n < 2) continue;
+var sum = 0;
+counts.forEach(function(c){ sum += c * (c - 1);});
+total += sum / (n * (n - 1)); used++;
+}
+return used? total / used: 0;
+}
+function normalizedHammingKeyScore(bytes, keyLen){
+var blocks = Math.floor(bytes.length / keyLen);
+if(blocks < 2) return 8;
+var pairs = Math.min(blocks - 1, 12), dist = 0;
+for(var b = 0; b < pairs; b++){
+for(var i = 0; i < keyLen; i++){
+var x = bytes[b * keyLen + i] ^ bytes[(b + 1) * keyLen + i];
+while(x){ dist += x & 1; x >>= 1;}
+}
+}
+return dist / (pairs * keyLen);
+}
+function byteAutocorrelation(bytes, shift){
+if(shift >= bytes.length) return 0;
+var match = 0, n = bytes.length - shift;
+for(var i = 0; i < n; i++) if(bytes[i] === bytes[i + shift]) match++;
+return match / n;
+}
+function deriveXorKey(bytes, keyLen, refine){
+var key = [];
+var logFreq = new Array(256).fill(-9);
+var freq = {" ":0.18,e:0.102,t:0.075,a:0.065,o:0.061,i:0.057,n:0.057,s:0.053,r:0.049,h:0.049,l:0.033,d:0.033,c:0.022,u:0.022,m:0.02,f:0.018,w:0.017,g:0.016,y:0.016,p:0.015,b:0.012,v:0.008,k:0.006,j:0.0015,x:0.0015,q:0.001,z:0.0007,".":0.006,",":0.006,"'":0.003,"-":0.002,"!":0.001,"?":0.001,"\n":0.004};
+Object.keys(freq).forEach(function(ch){
+logFreq[ch.charCodeAt(0)] = Math.log(freq[ch]);
+if(/[a-z]/.test(ch)) logFreq[ch.toUpperCase().charCodeAt(0)] = Math.log(freq[ch] * 0.08);
+});
+for(var d = 48; d <= 57; d++) logFreq[d] = Math.log(0.004);
+for(var col = 0; col < keyLen; col++){
+var bestKey = 0, bestScore = -Infinity;
+for(var k = 0; k < 256; k++){
+var sc = 0;
+for(var i = col; i < bytes.length; i += keyLen) sc += logFreq[bytes[i] ^ k];
+if(sc > bestScore){ bestScore = sc; bestKey = k;}
+}
+key.push(bestKey);
+}
+for(var pass = 0; pass < (refine ? 2 : 0); pass++){
+for(var pos = 0; pos < keyLen; pos++){
+var current = key[pos], best = current, bestWhole = bytePlainScore(xorBytesWithKey(bytes, key));
+for(var cand = 0; cand < 256; cand++){
+key[pos] = cand;
+var whole = bytePlainScore(xorBytesWithKey(bytes, key));
+if(whole > bestWhole){ bestWhole = whole; best = cand;}
+}
+key[pos] = best;
+}
+}
+return key;
+}
+function xorAnalysis(text, format, crib){
+var parsed = parseCipherBytes(text, format);
+if(!parsed || parsed.bytes.length < 2) return {candidates:[], info:null};
+var bytes = parsed.bytes, candidates = [];
+var single = [];
+for(var k = 0; k < 256; k++){
+var plainBytes = xorBytesWithKey(bytes, [k]);
+var plain = bytesToText(plainBytes);
+single.push({key:k, plain:plain, bytes:plainBytes, score:bytePlainScore(plainBytes) + cribBonus(plain, crib)});
+}
+single.sort(function(a,b){ return b.score - a.score;});
+single.slice(0, 5).forEach(function(r){
+candidates.push({
+method:"XOR単一バイト（鍵 0x" + r.key.toString(16).toUpperCase().padStart(2, "0") + (r.key >= 32 && r.key <= 126? " '" + String.fromCharCode(r.key) + "'": "") + "）",
+result:r.plain, score:Math.round((r.score - 2) * 10) / 10,
+detail:"入力形式：" + parsed.format + "／印字可能率 " + Math.round(printableRatioBytes(r.bytes) * 100) + "%"
+});
+});
+var maxKeyLen = Math.max(1, Math.min(32, Math.floor(bytes.length / 2)));
+var metrics = [];
+for(var len = 1; len <= maxKeyLen; len++){
+metrics.push({len:len, ic:byteColumnIc(bytes, len), hamming:normalizedHammingKeyScore(bytes, len), autocorr:byteAutocorrelation(bytes, len)});
+}
+var repeating = [];
+if(bytes.length >= 12){
+for(var keyLen = 2; keyLen <= Math.min(24, Math.floor(bytes.length / 3)); keyLen++){
+var key = deriveXorKey(bytes, keyLen, false);
+var decoded = xorBytesWithKey(bytes, key);
+var decodedText = bytesToText(decoded);
+var metric = metrics[keyLen - 1];
+var score = bytePlainScore(decoded) + cribBonus(decodedText, crib) - keyLen * 1.4 + metric.ic * 90 + metric.autocorr * 35 - metric.hamming * 2;
+repeating.push({keyLen:keyLen, key:key, plain:decodedText, bytes:decoded, score:score, metric:metric});
+}
+repeating.sort(function(a,b){ return b.score - a.score;});
+repeating.slice(0, 8).forEach(function(r){
+r.key = deriveXorKey(bytes, r.keyLen, true);
+r.bytes = xorBytesWithKey(bytes, r.key);
+r.plain = bytesToText(r.bytes);
+r.score = bytePlainScore(r.bytes) + cribBonus(r.plain, crib) - r.keyLen * 1.4 + r.metric.ic * 90 + r.metric.autocorr * 35 - r.metric.hamming * 2;
+});
+repeating.sort(function(a,b){ return b.score - a.score;});
+var seenPlain = {};
+repeating.forEach(function(r){
+if(seenPlain[r.plain] || candidates.length > 14) return;
+seenPlain[r.plain] = true;
+candidates.push({
+method:"繰り返し鍵XOR（鍵長" + r.keyLen + "・鍵 " + keyToDisplay(r.key) + "）",
+result:r.plain, score:Math.round(r.score * 10) / 10,
+detail:"鍵長推定材料：列IC " + r.metric.ic.toFixed(4) + "／正規化ハミング距離 " + r.metric.hamming.toFixed(2) + "／自己相関 " + (r.metric.autocorr * 100).toFixed(1) + "%／印字可能率 " + Math.round(printableRatioBytes(r.bytes) * 100) + "%"
+});
+});
+}
+if(crib && String(crib).trim()){
+var cribBytes = Array.from(new TextEncoder().encode(String(crib).trim()));
+var cribCands = [];
+for(var offset = 0; offset + cribBytes.length <= bytes.length; offset++){
+var stream = cribBytes.map(function(b, i){ return bytes[offset + i] ^ b;});
+for(var period = 1; period <= Math.min(16, stream.length); period++){
+var fits = true;
+for(var j = period; j < stream.length; j++) if(stream[j]!== stream[j % period]) fits = false;
+if(!fits && period < stream.length) continue;
+var key2 = stream.slice(0, period);
+var plain2Bytes = xorBytesWithKey(bytes, key2);
+var plain2 = bytesToText(plain2Bytes);
+cribCands.push({offset:offset, period:period, key:key2, stream:stream, plain:plain2, score:bytePlainScore(plain2Bytes) + 45 - period});
+break;
+}
+}
+cribCands.sort(function(a,b){ return b.score - a.score;});
+cribCands.slice(0, 3).forEach(function(r){
+candidates.push({
+method:"XOR既知平文（クリブ位置" + (r.offset + 1) + "・推定鍵長" + r.period + "）",
+result:r.plain, score:Math.round(r.score * 10) / 10,
+detail:"鍵ストリーム断片 hex " + r.stream.map(function(b){ return b.toString(16).toUpperCase().padStart(2, "0");}).join(" ") + "／推定鍵 " + keyToDisplay(r.key)
+});
+});
+}
+candidates.sort(function(a,b){ return b.score - a.score;});
+return {candidates:candidates, info:{bytes:bytes, format:parsed.format, metrics:metrics, bestSingle:single[0] || null}};
+}
+function hillDecryptWithMatrix(letters, m){
+var out = [];
+for(var i = 0; i + 1 < letters.length; i += 2){
+out.push((m[0] * letters[i] + m[1] * letters[i + 1]) % 26);
+out.push((m[2] * letters[i] + m[3] * letters[i + 1]) % 26);
+}
+if(letters.length % 2) out.push(letters[letters.length - 1]);
+return out;
+}
+function solveHill2x2(text, crib){
+var letters = lettersIndices(text);
+if(letters.length < 40) return [];
+var sample = letters.slice(0, 240);
+var pairCounts = {}, pairList = [];
+for(var i = 0; i + 1 < sample.length; i += 2){
+var code = sample[i] * 26 + sample[i + 1];
+if(!pairCounts[code]){ pairCounts[code] = 0; pairList.push([sample[i], sample[i + 1], code]);}
+pairCounts[code]++;
+}
+var top = [];
+for(var a = 0; a < 26; a++) for(var b = 0; b < 26; b++) for(var c = 0; c < 26; c++) for(var d = 0; d < 26; d++){
+var det = ((a * d - b * c) % 26 + 26) % 26;
+if([1,3,5,7,9,11,15,17,19,21,23,25].indexOf(det) === -1) continue;
+var sc = 0;
+for(var p = 0; p < pairList.length; p++){
+var x = pairList[p][0], y = pairList[p][1];
+var u = (a * x + b * y) % 26, v = (c * x + d * y) % 26;
+sc += pairCounts[pairList[p][2]] * ((BIGRAM_MAP[u * 26 + v] || -3.2) + Math.log(ENG_FREQ[String.fromCharCode(97 + u)] / 100) * 0.25 + Math.log(ENG_FREQ[String.fromCharCode(97 + v)] / 100) * 0.25);
+}
+if(top.length < 24 || sc > top[top.length - 1].score){
+top.push({m:[a,b,c,d], score:sc});
+top.sort(function(x,y){ return y.score - x.score;});
+top = top.slice(0, 24);
+}
+}
+var results = top.map(function(entry){
+var plainLetters = hillDecryptWithMatrix(letters, entry.m);
+var pos = 0;
+var plain = String(text).replace(/[a-z]/gi, function(){ return String.fromCharCode(97 + plainLetters[pos++]);});
+var det = ((entry.m[0] * entry.m[3] - entry.m[1] * entry.m[2]) % 26 + 26) % 26;
+var invDet = modInv(det, 26);
+var enc = [entry.m[3] * invDet % 26, (26 - entry.m[1] * invDet % 26) % 26, (26 - entry.m[2] * invDet % 26) % 26, entry.m[0] * invDet % 26];
+return {
+method:"ヒル暗号2x2総当たり（暗号化行列 [[" + enc[0] + "," + enc[1] + "],[" + enc[2] + "," + enc[3] + "]]）",
+result:plain, score:solverCandidateScore(plain, crib, -8),
+detail:"復号行列 [[" + entry.m[0] + "," + entry.m[1] + "],[" + entry.m[2] + "," + entry.m[3] + "]]"
+};
+});
+results.sort(function(x,y){ return y.score - x.score;});
+return results.slice(0, 3);
+}
+function square25(key){
+var seen = {}, out = [];
+String(key || "").toUpperCase().replace(/J/g, "I").split("").concat("ABCDEFGHIKLMNOPQRSTUVWXYZ".split("")).forEach(function(ch){
+if(/[A-Z]/.test(ch) &&!seen[ch]){ seen[ch] = true; out.push(ch);}
+});
+return out;
+}
+function bifidDecrypt(text, key, period){
+var square = square25(key), pos = {};
+square.forEach(function(ch, i){ pos[ch] = [Math.floor(i / 5), i % 5];});
+var letters = String(text).toUpperCase().replace(/J/g, "I").replace(/[^A-Z]/g, "");
+if(letters.length < 4) return null;
+period = Math.max(2, Math.min(20, period || 5));
+var out = "";
+for(var start = 0; start < letters.length; start += period){
+var block = letters.slice(start, start + period), coords = [];
+block.split("").forEach(function(ch){ coords.push(pos[ch][0]);});
+block.split("").forEach(function(ch){ coords.push(pos[ch][1]);});
+for(var i = 0; i < block.length; i++) out += square[coords[i * 2] * 5 + coords[i * 2 + 1]];
+}
+return out.toLowerCase();
+}
+function trifidDecrypt(text, key, period){
+var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.";
+var seen = {}, cube = [];
+String(key || "").toUpperCase().split("").concat(alphabet.split("")).forEach(function(ch){
+if(alphabet.indexOf(ch)!== -1 &&!seen[ch]){ seen[ch] = true; cube.push(ch);}
+});
+var pos = {};
+cube.forEach(function(ch, i){ pos[ch] = [Math.floor(i / 9), Math.floor(i / 3) % 3, i % 3];});
+var letters = String(text).toUpperCase().replace(/[^A-Z.]/g, "");
+if(letters.length < 4) return null;
+period = Math.max(2, Math.min(20, period || 5));
+var out = "";
+for(var start = 0; start < letters.length; start += period){
+var block = letters.slice(start, start + period), coords = [];
+for(var layer = 0; layer < 3; layer++) block.split("").forEach(function(ch){ coords.push(pos[ch][layer]);});
+for(var i = 0; i < block.length; i++) out += cube[coords[i * 3] * 9 + coords[i * 3 + 1] * 3 + coords[i * 3 + 2]];
+}
+return out.toLowerCase();
+}
+function nihilistDecrypt(text, key){
+var square = square25(key), pos = {};
+square.forEach(function(ch, i){ pos[ch] = (Math.floor(i / 5) + 1) * 10 + (i % 5 + 1);});
+var nums = String(text).match(/\d+/g);
+var keyLetters = String(key || "").toUpperCase().replace(/J/g, "I").replace(/[^A-Z]/g, "");
+if(!nums || nums.length < 3 ||!keyLetters) return null;
+var rev = {};
+square.forEach(function(ch, i){ rev[(Math.floor(i / 5) + 1) * 10 + (i % 5 + 1)] = ch;});
+var out = "";
+for(var i = 0; i < nums.length; i++){
+var v = parseInt(nums[i], 10) - pos[keyLetters[i % keyLetters.length]];
+if(!rev[v]) return null;
+out += rev[v];
+}
+return out.toLowerCase();
+}
+function adfgxDecode(text, alphabet){
+var symbols = alphabet === 6? "ADFGVX": "ADFGX";
+var compact = String(text).toUpperCase().replace(new RegExp("[^" + symbols + "]", "g"), "");
+if(compact.length < 6 || compact.length % 2) return null;
+var square = square25("");
+if(alphabet === 6) square = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
+var out = "";
+for(var i = 0; i < compact.length; i += 2){
+out += square[symbols.indexOf(compact[i]) * alphabet + symbols.indexOf(compact[i + 1])];
+}
+return out.toLowerCase();
+}
+function runningKeyDecrypt(text, keyText){
+var key = lettersIndices(keyText || "");
+if(key.length < 4) return null;
+var pos = 0;
+return String(text).replace(/[a-z]/gi, function(ch){
+var base = ch <= "Z"? 65: 97;
+var v = (ch.charCodeAt(0) - base - key[pos % key.length] + 26) % 26;
+pos++;
+return String.fromCharCode(base + v);
+});
+}
+function scoreBreakdown(text){
+var lower = " " + String(text).toLowerCase() + " ";
+var wordHits = 0;
+COMMON_WORDS.forEach(function(w){ if(lower.indexOf(w)!== -1) wordHits++;});
+var letters = lettersIndices(text);
+var chi = 0;
+if(letters.length){
+var counts = new Array(26).fill(0);
+letters.forEach(function(v){ counts[v]++;});
+for(var i = 0; i < 26; i++){
+var exp = ENG_FREQ[String.fromCharCode(97 + i)] / 100 * letters.length;
+chi += Math.pow(counts[i] - exp, 2) / exp;
+}
+}
+var kana = (String(text).match(/[぀-ヿ]/g) || []).length;
+var jpHits = JP_COMMON.filter(function(w){ return String(text).indexOf(w)!== -1;}).length;
+var chars = Array.from(String(text));
+var printable = chars.filter(function(ch){
+var c = ch.codePointAt(0);
+return (c >= 32 && c <= 126) || c === 10 || (c >= 0x3040 && c <= 0x30ff) || (c >= 0x4e00 && c <= 0x9fff);
+}).length;
+return [
+{label:"単語一致", value:Math.min(100, wordHits * 16)},
+{label:"頻度", value:letters.length? Math.max(0, Math.min(100, 100 - chi / letters.length * 45)): 0},
+{label:"n-gram", value:letters.length? Math.max(0, Math.min(100, (ngramScore(text) + 8) * 7)): 0},
+{label:"日本語", value:Math.min(100, kana * 4 + jpHits * 18)},
+{label:"印字可能", value:chars.length? printable / chars.length * 100: 0}
+];
+}
+function chiSquareLetters(text){
+var letters = lettersIndices(text);
+if(!letters.length) return 0;
+var counts = new Array(26).fill(0);
+letters.forEach(function(v){ counts[v]++;});
+var chi = 0;
+for(var i = 0; i < 26; i++){
+var exp = ENG_FREQ[String.fromCharCode(97 + i)] / 100 * letters.length;
+chi += Math.pow(counts[i] - exp, 2) / exp;
+}
+return chi;
+}
+function byteEntropy(bytes){
+if(!bytes.length) return 0;
+var counts = new Array(256).fill(0);
+bytes.forEach(function(b){ counts[b]++;});
+var e = 0;
+counts.forEach(function(c){ if(c){ var p = c / bytes.length; e -= p * Math.log2(p);}});
+return e;
+}
+function repeatedSubstrings(text){
+var compact = String(text).toLowerCase().replace(/[^a-z0-9]/g, "");
+var map = {};
+for(var len = 3; len <= 6; len++){
+for(var i = 0; i + len <= compact.length; i++){
+var sub = compact.substr(i, len);
+if(!map[sub]) map[sub] = [];
+map[sub].push(i);
+}
+}
+return Object.keys(map).filter(function(k){ return map[k].length >= 2;}).map(function(k){
+var positions = map[k], distances = [];
+for(var i = 1; i < positions.length; i++) distances.push(positions[i] - positions[i - 1]);
+return {text:k, positions:positions, distances:distances};
+}).sort(function(a,b){ return b.text.length - a.text.length || b.positions.length - a.positions.length;}).slice(0, 12);
+}
+function gcd2(a,b){ while(b){ var t = a % b; a = b; b = t;} return a;}
+function svgLineChart(series, labels, color, yLabel){
+var w = 640, h = 190, padL = 44, padR = 12, padT = 14, padB = 30;
+var max = Math.max.apply(null, series.concat([0.0001])) * 1.15;
+var min = Math.min(0, Math.min.apply(null, series));
+function x(i){ return padL + (series.length <= 1? 0: i * (w - padL - padR) / (series.length - 1));}
+function y(v){ return padT + (max - v) / (max - min || 1) * (h - padT - padB);}
+var points = series.map(function(v,i){ return x(i).toFixed(1) + "," + y(v).toFixed(1);}).join(" ");
+var circles = series.map(function(v,i){
+return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3.2" fill="' + color + '"><title>' + labels[i] + ": " + v.toFixed(4) + "</title></circle>";
+}).join("");
+var ticks = labels.map(function(label,i){
+if(series.length > 14 && i % 2 && i!== series.length - 1) return "";
+return '<text x="' + x(i).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="10" fill="#64748b">' + label + "</text>";
+}).join("");
+return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + yLabel + '" style="width:100%;height:auto;display:block">' +
+'<line x1="' + padL + '" y1="' + y(0) + '" x2="' + (w - padR) + '" y2="' + y(0) + '" stroke="#cbd5e1"/>' +
+'<text x="4" y="' + (padT + 4) + '" font-size="10" fill="#64748b">' + max.toFixed(3) + "</text>" +
+'<polyline points="' + points + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round"/>' + circles + ticks + "</svg>";
+}
+function renderDashboard(text, xorInfo){
+var metricsEl = document.getElementById("metricCards");
+var byteEl = document.getElementById("byteHeatmap");
+var icEl = document.getElementById("keyIcChart");
+var autoEl = document.getElementById("autocorrChart");
+var bigramEl = document.getElementById("bigramHeatmap");
+var kasiskiEl = document.getElementById("kasiskiList");
+var xorEl = document.getElementById("xorSummary");
+if(!metricsEl) return;
+var chars = Array.from(String(text || ""));
+var letters = lettersIndices(text || "");
+var parsed = xorInfo || parseCipherBytes(text || "", "auto");
+var bytes = parsed? (parsed.bytes || []): [];
+var uniqueChars = new Set(chars).size;
+var digits = (String(text).match(/[0-9]/g) || []).length;
+var kana = (String(text).match(/[぀-ヿ]/g) || []).length;
+var symbols = chars.filter(function(ch){ return /[^a-zA-Z0-9\s぀-ヿ一-鿿]/.test(ch);}).length;
+var metrics = [
+["文字数", chars.length], ["バイト数", bytes.length], ["英字", letters.length + "（" + new Set(letters).size + "種）"],
+["文字種", uniqueChars], ["IC", indexOfCoincidence(letters).toFixed(4)], ["エントロピー", shannonEntropy(text || "").toFixed(2) + " bit/文字"],
+["バイトEntropy", byteEntropy(bytes).toFixed(2) + " bit/B"], ["カイ二乗", chiSquareLetters(text || "").toFixed(1)],
+["印字可能率", Math.round(printableRatioBytes(bytes) * 100) + "%"], ["数字/記号/かな", digits + " / " + symbols + " / " + kana]
+];
+metricsEl.innerHTML = metrics.map(function(m){
+return '<div class="metric"><span>' + m[0] + '</span><strong>' + m[1] + "</strong></div>";
+}).join("");
+var byteCounts = new Array(256).fill(0);
+bytes.forEach(function(b){ byteCounts[b]++;});
+var maxByte = Math.max.apply(null, byteCounts.concat([1]));
+byteEl.innerHTML = byteCounts.map(function(c, i){
+var alpha = c? 0.12 + 0.88 * c / maxByte: 0.03;
+return '<div class="heat-cell" title="0x' + i.toString(16).toUpperCase().padStart(2,"0") + ": " + c + '回" style="background:rgba(37,99,235,' + alpha.toFixed(2) + ')"></div>';
+}).join("");
+var maxLen = Math.max(2, Math.min(20, Math.floor(letters.length / 2) || 2));
+var icSeries = [], icLabels = [];
+for(var len = 1; len <= maxLen; len++){
+var total = 0, used = 0;
+for(var col = 0; col < len; col++){
+var column = [];
+for(var i = col; i < letters.length; i += len) column.push(letters[i]);
+if(column.length >= 2){ total += indexOfCoincidence(column); used++;}
+}
+icSeries.push(used? total / used: 0); icLabels.push(String(len));
+}
+icEl.innerHTML = letters.length >= 4? svgLineChart(icSeries, icLabels, "#2563eb", "鍵長ごとのIC"): '<p class="empty">英字が少ないため表示できません。</p>';
+var autoSeries = [], autoLabels = [];
+for(var shift = 1; shift <= Math.min(40, Math.max(1, bytes.length - 1)); shift++){
+autoSeries.push(byteAutocorrelation(bytes, shift)); autoLabels.push(String(shift));
+}
+autoEl.innerHTML = bytes.length >= 4? svgLineChart(autoSeries, autoLabels, "#db2777", "自己相関"): '<p class="empty">バイト列が短いため表示できません。</p>';
+var bigramCounts = new Array(676).fill(0);
+for(var bi = 0; bi + 1 < letters.length; bi++) bigramCounts[letters[bi] * 26 + letters[bi + 1]]++;
+var maxBigram = Math.max.apply(null, bigramCounts.concat([1]));
+var bigramHtml = '<div class="bigram-grid"><div></div>' + "abcdefghijklmnopqrstuvwxyz".split("").map(function(ch){ return '<div class="axis">' + ch.toUpperCase() + "</div>";}).join("");
+for(var r = 0; r < 26; r++){
+bigramHtml += '<div class="axis">' + String.fromCharCode(65 + r) + "</div>";
+for(var c2 = 0; c2 < 26; c2++){
+var count = bigramCounts[r * 26 + c2];
+var alpha2 = count? 0.12 + 0.88 * count / maxBigram: 0.03;
+bigramHtml += '<div class="bigram-cell" title="' + String.fromCharCode(65+r) + String.fromCharCode(65+c2) + ": " + count + '回" style="background:rgba(219,39,119,' + alpha2.toFixed(2) + ')"></div>';
+}
+}
+bigramEl.innerHTML = letters.length >= 2? bigramHtml + "</div>": '<p class="empty">英字が少ないため表示できません。</p>';
+var repeats = repeatedSubstrings(text || "");
+if(!repeats.length) kasiskiEl.innerHTML = '<p class="empty">3文字以上の繰り返し部分文字列は見つかりませんでした。</p>';
+else{
+kasiskiEl.innerHTML = repeats.map(function(r){
+var g = r.distances.reduce(gcd2, 0);
+return '<div class="repeat-row"><code>' + r.text + '</code><span>' + r.positions.length + '回／位置 ' + r.positions.join(", ") + '／間隔 ' + r.distances.join(", ") + (g > 1? '／最大公約数 ' + g: "") + "</span></div>";
+}).join("");
+}
+if(xorEl){
+if(parsed && bytes.length){
+var best = xorInfo && xorInfo.bestSingle;
+xorEl.innerHTML = '<div class="diag">入力形式：<strong>' + parsed.format + '</strong>／' + bytes.length + 'バイト／印字可能率 ' + Math.round(printableRatioBytes(bytes) * 100) + '%／バイトEntropy ' + byteEntropy(bytes).toFixed(2) + ' bit/B' +
+(best? '<br>単一バイトXOR最有力：鍵 0x' + best.key.toString(16).toUpperCase().padStart(2,"0") + ' → ' + escapeHtmlPro(best.plain.slice(0, 120)): "") + "</div>";
+}else xorEl.innerHTML = '<p class="empty">バイト列として読めませんでした。</p>';
+}
+}
+function escapeHtmlPro(s){
+return String(s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});
+}
+function buildReport(){
+var lines = [];
+lines.push("暗号解析 本気版レポート");
+lines.push("生成日時: " + new Date().toLocaleString("ja-JP"));
+lines.push("");
+lines.push("");
+lines.push(lastInputText || "");
+lines.push("");
+if(lastDiagnosisData){
+lines.push("");
+lastDiagnosisData.guesses.forEach(function(g){ lines.push("- " + g);});
+lastDiagnosisData.details.forEach(function(d){ lines.push("- " + d);});
+lines.push("");
+}
+if(lastXorInfo){
+lines.push("");
+lines.push("入力形式: " + lastXorInfo.format + " / " + lastXorInfo.bytes.length + "バイト / 印字可能率 " + Math.round(printableRatioBytes(lastXorInfo.bytes) * 100) + "%");
+lines.push("鍵長候補メトリクス（鍵長: IC / ハミング / 自己相関）");
+lastXorInfo.metrics.slice(0, 24).forEach(function(m){
+lines.push(m.len + ": " + m.ic.toFixed(4) + " / " + m.hamming.toFixed(2) + " / " + (m.autocorr * 100).toFixed(1) + "%");
+});
+lines.push("");
+}
+lines.push("");
+lastCandidates.slice(0, 30).forEach(function(c, i){
+lines.push((i + 1) + "位 [" + c.method + "] スコア " + c.score);
+lines.push(c.result);
+if(c.detail) lines.push("詳細: " + c.detail);
+lines.push("");
+});
+lastReportText = lines.join("\n");
+return lastReportText;
+}
+
+function analyze(text, vigKey, removeChars, crib){
+  var cands = [];
+  function add(method, result, bonus){
+    if(result === null || result === undefined || result === "" || result === text) return;
+    cands.push({method:method, result:result, score:Math.round((scoreText(result) + (bonus || 0)) * 10) / 10});
+  }
+  function addTop(list, count){
+    list.sort(function(a,b){ return b.score - a.score; });
+    list.slice(0, count).forEach(function(c){ cands.push(c); });
+  }
+
+  /* キーボード系 */
+  if((text.match(/[a-z]/gi) || []).length >= 3 && !baconDecode(text)) add("JISかな配列（英字キー→かな）", jisKanaDecode(text), 9);
+  add("JISかな配列（かな→英字キー）", jisKanaEncode(text), -6);
+  add("ローマ字→かな変換", romajiToKana(text), 16);
+  add("かな→ローマ字変換", kanaToRomaji(text), -14);
+  add("キーボード右ずらし戻し（左のキー）", neighborShift(text, -1));
+  add("キーボード左ずらし戻し（右のキー）", neighborShift(text, 1));
+  add("JIS/US記号位置変換（US→JIS）", symbolLayoutConvert(text, US_TO_JIS_SYMBOL), 1);
+  add("JIS/US記号位置変換（JIS→US）", symbolLayoutConvert(text, JIS_TO_US_SYMBOL), 1);
+  add("Dvorak→QWERTY変換", layoutConvert(text, DVORAK_TO_QWERTY));
+  add("QWERTY→Dvorak変換", layoutConvert(text, QWERTY_TO_DVORAK));
+
+  /* 古典・置換系 */
+  for(var s = 1; s < 26; s++){
+    add(s === 13 ? "ROT13（シーザー13）" : "シーザー暗号（" + s + "文字戻し）", caesar(text, -s));
+  }
+  add("アトバシュ", atbash(text));
+  add("ROT47", rot47(text));
+  var affineList = [];
+  [1,3,5,7,9,11,15,17,19,21,23,25].forEach(function(a){
+    for(var b = 0; b < 26; b++){
+      if(a === 1) continue;
+      var plain = affineDecrypt(text, a, b);
+      if(plain && plain !== text){
+        affineList.push({
+          method:(b === 0 ? "乗算暗号" : "アフィン暗号") + "（a=" + a + ", b=" + b + "）",
+          result:plain,
+          score:Math.round((scoreText(plain) - 3) * 10) / 10
+        });
+      }
+    }
+  });
+  addTop(affineList, 4);
+  if(/[぀-ヿ]/.test(text)){
+    var kanaList = [];
+    for(var ks = 1; ks < GOJUON.length; ks++){
+      var kp = kanaCaesar(text, -ks);
+      if(kp) kanaList.push({method:"かなシーザー（五十音" + ks + "文字戻し）", result:kp, score:Math.round((scoreText(kp) - 2) * 10) / 10});
+    }
+    addTop(kanaList, 5);
+  }
+  add("ポリュビオス方陣／タップコード", polybiusDecode(text), 7);
+  add("A1Z26（数字→英字）", a1z26Decode(text), 7);
+  add("ベーコン暗号", baconDecode(text), 20);
+  add("逆順", reverseText(text));
+  add("単語の順序を逆転", wordReverse(text), -14);
+  add("各単語を逆順", eachWordReverse(text), -5);
+
+  /* 転置系 */
+  for(var rails = 2; rails <= 5; rails++){
+    add("レールフェンス（" + rails + "段）", railFenceDecrypt(text, rails), -2);
+  }
+  if(Array.from(text).length >= 8 && Array.from(text).length <= 400){
+    var colList = [];
+    for(var keyLen = 2; keyLen <= 6; keyLen++){
+      var base = [];
+      for(var ci = 0; ci < keyLen; ci++) base.push(ci);
+      permutations(base).forEach(function(order){
+        if(order.every(function(v, i){ return v === i; })) return;
+        var plain = columnarDecrypt(text, order);
+        colList.push({
+          method:"列転置（鍵長" + keyLen + "・順序" + order.map(function(v){ return v + 1; }).join("-") + "）",
+          result:plain,
+          score:Math.round((scoreText(plain) - 20 - keyLen) * 10) / 10
+        });
+      });
+    }
+    addTop(colList, 3);
+  }
+
+  /* 符号化系 */
+  add("Base64デコード", b64Decode(text), 6);
+  add("Base32デコード", base32Decode(text), 6);
+  add("16進数デコード", hexDecode(text), 6);
+  add("2進数デコード", binaryDecode(text), 6);
+  add("モールス信号デコード", morseDecode(text), 8);
+  add("URLデコード", urlDecode(text), 6);
+  var onceDecoded = urlDecode(text);
+  if(onceDecoded) add("URL二重デコード", urlDecode(onceDecoded), 5);
+  add("ASCIIコード列デコード", asciiCodesDecode(text), 6);
+  add("Unicodeコードポイントデコード", unicodeDecode(text), 6);
+  add("HTML実体参照デコード", htmlEntityDecode(text), 6);
+  add("quoted-printableデコード", quotedPrintableDecode(text), 6);
+  var inputFormat = (typeof document !== "undefined" && document.getElementById("inputFormat")) ? document.getElementById("inputFormat").value : "auto";
+  var xorRes = xorAnalysis(text, inputFormat, crib);
+  lastXorInfo = xorRes.info;
+  xorRes.candidates.forEach(function(c){ cands.push(c); });
+
+  /* 鍵つき系 */
+  if(vigKey && vigKey.replace(/[^a-z]/gi, "")){
+    add("ヴィジュネル暗号（鍵：" + vigKey.toUpperCase() + "）", vigenere(text, vigKey, true), 10);
+    add("ボーフォート暗号（鍵：" + vigKey.toUpperCase() + "）", beaufort(text, vigKey), 8);
+    add("オートキー暗号（鍵：" + vigKey.toUpperCase() + "）", autokeyDecrypt(text, vigKey), 8);
+    add("プレイフェア暗号（鍵：" + vigKey.toUpperCase() + "）", playfair(text, vigKey, true), 8);
+    add("バイフィド暗号（鍵：" + vigKey.toUpperCase() + "・周期5）", bifidDecrypt(text, vigKey, 5), 6);
+    add("トライフィド暗号（鍵：" + vigKey.toUpperCase() + "・周期5）", trifidDecrypt(text, vigKey, 5), 6);
+    add("ニヒリスト暗号（鍵：" + vigKey.toUpperCase() + "）", nihilistDecrypt(text, vigKey), 6);
+    add("ランニングキー暗号（鍵文）", runningKeyDecrypt(text, vigKey), 4);
+  }else{
+    estimateVigenere(text).forEach(function(r){ cands.push(r); });
+  }
+
+
+  /* 文字を抜く・取り出す系 */
+  for(var en = 2; en <= 5; en++){
+    for(var eo = 0; eo < en; eo++){
+      add(en + "文字ごとに取り出す（" + (eo + 1) + "文字目から）", extractEvery(text, en, eo), -12);
+      add(en + "文字ごとに抜く（" + (eo + 1) + "文字目から）", removeEvery(text, en, eo), -12);
+    }
+  }
+  add("奇数番目だけ取り出す", extractEvery(text, 2, 0), -10);
+  add("偶数番目だけ取り出す", extractEvery(text, 2, 1), -10);
+  add("母音を抜く", removeVowels(text), -10);
+  add("子音を抜く", removeConsonants(text), -10);
+  add("各単語の頭文字だけ", wordInitials(text), -10);
+  add("各単語の末尾文字だけ", wordFinals(text), -10);
+  add("各単語の最初の文字を抜く", stripWordEdges(text, "first"), -10);
+  add("各単語の最後の文字を抜く", stripWordEdges(text, "last"), -10);
+  add("各単語の最初と最後を抜く", stripWordEdges(text, "both"), -10);
+  add("重複した連続文字を1つにまとめる", dedupeConsecutive(text), -10);
+  add("重複文字をすべて1つにまとめる", dedupeAll(text), -14);
+  add("大文字だけ取り出す", extractClass(text, /[A-Z]/), -10);
+  add("小文字だけ取り出す", extractClass(text, /[a-z]/), -10);
+  add("数字だけ取り出す", extractClass(text, /[0-9]/), -10);
+  add("英字だけ取り出す", extractClass(text, /[a-zA-Z]/), -10);
+  if(removeChars) add("指定文字「" + removeChars + "」を抜く", removeSpecified(text, removeChars), 4);
+
+  if(/^[ADFGX\s]+$/i.test(text.trim())) add("ADFGX（転置なし仮定で方陣復号）", adfgxDecode(text, 5), -6);
+  if(/^[ADFGVX\s]+$/i.test(text.trim())) add("ADFGVX（転置なし仮定で方陣復号）", adfgxDecode(text, 6), -6);
+
+  /* 組み合わせ解析（ビームサーチ、本気版は3〜4段階） */
+  beamSearch(text).forEach(function(c){ cands.push(c); });
+
+  /* 重複統合：同じ復号結果は方式名をまとめる */
+  var byResult = {}, merged = [];
+  cands.forEach(function(c){
+    if(byResult[c.result]){
+      var existing = byResult[c.result];
+      if(existing.method.indexOf(c.method) === -1) existing.method += "／" + c.method;
+      if(c.score > existing.score) existing.score = c.score;
+    }else{
+      byResult[c.result] = c;
+      merged.push(c);
+    }
+  });
+  if(crib){
+    merged.forEach(function(c){ c.score = Math.round((c.score + cribBonus(c.result, crib)) * 10) / 10; });
+  }
+  merged.sort(function(a,b){ return b.score - a.score; });
+  return merged;
+}
+
+var cipherText = document.getElementById("cipherText");
+var candidatesEl = document.getElementById("candidates");
+var showAllBtn = document.getElementById("showAllBtn");
+var lastCandidates = [], showAll = false;
+
+function copyText(text, btn){
+  function done(){ if(btn){ var o = btn.textContent; btn.textContent = "コピー済み"; setTimeout(function(){ btn.textContent = o; }, 1400); } }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  }else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+}
+function renderCandidates(){
+  candidatesEl.textContent = "";
+  if(!lastCandidates.length){
+    var p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "候補が見つかりませんでした。暗号文を確認してください。";
+    candidatesEl.appendChild(p);
+    showAllBtn.style.display = "none";
+    return;
+  }
+  var limit = showAll ? lastCandidates.length : Math.min(8, lastCandidates.length);
+  for(var i = 0; i < limit; i++){
+    (function(c, idx){
+      var div = document.createElement("div");
+      div.className = "cand" + (idx === 0 ? " top" : "");
+      var head = document.createElement("div"); head.className = "cand-head";
+      var m = document.createElement("span"); m.className = "method"; m.textContent = c.method;
+      var sc = document.createElement("span"); sc.className = "score"; sc.textContent = "スコア " + c.score;
+      var cp = document.createElement("button"); cp.className = "copy"; cp.type = "button"; cp.textContent = "コピー";
+      cp.addEventListener("click", function(){ copyText(c.result, cp); });
+      var rk = document.createElement("span"); rk.className = "rank"; rk.textContent = (idx + 1) + "位";
+      head.appendChild(rk);
+      if(idx === 0){ var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "最有力候補"; head.appendChild(bd); }
+      head.appendChild(m); head.appendChild(sc); head.appendChild(cp);
+      var r = document.createElement("div"); r.className = "result"; r.textContent = c.result;
+      div.appendChild(head); div.appendChild(r);
+      if(c.detail){
+        var d = document.createElement("div"); d.className = "detail"; d.textContent = c.detail;
+        div.appendChild(d);
+      }
+      var bdWrap = document.createElement("div"); bdWrap.className = "breakdown";
+      scoreBreakdown(c.result).forEach(function(part){
+        var bd = document.createElement("div"); bd.className = "bd";
+        var lab = document.createElement("div"); lab.textContent = part.label + " " + Math.round(part.value);
+        var track = document.createElement("div"); track.className = "bd-track";
+        var fill = document.createElement("div"); fill.className = "bd-fill"; fill.style.width = Math.max(0, Math.min(100, part.value)) + "%";
+        track.appendChild(fill); bd.appendChild(lab); bd.appendChild(track); bdWrap.appendChild(bd);
+      });
+      div.appendChild(bdWrap);
+      candidatesEl.appendChild(div);
+    })(lastCandidates[i], i);
+  }
+  showAllBtn.style.display = lastCandidates.length > 8 && !showAll ? "flex" : "none";
+  showAllBtn.textContent = "候補をすべて表示（全" + lastCandidates.length + "件）";
+}
+function renderFreq(text){
+  var chart = document.getElementById("freqChart");
+  chart.textContent = "";
+  var letters = text.toLowerCase().replace(/[^a-z]/g, "");
+  if(!letters.length){
+    var p = document.createElement("p"); p.className = "empty";
+    p.textContent = "英字が含まれていないため、頻度分析はできません。";
+    chart.appendChild(p); return;
+  }
+  var counts = {};
+  for(var i = 0; i < letters.length; i++) counts[letters[i]] = (counts[letters[i]] || 0) + 1;
+  var maxPct = 13;
+  Object.keys(counts).forEach(function(ch){ maxPct = Math.max(maxPct, counts[ch] / letters.length * 100); });
+  "abcdefghijklmnopqrstuvwxyz".split("").forEach(function(ch){
+    var pct = (counts[ch] || 0) / letters.length * 100;
+    var row = document.createElement("div"); row.className = "freq-row";
+    var l = document.createElement("span"); l.className = "freq-letter"; l.textContent = ch.toUpperCase();
+    var bars = document.createElement("div"); bars.className = "freq-bars";
+    var b1 = document.createElement("div"); b1.className = "freq-bar";
+    b1.style.width = (pct / maxPct * 100) + "%";
+    var b2 = document.createElement("div"); b2.className = "freq-bar std";
+    b2.style.width = (ENG_FREQ[ch] / maxPct * 100) + "%";
+    bars.appendChild(b1); bars.appendChild(b2);
+    var v = document.createElement("span"); v.className = "freq-val";
+    v.textContent = pct.toFixed(1) + "% / " + ENG_FREQ[ch].toFixed(1) + "%";
+    row.appendChild(l); row.appendChild(bars); row.appendChild(v);
+    chart.appendChild(row);
+  });
+}
+var ETAOIN = "etaoinsrhldcumfpgwybvkxjqz";
+function buildSubstitution(text, useEstimate){
+  var grid = document.getElementById("subGrid");
+  var prev = {};
+  grid.querySelectorAll("input").forEach(function(inp){ prev[inp.dataset.from] = inp.value; });
+  grid.textContent = "";
+  var letters = text.toUpperCase().replace(/[^A-Z]/g, "");
+  var counts = {};
+  for(var i = 0; i < letters.length; i++) counts[letters[i]] = (counts[letters[i]] || 0) + 1;
+  var sorted = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; });
+  if(!sorted.length){
+    var p = document.createElement("p"); p.className = "empty";
+    p.textContent = "英字が含まれていません。";
+    grid.appendChild(p);
+    updateSubPreview();
+    return;
+  }
+  sorted.forEach(function(ch, idx){
+    var cell = document.createElement("div"); cell.className = "sub-cell";
+    var from = document.createElement("span"); from.className = "from"; from.textContent = ch;
+    var cnt = document.createElement("span"); cnt.className = "cnt"; cnt.textContent = counts[ch] + "回";
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.maxLength = 1; inp.dataset.from = ch;
+    inp.setAttribute("aria-label", ch + " の対応文字");
+    if(useEstimate) inp.value = (ETAOIN[idx] || "").toUpperCase();
+    else if(prev[ch] !== undefined) inp.value = prev[ch];
+    inp.addEventListener("input", updateSubPreview);
+    cell.appendChild(from); cell.appendChild(cnt); cell.appendChild(inp);
+    grid.appendChild(cell);
+  });
+  updateSubPreview();
+}
+function updateSubPreview(){
+  var map = {};
+  document.querySelectorAll("#subGrid input").forEach(function(inp){
+    var v = inp.value.trim().toUpperCase();
+    if(v) map[inp.dataset.from] = v;
+  });
+  var text = cipherText.value;
+  var out = text.replace(/[a-z]/gi, function(ch){
+    var up = ch.toUpperCase();
+    if(map[up]) return ch <= "Z" ? map[up] : map[up].toLowerCase();
+    return "・";
+  });
+  document.getElementById("subPreview").textContent = out;
+}
+function mergeCandidates(list){
+  var byResult = {}, merged = [];
+  list.forEach(function(c){
+    if(!c || !c.result) return;
+    if(byResult[c.result]){
+      var existing = byResult[c.result];
+      if(existing.method.indexOf(c.method) === -1) existing.method += "／" + c.method;
+      if(c.score > existing.score){ existing.score = c.score; if(c.detail) existing.detail = c.detail; }
+      else if(!existing.detail && c.detail) existing.detail = c.detail;
+    }else{
+      byResult[c.result] = c;
+      merged.push(c);
+    }
+  });
+  merged.sort(function(a,b){ return b.score - a.score; });
+  return merged;
+}
+function renderDiagnosis(text){
+  var el = document.getElementById("diagnosis");
+  el.textContent = "";
+  if(!text){
+    var p = document.createElement("p"); p.className = "empty";
+    p.textContent = "まだ診断していません。";
+    el.appendChild(p);
+    return;
+  }
+  var d = diagnoseCipher(text); lastDiagnosisData = d;
+  var box = document.createElement("div"); box.className = "diag";
+  d.guesses.forEach(function(g){
+    var line = document.createElement("div");
+    var span = document.createElement("span"); span.className = "guess"; span.textContent = "見立て：";
+    line.appendChild(span);
+    line.appendChild(document.createTextNode(g));
+    box.appendChild(line);
+  });
+  d.details.forEach(function(t){
+    var line = document.createElement("div"); line.textContent = t;
+    box.appendChild(line);
+  });
+  el.appendChild(box);
+}
+var analyzeRunId = 0;
+function runAnalyze(){
+  var text = cipherText.value.replace(/^\r?\n+|\r?\n+$/g, "");
+  var runId = ++analyzeRunId;
+  showAll = false;
+  lastInputText = text; renderFreq(text);
+  buildSubstitution(text, true);
+  renderDiagnosis(text); renderDashboard(text, null);
+  var statusEl = document.getElementById("analyzeStatus");
+  var btn = document.getElementById("analyzeBtn");
+  if(!text){
+    lastCandidates = [];
+    renderCandidates();
+    statusEl.style.display = "none";
+    btn.disabled = false;
+    return;
+  }
+  var vigKey = document.getElementById("vigKey").value.trim();
+  var removeChars = document.getElementById("removeChars").value;
+  var crib = document.getElementById("cribText").value.trim();
+  var depth = "serious";
+  var timeLimitMs = (parseInt(document.getElementById("timeLimitSelect").value, 10) || 30) * 1000;
+  var startedAt = Date.now();
+  var progressWrap = document.getElementById("progressWrap");
+  var progressBar = document.getElementById("progressBar");
+  var cancelBtn = document.getElementById("cancelBtn");
+  progressWrap.style.display = "block"; progressBar.style.width = "5%";
+  cancelBtn.style.display = "flex";
+  btn.disabled = true;
+  statusEl.style.display = "block";
+  statusEl.textContent = "解析中… XOR・方式総当たり・組み合わせ探索をしています（上限 " + (timeLimitMs / 1000) + "秒）。";
+  setTimeout(function(){
+    if(runId !== analyzeRunId) return;
+    lastCandidates = analyze(text, vigKey, removeChars, crib);
+    renderCandidates(); renderDashboard(text, lastXorInfo); progressBar.style.width = "25%";
+    var steps = [
+      {label:"ヴィジュネル自動解析", fn:function(){ return solveVigenereAuto(text, crib, depth); }},
+      {label:"単一換字式ソルバー", fn:function(){ return solveSubstitution(text, crib, depth); }},
+      {label:"列転置ソルバー", fn:function(){ return solveColumnar(text, crib, depth); }},
+      {label:"プレイフェア・ソルバー", fn:function(){ return solvePlayfair(text, crib, depth); }},
+      {label:"ヒル暗号2x2総当たり", fn:function(){ return solveHill2x2(text, crib); }}
+    ];
+    var idx = 0;
+    function nextStep(){
+      if(runId !== analyzeRunId) return;
+      if(idx >= steps.length || Date.now() - startedAt > timeLimitMs){
+        var timedOut = idx < steps.length;
+        statusEl.textContent = timedOut ? "時間上限に達したため、ここまでの結果を表示しています。" : "本気解析完了。最有力候補を一番上に表示しています。";
+        progressBar.style.width = "100%";
+        cancelBtn.style.display = "none";
+        btn.disabled = false;
+        buildReport();
+        return;
+      }
+      progressBar.style.width = (25 + Math.round(idx / steps.length * 70)) + "%";
+      var step = steps[idx++];
+      statusEl.textContent = "解析中… " + step.label + "を実行しています（経過 " + Math.round((Date.now() - startedAt) / 1000) + "秒／上限 " + (timeLimitMs / 1000) + "秒）。";
+      setTimeout(function(){
+        if(runId !== analyzeRunId) return;
+        try{
+          var found = step.fn();
+          if(found && found.length){
+            lastCandidates = mergeCandidates(lastCandidates.concat(found));
+            renderCandidates();
+          }
+        }catch(e){}
+        nextStep();
+      }, 30);
+    }
+    nextStep();
+  }, 30);
+}
+document.getElementById("analyzeBtn").addEventListener("click", runAnalyze);
+document.getElementById("cancelBtn").addEventListener("click", function(){
+  analyzeRunId++;
+  document.getElementById("analyzeBtn").disabled = false;
+  this.style.display = "none";
+  document.getElementById("analyzeStatus").textContent = "解析をキャンセルしました。ここまでの候補を表示しています。";
+  buildReport();
+});
+document.getElementById("reportCopyBtn").addEventListener("click", function(){ copyText(buildReport(), this); });
+document.getElementById("reportDownloadBtn").addEventListener("click", function(){
+  var blob = new Blob([buildReport()], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "cipher-report.txt"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+});
+showAllBtn.addEventListener("click", function(){ showAll = true; renderCandidates(); });
+document.getElementById("subEstimateBtn").addEventListener("click", function(){ buildSubstitution(cipherText.value.trim(), true); });
+document.getElementById("subClearBtn").addEventListener("click", function(){
+  document.querySelectorAll("#subGrid input").forEach(function(inp){ inp.value = ""; });
+  updateSubPreview();
+});
+
+var SAMPLES = [
+  {label:"JISかな配列", text:"byiaf pte"},
+  {label:"シーザー暗号", text:"Wklv lv d vhfuhw phvvdjh. Phhw ph dw gdzq."},
+  {label:"ローマ字", text:"konnichiha, kyou ha ii tenki desu ne."},
+  {label:"モールス信号", text:".... . .-.. .-.. --- / .-- --- .-. .-.. -.."},
+  {label:"Base64", text:"SGVsbG8sIHdvcmxkISBUaGlzIGlzIGEgc2VjcmV0IG1lc3NhZ2Uu"},
+  {label:"かなシーザー", text:"すうのとへ こょかへ おお にうこ でた"},
+  {label:"A1Z26", text:"8-5-12-12-15 23-15-18-12-4"},
+  {label:"アトバシュ", text:"Gsrh rh z hvxivg nvhhztv."},
+  {label:"16進数", text:"48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21"},
+  {label:"ベーコン暗号", text:"AABBB AABAA ABABA ABABA ABBAB"},
+  {label:"繰り返し鍵XOR", text:"3f2d3c0138203a532e31794c2e362a402c207948386531482f213c4f6b3037452e3779552320794e27217943392c3d462e6538556b2138562565384f2f652d492e653244326530526b373c402f3c"},
+  {label:"ヒル暗号2x2", text:"avousslcpuouckegactcsvzvvbvaezhixfmlxwbkmiobognawpavqggyaclcjpjvpjkozz"}
+];
+var samplesEl = document.getElementById("samples");
+SAMPLES.forEach(function(s){
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = "サンプル：" + s.label;
+  b.addEventListener("click", function(){
+    cipherText.value = s.text;
+    runAnalyze();
+    document.getElementById("candidates").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  samplesEl.appendChild(b);
+});
+
+document.getElementById("encryptBtn").addEventListener("click", function(){
+  var text = document.getElementById("plainText").value;
+  var method = document.getElementById("encMethod").value;
+  var param = document.getElementById("encParam").value.trim();
+  var out = "";
+  if(method === "caesar") out = caesar(text, parseInt(param, 10) || 0);
+  else if(method === "rot13") out = caesar(text, 13);
+  else if(method === "atbash") out = atbash(text);
+  else if(method === "reverse") out = reverseText(text);
+  else if(method === "vigenere") out = vigenere(text, param, false) || "鍵（英字）を入力してください";
+  else if(method === "base64") out = b64Encode(text);
+  else if(method === "hex") out = hexEncode(text);
+  else if(method === "binary") out = binaryEncode(text);
+  else if(method === "morse") out = morseEncode(text);
+  else if(method === "url") out = encodeURIComponent(text);
+  else if(method === "jisKanaDecode") out = jisKanaDecode(text) || "変換できませんでした";
+  else if(method === "jisKanaEncode") out = jisKanaEncode(text) || "かなを入力してください";
+  else if(method === "romajiKana") out = romajiToKana(text) || "変換できませんでした";
+  else if(method === "kanaRomaji") out = kanaToRomaji(text) || "かなを入力してください";
+  else if(method === "neighborLeft") out = neighborShift(text, -1) || text;
+  else if(method === "neighborRight") out = neighborShift(text, 1) || text;
+  else if(method === "dvorakQwerty") out = layoutConvert(text, DVORAK_TO_QWERTY) || text;
+  else if(method === "qwertyDvorak") out = layoutConvert(text, QWERTY_TO_DVORAK) || text;
+  else if(method === "rot47") out = rot47(text) || text;
+  else if(method === "affine"){
+    var parts = param.split(",").map(function(v){ return parseInt(v, 10); });
+    out = affineEncrypt(text, parts[0] || 5, parts[1] || 0);
+  }
+  else if(method === "kanaCaesar") out = kanaCaesar(text, parseInt(param, 10) || 0) || "かなを入力してください";
+  else if(method === "railFence") out = railFenceEncrypt(text, Math.max(2, parseInt(param, 10) || 3));
+  else if(method === "polybius") out = polybiusEncode(text);
+  else if(method === "a1z26") out = a1z26Encode(text);
+  else if(method === "bacon") out = baconEncode(text);
+  else if(method === "playfair") out = playfair(text, param, false) || "鍵（英字）を入力してください";
+  else if(method === "beaufort") out = beaufort(text, param) || "鍵（英字）を入力してください";
+  else if(method === "autokey") out = autokeyEncrypt(text, param) || "鍵（英字）を入力してください";
+  else if(method === "base32") out = base32Encode(text);
+  else if(method === "asciiCodes") out = Array.from(new TextEncoder().encode(text)).join(" ");
+  else if(method === "unicodeCodes") out = Array.from(text).map(function(ch){ return "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"); }).join(" ");
+  else if(method === "htmlEntity") out = Array.from(text).map(function(ch){ return "&#" + ch.codePointAt(0) + ";"; }).join("");
+  else if(method === "quotedPrintable") out = quotedPrintableEncode(text);
+  document.getElementById("encResult").value = out;
+});
+document.getElementById("encCopyBtn").addEventListener("click", function(){
+  copyText(document.getElementById("encResult").value, this);
+});
+</script>
+</body>
+</html>
