@@ -150,7 +150,7 @@ input:disabled{background:#f3f4f6;color:#777}
 <div class="result" id="autoResult" aria-live="polite">
 <div class="success-box">
 <p class="success-title">作成を開始しました</p>
-<p class="success-copy">公開まで数分かかります。下のリンクを共有するか、コピーしてLINEなどへ送れます。同名のページがすでにある場合は、末尾に「-2」などが付いたURLになることがあります。</p>
+<p class="success-copy">公開まで数分かかります。下のリンクを共有するか、コピーしてLINEなどへ送れます。同じ名前の共有ページがすでにある場合は、そのページを上書きして更新します。</p>
 <label for="autoOutLink" style="margin-top:0">共有リンク（予定）</label>
 <div class="linkbox">
 <input type="text" id="autoOutLink" readonly>
@@ -411,13 +411,16 @@ autoForm.addEventListener("submit",function(event){
     setAutoLoading(false);
     hideMessage(autoStatus);
     if(out.data&&out.data.ok){
-      var responseSlug=sanitizeSlug(out.data.slug||"")||slug||predictSlug(u);
+      var responseSlug=sanitizeSlug(out.data.slug||"");
+      if(!responseSlug&&typeof out.data.shareUrl==="string"){
+        var shareUrlMatch=out.data.shareUrl.match(/\/([a-z0-9-]+)\.html$/i);
+        if(shareUrlMatch){ responseSlug=sanitizeSlug(shareUrlMatch[1]); }
+      }
+      responseSlug=responseSlug||slug||predictSlug(u);
       if(responseSlug==="index"||responseSlug==="404"||responseSlug==="readme"||responseSlug==="cname"){
         responseSlug+="-2";
       }
-      autoLink=(typeof out.data.shareUrl==="string"&&/^https:\/\/share\.ad-hub\.f5\.si\/[a-z0-9-]+\.html$/.test(out.data.shareUrl))
-        ? out.data.shareUrl
-        : "https://share.ad-hub.f5.si/"+responseSlug+".html";
+      autoLink="https://share.ad-hub.f5.si/s/"+responseSlug+".html";
       autoOutLink.value=autoLink;
       autoOpenLink.href=autoLink;
       makeQr(autoQrBox,autoLink,180);
