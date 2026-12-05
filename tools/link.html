@@ -158,7 +158,7 @@ var LS_KEY="adhub_link_history";
 /* 専用ページ自動作成の中継サーバー（Cloudflare Worker）の公開URL。
    ここにURLを設定すると「専用ページを自動で作る」フォームが有効になる。
    GitHubのトークンはWorker側のSecretにだけ置き、このページには含めない。 */
-var SHARE_WORKER_URL="";
+var SHARE_WORKER_URL="https://share.proluce.workers.dev";
 
 function encodeData(obj){
   var json=JSON.stringify(obj);
