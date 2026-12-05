@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リンク共有｜Ad-Hub 便利ツール</title>
+<meta name="description" content="URLにタイトルを付けて共有できるリンクを作るツール。共有リンクを開くと、行き先を確認してから外部サイトへ移動できます。QRコード・履歴つき。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="リンク共有｜Ad-Hub 便利ツール">
+<meta property="og:description" content="URLにタイトルを付けて共有できるリンクを作るツール。行き先を確認してから移動できるので安心です。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/link.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="リンク共有｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="URLにタイトルを付けて共有できるリンクを作るツール。行き先を確認してから移動できるので安心です。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/link.html">
+<meta name="robots" content="index,follow">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eff6ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+.panel h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:bold;color:#444;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=url]{width:100%;font-size:16px;padding:13px 14px;border:2px solid #dbeafe;border-radius:12px;outline:none;background:#fbfdff}
+input:focus{border-color:#2563eb}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;margin-top:18px;min-height:52px}
+.btn:active{opacity:.85}
+.btn.sub{background:#fff;color:#2563eb;border:2px solid #2563eb}
+.btn.gray{background:#6b7280}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;min-height:44px;margin-top:0}
+.err{color:#dc2626;font-size:14px;margin-top:10px;display:none}
+.result{display:none}
+.result .linkbox{display:flex;gap:8px}
+.result .linkbox input{flex:1;font-size:14px}
+.qrwrap{text-align:center;margin-top:16px}
+.qrwrap #qrcode{display:inline-block;background:#fff;padding:10px;border:1px solid #e5e7eb;border-radius:12px}
+.note{font-size:12px;color:#888;line-height:1.6}
+.hist-item{border-top:1px solid #eef2f7;padding:12px 0}
+.hist-item:first-of-type{border-top:none}
+.hist-item .t{font-weight:bold;font-size:15px;word-break:break-all}
+.hist-item .u{font-size:12px;color:#888;word-break:break-all;margin:2px 0 8px}
+.hist-item .row{display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:#999;font-size:14px}
+.relay{display:none;text-align:center}
+.relay .dest{background:#f8fafc;border:2px solid #dbeafe;border-radius:14px;padding:18px;margin:16px 0;word-break:break-all}
+.relay .dest .t{font-size:19px;font-weight:bold;margin-bottom:8px}
+.relay .dest .u{font-size:13px;color:#2563eb}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;text-align:left}
+.count{font-size:14px;color:#555;margin-top:14px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+
+<!-- 共有リンクを開いたときの中継画面 -->
+<section id="relay" class="panel relay">
+<h1 style="text-align:center">リンクの移動先</h1>
+<p class="warn">このリンクは Ad-Hub の共有リンクです。「開く」を押すと、下の外部サイトへ移動します。心当たりのないリンクの場合は、開かずにこのページを閉じてください。</p>
+<div class="dest">
+<div class="t" id="relayTitle"></div>
+<div class="u" id="relayUrl"></div>
+</div>
+<button class="btn" id="openBtn">開く</button>
+<p class="count" id="countText"></p>
+<button class="btn sub" id="cancelBtn" style="margin-top:10px">自動で移動しない</button>
+</section>
+
+<section id="relayError" class="panel relay">
+<h1 style="text-align:center">リンクを読めませんでした</h1>
+<p class="lead" style="text-align:center">共有リンクが壊れているか、対応していない形式です。</p>
+<a class="btn sub" href="/tools/link.html" style="text-decoration:none">リンク共有ツールを開く</a>
+</section>
+
+<!-- 生成画面 -->
+<div id="generator">
+<h1>リンク共有</h1>
+<p class="lead">URLにタイトルを付けて、共有用のリンクを作れます。共有リンクを開いた人は、行き先のタイトルとURLを確認してから移動できるので安心です。</p>
+
+<section class="panel">
+<label for="inUrl">共有したいURL（http / https のみ）</label>
+<input type="url" id="inUrl" placeholder="https://example.com/page" inputmode="url">
+<label for="inTitle">タイトル（任意）</label>
+<input type="text" id="inTitle" placeholder="例：おすすめの記事">
+<p class="err" id="genErr"></p>
+<button class="btn" id="genBtn">共有リンクを作る</button>
+
+<div class="result" id="result">
+<label style="margin-top:20px">共有リンク</label>
+<div class="linkbox">
+<input type="text" id="outLink" readonly>
+<button class="btn small" id="copyBtn">コピー</button>
+</div>
+<div class="qrwrap"><div id="qrcode"></div>
+<p class="note">QRコードを読み取っても同じ共有リンクが開きます</p></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>作ったリンクの履歴</h2>
+<div id="histList"></div>
+<p class="note">履歴はこの端末のブラウザにだけ保存されます（サーバーには送信されません）。</p>
+</section>
+</div>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+var LS_KEY="adhub_link_history";
+
+function encodeData(obj){
+  var json=JSON.stringify(obj);
+  var bytes=new TextEncoder().encode(json);
+  var bin="";
+  bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeData(code){
+  var b64=code.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4){b64+="=";}
+  var bin=atob(b64);
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++){bytes[i]=bin.charCodeAt(i);}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function isSafeUrl(u){
+  try{
+    var url=new URL(u);
+    return url.protocol==="http:"||url.protocol==="https:";
+  }catch(e){return false;}
+}
+function shareUrl(code){
+  return "https://ad-hub.f5.si/tools/link.html#"+code;
+}
+
+/* ---------- 中継モード ---------- */
+var hash=location.hash.replace(/^#/,"");
+if(hash){
+  document.getElementById("generator").style.display="none";
+  var data=null;
+  try{ data=decodeData(hash); }catch(e){ data=null; }
+  if(!data||!data.u||!isSafeUrl(data.u)){
+    document.getElementById("relayError").style.display="block";
+    return;
+  }
+  var relay=document.getElementById("relay");
+  relay.style.display="block";
+  document.getElementById("relayTitle").textContent=data.t?data.t:"（タイトルなし）";
+  document.getElementById("relayUrl").textContent=data.u;
+  var dest=data.u;
+  document.getElementById("openBtn").addEventListener("click",function(){ location.href=dest; });
+  var remain=5, timer=null;
+  var countText=document.getElementById("countText");
+  function tick(){
+    countText.textContent=remain+" 秒後に自動で移動します";
+    if(remain<=0){ location.href=dest; return; }
+    remain--;
+    timer=setTimeout(tick,1000);
+  }
+  tick();
+  document.getElementById("cancelBtn").addEventListener("click",function(){
+    if(timer){clearTimeout(timer);timer=null;}
+    countText.textContent="自動移動を止めました。「開く」ボタンから移動できます。";
+  });
+  return;
+}
+
+/* ---------- 生成モード ---------- */
+var inUrl=document.getElementById("inUrl");
+var inTitle=document.getElementById("inTitle");
+var genErr=document.getElementById("genErr");
+var result=document.getElementById("result");
+var outLink=document.getElementById("outLink");
+var qrBox=document.getElementById("qrcode");
+var currentLink="";
+
+function loadHist(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ return []; }
+}
+function saveHist(h){ localStorage.setItem(LS_KEY,JSON.stringify(h)); }
+
+function renderHist(){
+  var list=document.getElementById("histList");
+  var hist=loadHist();
+  list.innerHTML="";
+  if(!hist.length){
+    var p=document.createElement("p");
+    p.className="empty";
+    p.textContent="まだ履歴がありません。";
+    list.appendChild(p);
+    return;
+  }
+  hist.forEach(function(item,idx){
+    var div=document.createElement("div");
+    div.className="hist-item";
+    var t=document.createElement("div"); t.className="t"; t.textContent=item.t||"（タイトルなし）";
+    var u=document.createElement("div"); u.className="u"; u.textContent=item.u;
+    var row=document.createElement("div"); row.className="row";
+    var copy=document.createElement("button"); copy.className="btn small"; copy.textContent="共有リンクをコピー";
+    copy.addEventListener("click",function(){ copyText(shareUrl(item.code),copy); });
+    var del=document.createElement("button"); del.className="btn small gray"; del.textContent="削除";
+    del.addEventListener("click",function(){
+      var h=loadHist(); h.splice(idx,1); saveHist(h); renderHist();
+    });
+    row.appendChild(copy); row.appendChild(del);
+    div.appendChild(t); div.appendChild(u); div.appendChild(row);
+    list.appendChild(div);
+  });
+}
+
+function copyText(text,btn){
+  function done(){
+    if(btn){ var old=btn.textContent; btn.textContent="コピーしました"; setTimeout(function(){btn.textContent=old;},1600); }
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
+  }else{ fallback(); }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+}
+
+document.getElementById("genBtn").addEventListener("click",function(){
+  genErr.style.display="none";
+  var u=inUrl.value.trim();
+  var t=inTitle.value.trim();
+  if(!u){ genErr.textContent="URLを入力してください。"; genErr.style.display="block"; return; }
+  if(!isSafeUrl(u)){ genErr.textContent="http:// または https:// で始まるURLを入力してください。"; genErr.style.display="block"; return; }
+  var code=encodeData({u:u,t:t});
+  currentLink=shareUrl(code);
+  outLink.value=currentLink;
+  result.style.display="block";
+  qrBox.innerHTML="";
+  if(window.QRCode){
+    new QRCode(qrBox,{text:currentLink,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
+  }
+  var hist=loadHist();
+  hist=hist.filter(function(h){return h.code!==code;});
+  hist.unshift({u:u,t:t,code:code,ts:Date.now()});
+  if(hist.length>30){hist=hist.slice(0,30);}
+  saveHist(hist);
+  renderHist();
+});
+
+document.getElementById("copyBtn").addEventListener("click",function(){
+  copyText(currentLink,this);
+});
+
+renderHist();
+})();
+</script>
+</body>
+</html>

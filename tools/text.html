@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テキスト変換｜Ad-Hub 便利ツール</title>
+<meta name="description" content="URLエンコード／デコード、Base64エンコード／デコード、大文字・小文字変換、全角・半角変換ができる無料のテキスト変換ツール。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="テキスト変換｜Ad-Hub 便利ツール">
+<meta property="og:description" content="URLエンコード、Base64、全角・半角、大文字・小文字変換ができる無料ツール。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/text.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="テキスト変換｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="URLエンコード、Base64、全角・半角、大文字・小文字変換ができる無料ツール。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/text.html">
+<meta name="robots" content="index,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#fdf2f8,#eff6ff);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #fce7f3;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#db2777;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:bold;color:#444;margin:0 0 6px}
+textarea{width:100%;font-size:15px;padding:13px 14px;border:2px solid #fce7f3;border-radius:12px;outline:none;background:#fffafd;font-family:ui-monospace,Menlo,monospace;line-height:1.6;resize:vertical;word-break:break-all}
+textarea:focus{border-color:#db2777}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.op{border:2px solid #db2777;background:#fff;color:#be185d;font-weight:bold;font-size:15px;border-radius:12px;padding:13px 8px;cursor:pointer;min-height:52px}
+.op:active{background:#fdf2f8}
+.err{color:#dc2626;font-size:14px;display:none;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#db2777;color:#fff;font-weight:bold;font-size:15px;border:none;border-radius:12px;padding:13px 20px;cursor:pointer;width:100%;min-height:52px}
+.btn:active{opacity:.85}
+.row2{display:flex;gap:10px}
+.row2 .btn{flex:1}
+.btn.sub{background:#fff;color:#db2777;border:2px solid #db2777}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+<h1>テキスト変換</h1>
+<p class="lead">テキストを入れて、変換したいボタンを押すだけ。結果は下の欄に出ます。</p>
+
+<section class="panel">
+<label for="inText">変換もとのテキスト</label>
+<textarea id="inText" rows="5" placeholder="ここにテキストを入力してください"></textarea>
+
+<div class="grid">
+<button class="op" data-op="urlEnc">URLエンコード</button>
+<button class="op" data-op="urlDec">URLデコード</button>
+<button class="op" data-op="b64Enc">Base64エンコード</button>
+<button class="op" data-op="b64Dec">Base64デコード</button>
+<button class="op" data-op="upper">大文字にする</button>
+<button class="op" data-op="lower">小文字にする</button>
+<button class="op" data-op="toHalf">全角 → 半角</button>
+<button class="op" data-op="toFull">半角 → 全角</button>
+</div>
+
+<p class="err" id="err"></p>
+<label for="outText">変換結果</label>
+<textarea id="outText" rows="5" readonly placeholder="ここに結果が出ます"></textarea>
+<div class="row2" style="margin-top:14px">
+<button class="btn" id="copyBtn">結果をコピー</button>
+<button class="btn sub" id="swapBtn">結果を入力へ移す</button>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var inText=document.getElementById("inText");
+var outText=document.getElementById("outText");
+var err=document.getElementById("err");
+
+function b64Encode(s){
+  var bytes=new TextEncoder().encode(s);
+  var bin="";
+  bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin);
+}
+function b64Decode(s){
+  var bin=atob(s.replace(/\s/g,""));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++){bytes[i]=bin.charCodeAt(i);}
+  return new TextDecoder().decode(bytes);
+}
+function toHalf(s){
+  return s.replace(/[！-～]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+          .replace(/　/g," ");
+}
+function toFull(s){
+  return s.replace(/[!-~]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)+0xFEE0); })
+          .replace(/ /g,"　");
+}
+var OPS={
+  urlEnc:function(s){ return encodeURIComponent(s); },
+  urlDec:function(s){ return decodeURIComponent(s); },
+  b64Enc:b64Encode,
+  b64Dec:b64Decode,
+  upper:function(s){ return s.toUpperCase(); },
+  lower:function(s){ return s.toLowerCase(); },
+  toHalf:toHalf,
+  toFull:toFull
+};
+document.querySelectorAll(".op").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    err.style.display="none";
+    try{
+      outText.value=OPS[btn.getAttribute("data-op")](inText.value);
+    }catch(e){
+      err.textContent="変換できませんでした。入力の形式が変換方法に合っていない可能性があります。";
+      err.style.display="block";
+    }
+  });
+});
+function copyText(text,btn){
+  function done(){ var old=btn.textContent; btn.textContent="コピーしました"; setTimeout(function(){btn.textContent=old;},1500); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
+  }else{ fallback(); }
+  function fallback(){
+    outText.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    done();
+  }
+}
+document.getElementById("copyBtn").addEventListener("click",function(){ copyText(outText.value,this); });
+document.getElementById("swapBtn").addEventListener("click",function(){
+  inText.value=outText.value;
+  outText.value="";
+  inText.focus();
+});
+})();
+</script>
+</body>
+</html>

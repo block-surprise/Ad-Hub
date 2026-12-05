@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRコード作成｜Ad-Hub 便利ツール</title>
+<meta name="description" content="テキストやURLを入力するだけでQRコードを作成できる無料ツール。サイズを選んでPNG画像でダウンロードできます。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="QRコード作成｜Ad-Hub 便利ツール">
+<meta property="og:description" content="テキストやURLからQRコードを作成して、PNG画像で保存できる無料ツール。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/qr.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QRコード作成｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="テキストやURLからQRコードを作成して、PNG画像で保存できる無料ツール。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/qr.html">
+<meta name="robots" content="index,follow">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#f5f3ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #ede9fe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#7c3aed;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:bold;color:#444;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+textarea,input[type=text],select{width:100%;font-size:16px;padding:13px 14px;border:2px solid #ede9fe;border-radius:12px;outline:none;background:#fdfbff;font-family:inherit}
+textarea:focus,input:focus,select:focus{border-color:#7c3aed}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#7c3aed;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;margin-top:18px;min-height:52px}
+.btn:active{opacity:.85}
+.btn.sub{background:#fff;color:#7c3aed;border:2px solid #7c3aed}
+.err{color:#dc2626;font-size:14px;margin-top:10px;display:none}
+.qrwrap{text-align:center;margin-top:8px}
+#qrcode{display:inline-block;background:#fff;padding:12px;border:1px solid #e5e7eb;border-radius:12px;min-width:60px;min-height:60px}
+.note{font-size:12px;color:#888;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+<h1>QRコード作成</h1>
+<p class="lead">テキストやURLを入力するとQRコードを作ります。作ったQRコードはPNG画像としてダウンロードできます。</p>
+
+<section class="panel">
+<label for="inText">テキスト / URL</label>
+<textarea id="inText" rows="3" placeholder="https://example.com や 任意のテキスト"></textarea>
+<label for="inSize">サイズ</label>
+<select id="inSize">
+<option value="180">小（180px）</option>
+<option value="256" selected>中（256px）</option>
+<option value="384">大（384px）</option>
+<option value="512">特大（512px）</option>
+</select>
+<p class="err" id="err"></p>
+<button class="btn" id="genBtn">QRコードを作る</button>
+</section>
+
+<section class="panel" id="outPanel" style="display:none">
+<div class="qrwrap">
+<div id="qrcode"></div>
+<button class="btn sub" id="dlBtn">PNGでダウンロード</button>
+<p class="note">長いテキストはQRコードが細かくなり、読み取りにくくなることがあります。</p>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var inText=document.getElementById("inText");
+var inSize=document.getElementById("inSize");
+var err=document.getElementById("err");
+var outPanel=document.getElementById("outPanel");
+var qrBox=document.getElementById("qrcode");
+var qrObj=null;
+
+document.getElementById("genBtn").addEventListener("click",function(){
+  err.style.display="none";
+  var text=inText.value;
+  if(!text.trim()){ err.textContent="テキストを入力してください。"; err.style.display="block"; return; }
+  var size=parseInt(inSize.value,10);
+  qrBox.innerHTML="";
+  try{
+    qrObj=new QRCode(qrBox,{text:text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});
+  }catch(e){
+    err.textContent="QRコードを作れませんでした。テキストが長すぎる可能性があります。";
+    err.style.display="block";
+    return;
+  }
+  outPanel.style.display="block";
+});
+
+document.getElementById("dlBtn").addEventListener("click",function(){
+  var canvas=qrBox.querySelector("canvas");
+  var img=qrBox.querySelector("img");
+  var url=null;
+  if(canvas){ url=canvas.toDataURL("image/png"); }
+  else if(img&&img.src){ url=img.src; }
+  if(!url){ return; }
+  var a=document.createElement("a");
+  a.href=url;
+  a.download="qrcode.png";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+});
+})();
+</script>
+</body>
+</html>

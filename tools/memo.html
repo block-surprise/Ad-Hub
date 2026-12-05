@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メモ帳｜Ad-Hub 便利ツール</title>
+<meta name="description" content="書くと自動で保存されるシンプルなメモ帳。複数のメモを切り替えて使えます。データはこの端末のブラウザにだけ保存されます。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="メモ帳｜Ad-Hub 便利ツール">
+<meta property="og:description" content="自動保存されるシンプルなメモ帳。複数メモの切り替えもできます。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/memo.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="メモ帳｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="自動保存されるシンプルなメモ帳。複数メモの切り替えもできます。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/memo.html">
+<meta name="robots" content="index,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#fefce8,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #fef9c3;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#a16207;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mtab{border:2px solid #fde68a;background:#fffbeb;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:bold;cursor:pointer;color:#854d0e;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:46px}
+.mtab.on{background:#eab308;border-color:#eab308;color:#fff}
+.mtab.add{background:#fff;border-style:dashed;color:#a16207}
+input[type=text]{width:100%;font-size:17px;font-weight:bold;padding:12px 14px;border:2px solid #fef9c3;border-radius:12px;outline:none;background:#fffef5;font-family:inherit;margin-bottom:10px}
+input[type=text]:focus{border-color:#eab308}
+textarea{width:100%;font-size:16px;padding:14px;border:2px solid #fef9c3;border-radius:12px;outline:none;background:#fffef5;font-family:inherit;line-height:1.7;resize:vertical;min-height:260px}
+textarea:focus{border-color:#eab308}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:#888;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;border-radius:12px;padding:11px 18px;cursor:pointer;min-height:46px;border:2px solid #dc2626;background:#fff;color:#dc2626}
+.btn:active{opacity:.85}
+.note{font-size:12px;color:#888;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+<h1>メモ帳</h1>
+<p class="lead">書いた内容は自動で保存されます。買い物リストやアイデアの走り書きにどうぞ。</p>
+
+<section class="panel">
+<div class="tabs" id="tabs"></div>
+<input type="text" id="memoTitle" placeholder="メモのタイトル">
+<textarea id="memoBody" placeholder="ここにメモを書いてください"></textarea>
+<div class="meta">
+<span id="metaText">0 文字</span>
+<button class="btn" id="delBtn">このメモを削除</button>
+</div>
+<p class="note">メモはこの端末のブラウザにだけ保存されます（サーバーには送信されません）。ブラウザのデータを消すとメモも消えるので、大事な内容は別の場所にも残してください。</p>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var LS_KEY="adhub_memos_v1";
+var tabsBox=document.getElementById("tabs");
+var titleEl=document.getElementById("memoTitle");
+var bodyEl=document.getElementById("memoBody");
+var metaEl=document.getElementById("metaText");
+var currentId=null;
+
+function uid(){ return "m"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
+function load(){
+  try{
+    var d=JSON.parse(localStorage.getItem(LS_KEY));
+    if(d&&Array.isArray(d.memos)&&d.memos.length) return d;
+  }catch(e){}
+  return {memos:[{id:uid(),title:"",body:""}],current:null};
+}
+function save(d){ localStorage.setItem(LS_KEY,JSON.stringify(d)); }
+var data=load();
+currentId=data.current||data.memos[0].id;
+if(!data.memos.some(function(m){return m.id===currentId;})) currentId=data.memos[0].id;
+
+function current(){ return data.memos.find(function(m){return m.id===currentId;}); }
+function renderTabs(){
+  tabsBox.innerHTML="";
+  data.memos.forEach(function(m){
+    var b=document.createElement("button");
+    b.className="mtab"+(m.id===currentId?" on":"");
+    b.textContent=m.title.trim()||"無題のメモ";
+    b.addEventListener("click",function(){ currentId=m.id; data.current=currentId; save(data); renderAll(); });
+    tabsBox.appendChild(b);
+  });
+  var add=document.createElement("button");
+  add.className="mtab add";
+  add.textContent="＋ 新しいメモ";
+  add.addEventListener("click",function(){
+    var m={id:uid(),title:"",body:""};
+    data.memos.push(m);
+    currentId=m.id; data.current=currentId;
+    save(data); renderAll();
+    titleEl.focus();
+  });
+  tabsBox.appendChild(add);
+}
+function renderEditor(){
+  var m=current();
+  titleEl.value=m.title;
+  bodyEl.value=m.body;
+  metaEl.textContent=Array.from(m.body).length.toLocaleString("ja-JP")+" 文字";
+}
+function renderAll(){ renderTabs(); renderEditor(); }
+
+var saveTimer=null;
+function onEdit(){
+  var m=current();
+  m.title=titleEl.value;
+  m.body=bodyEl.value;
+  metaEl.textContent=Array.from(m.body).length.toLocaleString("ja-JP")+" 文字";
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){ data.current=currentId; save(data); renderTabs(); },300);
+}
+titleEl.addEventListener("input",onEdit);
+bodyEl.addEventListener("input",onEdit);
+
+document.getElementById("delBtn").addEventListener("click",function(){
+  if(!confirm("このメモを削除しますか？")) return;
+  data.memos=data.memos.filter(function(m){return m.id!==currentId;});
+  if(!data.memos.length){ data.memos=[{id:uid(),title:"",body:""}]; }
+  currentId=data.memos[0].id;
+  data.current=currentId;
+  save(data); renderAll();
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>

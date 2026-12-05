@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字数カウント｜Ad-Hub 便利ツール</title>
+<meta name="description" content="入力した文章の文字数、空白を除いた文字数、行数、段落数、原稿用紙（400字）換算、バイト数をリアルタイムで数える無料ツール。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="文字数カウント｜Ad-Hub 便利ツール">
+<meta property="og:description" content="文字数・行数・段落数・原稿用紙換算・バイト数をリアルタイムで数える無料ツール。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/count.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="文字数カウント｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="文字数・行数・段落数・原稿用紙換算・バイト数をリアルタイムで数える無料ツール。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/count.html">
+<meta name="robots" content="index,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#ecfdf5,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #d1fae5;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#059669;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+textarea{width:100%;font-size:16px;padding:14px;border:2px solid #d1fae5;border-radius:12px;outline:none;background:#fcfffd;font-family:inherit;line-height:1.7;resize:vertical}
+textarea:focus{border-color:#059669}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stat{background:#f0fdf4;border-radius:14px;padding:14px;text-align:center}
+.stat .num{font-size:24px;font-weight:bold;color:#047857}
+.stat .lbl{font-size:12px;color:#555;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#059669;font-weight:bold;font-size:15px;border:2px solid #059669;border-radius:12px;padding:12px 20px;cursor:pointer;width:100%;margin-top:14px;min-height:50px}
+.btn:active{opacity:.85}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+<h1>文字数カウント</h1>
+<p class="lead">文章を入力すると、その場で文字数などを数えます。レポートや原稿の文字数チェックにどうぞ。</p>
+
+<section class="panel">
+<textarea id="inText" rows="9" placeholder="ここに文章を入力してください"></textarea>
+<button class="btn" id="clearBtn">クリア</button>
+</section>
+
+<section class="panel">
+<div class="stats">
+<div class="stat"><div class="num" id="stChars">0</div><div class="lbl">文字数（改行含む）</div></div>
+<div class="stat"><div class="num" id="stNoSpace">0</div><div class="lbl">文字数（空白・改行なし）</div></div>
+<div class="stat"><div class="num" id="stLines">0</div><div class="lbl">行数</div></div>
+<div class="stat"><div class="num" id="stParas">0</div><div class="lbl">段落数</div></div>
+<div class="stat"><div class="num" id="stPages">0</div><div class="lbl">原稿用紙（400字）換算・枚</div></div>
+<div class="stat"><div class="num" id="stBytes">0</div><div class="lbl">バイト数（UTF-8）</div></div>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var ta=document.getElementById("inText");
+function fmt(n){ return n.toLocaleString("ja-JP"); }
+function update(){
+  var s=ta.value;
+  var chars=Array.from(s).length;
+  var noSpace=Array.from(s.replace(/\s/g,"")).length;
+  var lines=s===""?0:s.split("\n").length;
+  var paras=s.trim()===""?0:s.split(/\n\s*\n/).filter(function(p){return p.trim()!=="";}).length;
+  var bytes=new TextEncoder().encode(s).length;
+  document.getElementById("stChars").textContent=fmt(chars);
+  document.getElementById("stNoSpace").textContent=fmt(noSpace);
+  document.getElementById("stLines").textContent=fmt(lines);
+  document.getElementById("stParas").textContent=fmt(paras);
+  document.getElementById("stPages").textContent=chars===0?"0":fmt(Math.ceil(chars/400));
+  document.getElementById("stBytes").textContent=fmt(bytes);
+}
+ta.addEventListener("input",update);
+document.getElementById("clearBtn").addEventListener("click",function(){ ta.value=""; update(); ta.focus(); });
+update();
+})();
+</script>
+</body>
+</html>

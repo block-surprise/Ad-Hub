@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タイマー＆ストップウォッチ｜Ad-Hub 便利ツール</title>
+<meta name="description" content="プリセットつきカウントダウンタイマー（アラーム音あり）と、ラップ計測ができるストップウォッチの無料ツール。料理や勉強、運動のおともに。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="タイマー＆ストップウォッチ｜Ad-Hub 便利ツール">
+<meta property="og:description" content="カウントダウンタイマーとラップつきストップウォッチが使える無料ツール。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/timer.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="タイマー＆ストップウォッチ｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="カウントダウンタイマーとラップつきストップウォッチが使える無料ツール。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/timer.html">
+<meta name="robots" content="index,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#fff7ed,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #ffedd5;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#ea580c;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+.panel h2{font-size:17px;margin:0 0 6px}
+.display{font-size:56px;font-weight:bold;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:14px 0 6px;color:#7c2d12}
+.display small{font-size:30px;color:#c2703d}
+.presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}
+.preset{border:2px solid #fed7aa;background:#fff7ed;color:#9a3412;font-weight:bold;font-size:14px;border-radius:999px;padding:10px 16px;cursor:pointer;min-height:46px}
+.custom{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+.custom input{width:84px;font-size:17px;padding:11px;border:2px solid #ffedd5;border-radius:12px;text-align:center;font-family:inherit}
+.custom span{font-size:14px;color:#555}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;background:#ea580c;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 10px;cursor:pointer;min-height:52px}
+.btn:active{opacity:.85}
+.btn.sub{background:#fff;color:#ea580c;border:2px solid #ea580c}
+.btn:disabled{opacity:.4;cursor:default}
+.laps{margin-top:14px;font-size:15px}
+.laps div{display:flex;justify-content:space-between;border-top:1px solid #f3f4f6;padding:9px 2px;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:#888;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+<h1>タイマー＆ストップウォッチ</h1>
+<p class="lead">カップ麺の3分も、勉強の25分も。終わったら音でお知らせします。</p>
+
+<section class="panel">
+<h2>タイマー</h2>
+<div class="display" id="tmDisplay">03:00</div>
+<div class="presets" id="tmPresets">
+<button class="preset" data-min="1">1分</button>
+<button class="preset" data-min="3">3分</button>
+<button class="preset" data-min="5">5分</button>
+<button class="preset" data-min="10">10分</button>
+<button class="preset" data-min="15">15分</button>
+<button class="preset" data-min="30">30分</button>
+<button class="preset" data-min="60">60分</button>
+</div>
+<div class="custom">
+<input type="number" id="tmMin" min="0" max="999" value="3"><span>分</span>
+<input type="number" id="tmSec" min="0" max="59" value="0"><span>秒</span>
+</div>
+<div class="btns">
+<button class="btn" id="tmStart">スタート</button>
+<button class="btn sub" id="tmReset">リセット</button>
+</div>
+<p class="note">音を鳴らすため、スタートを押した時点で音が出せる状態になります。画面を閉じるとタイマーは止まります。</p>
+</section>
+
+<section class="panel">
+<h2>ストップウォッチ</h2>
+<div class="display" id="swDisplay">00:00<small>.00</small></div>
+<div class="btns">
+<button class="btn" id="swStart">スタート</button>
+<button class="btn sub" id="swLap" disabled>ラップ</button>
+<button class="btn sub" id="swReset">リセット</button>
+</div>
+<div class="laps" id="swLaps"></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+function pad(n){ return (n<10?"0":"")+n; }
+var audioCtx=null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  }
+  if(audioCtx&&audioCtx.state==="suspended"){ audioCtx.resume(); }
+}
+function beep(times){
+  if(!audioCtx) return;
+  var t0=audioCtx.currentTime;
+  for(var i=0;i<times;i++){
+    var osc=audioCtx.createOscillator();
+    var gain=audioCtx.createGain();
+    osc.type="sine"; osc.frequency.value=880;
+    gain.gain.setValueAtTime(0.0001,t0+i*0.35);
+    gain.gain.exponentialRampToValueAtTime(0.4,t0+i*0.35+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.35+0.3);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t0+i*0.35); osc.stop(t0+i*0.35+0.32);
+  }
+}
+
+/* ---- タイマー ---- */
+var tmDisplay=document.getElementById("tmDisplay");
+var tmMin=document.getElementById("tmMin");
+var tmSec=document.getElementById("tmSec");
+var tmStart=document.getElementById("tmStart");
+var tmRemain=180, tmEnd=0, tmTimer=null, tmRunning=false;
+
+function tmShow(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  tmDisplay.textContent=pad(Math.floor(sec/60))+":"+pad(sec%60);
+}
+function tmSetFromInputs(){
+  var m=parseInt(tmMin.value,10)||0;
+  var s=parseInt(tmSec.value,10)||0;
+  tmRemain=m*60+s;
+  tmShow(tmRemain);
+}
+function tmStop(){ if(tmTimer){clearInterval(tmTimer);tmTimer=null;} tmRunning=false; tmStart.textContent="スタート"; }
+tmStart.addEventListener("click",function(){
+  ensureAudio();
+  if(tmRunning){ tmStop(); tmRemain=Math.max(0,(tmEnd-Date.now())/1000); return; }
+  if(tmRemain<=0){ tmSetFromInputs(); }
+  if(tmRemain<=0){ return; }
+  tmEnd=Date.now()+tmRemain*1000;
+  tmRunning=true; tmStart.textContent="一時停止";
+  tmTimer=setInterval(function(){
+    var left=(tmEnd-Date.now())/1000;
+    if(left<=0){
+      tmShow(0); tmStop(); tmRemain=0;
+      beep(3);
+      tmStart.textContent="スタート";
+      return;
+    }
+    tmShow(left);
+  },100);
+});
+document.getElementById("tmReset").addEventListener("click",function(){ tmStop(); tmSetFromInputs(); });
+document.getElementById("tmPresets").addEventListener("click",function(e){
+  var b=e.target.closest(".preset"); if(!b) return;
+  tmStop();
+  tmMin.value=b.getAttribute("data-min"); tmSec.value="0";
+  tmSetFromInputs();
+});
+tmMin.addEventListener("input",function(){ if(!tmRunning){ tmStop(); tmSetFromInputs(); } });
+tmSec.addEventListener("input",function(){ if(!tmRunning){ tmStop(); tmSetFromInputs(); } });
+tmSetFromInputs();
+
+/* ---- ストップウォッチ ---- */
+var swDisplay=document.getElementById("swDisplay");
+var swStart=document.getElementById("swStart");
+var swLap=document.getElementById("swLap");
+var swLaps=document.getElementById("swLaps");
+var swElapsed=0, swBegin=0, swTimer=null, swRunning=false, lapCount=0, lastLap=0;
+
+function swFmt(ms){
+  var cs=Math.floor(ms/10)%100;
+  var s=Math.floor(ms/1000)%60;
+  var m=Math.floor(ms/60000);
+  return {main:pad(m)+":"+pad(s), cs:pad(cs)};
+}
+function swShow(ms){
+  var f=swFmt(ms);
+  swDisplay.innerHTML=f.main+"<small>."+f.cs+"</small>";
+}
+function swNow(){ return swElapsed+(swRunning?Date.now()-swBegin:0); }
+swStart.addEventListener("click",function(){
+  if(swRunning){
+    swElapsed=swNow(); swRunning=false;
+    clearInterval(swTimer); swTimer=null;
+    swStart.textContent="スタート"; swLap.disabled=true;
+    return;
+  }
+  swBegin=Date.now(); swRunning=true;
+  swStart.textContent="ストップ"; swLap.disabled=false;
+  swTimer=setInterval(function(){ swShow(swNow()); },31);
+});
+swLap.addEventListener("click",function(){
+  if(!swRunning) return;
+  var now=swNow();
+  lapCount++;
+  var f=swFmt(now), lf=swFmt(now-lastLap);
+  lastLap=now;
+  var div=document.createElement("div");
+  var left=document.createElement("span"); left.textContent="ラップ "+lapCount+"（+"+lf.main+"."+lf.cs+"）";
+  var right=document.createElement("span"); right.textContent=f.main+"."+f.cs;
+  div.appendChild(left); div.appendChild(right);
+  swLaps.insertBefore(div,swLaps.firstChild);
+});
+document.getElementById("swReset").addEventListener("click",function(){
+  if(swTimer){clearInterval(swTimer);swTimer=null;}
+  swRunning=false; swElapsed=0; lapCount=0; lastLap=0;
+  swLaps.innerHTML="";
+  swStart.textContent="スタート"; swLap.disabled=true;
+  swShow(0);
+});
+swShow(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>単位変換｜Ad-Hub 便利ツール</title>
+<meta name="description" content="長さ・重さ・温度・データ量の単位を換算できる無料ツール。センチとインチ、キロとポンド、ギガバイト換算など日常の「これってどれくらい？」を解決します。">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:title" content="単位変換｜Ad-Hub 便利ツール">
+<meta property="og:description" content="長さ・重さ・温度・データ量の単位をサッと換算できる無料ツール。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://ad-hub.f5.si/tools/convert.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="単位変換｜Ad-Hub 便利ツール">
+<meta name="twitter:description" content="長さ・重さ・温度・データ量の単位をサッと換算できる無料ツール。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://ad-hub.f5.si/tools/convert.html">
+<meta name="robots" content="index,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#ecfeff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #cffafe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#0891b2;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.6;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.tab{border:2px solid #cffafe;background:#fff;border-radius:12px;padding:13px 4px;font-size:15px;font-weight:bold;cursor:pointer;color:#0e7490;min-height:50px}
+.tab.on{background:#0891b2;border-color:#0891b2;color:#fff}
+label{display:block;font-size:13px;font-weight:bold;color:#444;margin:12px 0 6px}
+input[type=number],select{width:100%;font-size:17px;padding:13px 14px;border:2px solid #cffafe;border-radius:12px;outline:none;background:#fafeff;font-family:inherit}
+input:focus,select:focus{border-color:#0891b2}
+.swap{display:block;margin:14px auto 0;background:#ecfeff;border:2px solid #0891b2;color:#0e7490;font-weight:bold;font-size:15px;border-radius:999px;padding:10px 22px;cursor:pointer;min-height:48px}
+.result{margin-top:20px;background:#f0fdff;border:2px solid #a5f3fc;border-radius:14px;padding:18px;text-align:center}
+.result .big{font-size:28px;font-weight:bold;color:#155e75;word-break:break-all}
+.result .sub{font-size:13px;color:#666;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/tools/">Ad-Hub 便利ツール</a>
+<a class="back" href="/tools/">ツール一覧</a>
+</div></header>
+
+<main class="wrap">
+<h1>単位変換</h1>
+<p class="lead">長さ・重さ・温度・データ量の単位を換算します。数値を入れるだけで自動で計算します。</p>
+
+<section class="panel">
+<div class="tabs" id="tabs">
+<button class="tab on" data-cat="length">長さ</button>
+<button class="tab" data-cat="weight">重さ</button>
+<button class="tab" data-cat="temp">温度</button>
+<button class="tab" data-cat="data">データ量</button>
+</div>
+
+<label for="inVal">変換したい数値</label>
+<input type="number" id="inVal" value="1" step="any" inputmode="decimal">
+<label for="inFrom">変換もとの単位</label>
+<select id="inFrom"></select>
+<button class="swap" id="swapBtn">⇅ 入れ替える</button>
+<label for="inTo">変換さきの単位</label>
+<select id="inTo"></select>
+
+<div class="result">
+<div class="big" id="outVal">-</div>
+<div class="sub" id="outText"></div>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var UNITS={
+  length:{label:"長さ",base:"m",items:[
+    ["mm","ミリメートル",0.001],["cm","センチメートル",0.01],["m","メートル",1],
+    ["km","キロメートル",1000],["inch","インチ",0.0254],["ft","フィート",0.3048],["mile","マイル",1609.344]
+  ]},
+  weight:{label:"重さ",base:"g",items:[
+    ["g","グラム",1],["kg","キログラム",1000],["t","トン",1000000],
+    ["lb","ポンド",453.59237],["oz","オンス",28.349523125]
+  ]},
+  temp:{label:"温度",base:"C",items:[
+    ["C","摂氏（℃）",null],["F","華氏（℉）",null],["K","ケルビン（K）",null]
+  ]},
+  data:{label:"データ量",base:"B",items:[
+    ["B","バイト",1],["KB","キロバイト",1024],["MB","メガバイト",1024*1024],
+    ["GB","ギガバイト",1024*1024*1024],["TB","テラバイト",1024*1024*1024*1024]
+  ]}
+};
+var cat="length";
+var inVal=document.getElementById("inVal");
+var inFrom=document.getElementById("inFrom");
+var inTo=document.getElementById("inTo");
+
+function fillUnits(){
+  var items=UNITS[cat].items;
+  inFrom.innerHTML=""; inTo.innerHTML="";
+  items.forEach(function(it){
+    var o1=document.createElement("option"); o1.value=it[0]; o1.textContent=it[1]; inFrom.appendChild(o1);
+    var o2=document.createElement("option"); o2.value=it[0]; o2.textContent=it[1]; inTo.appendChild(o2);
+  });
+  inFrom.selectedIndex=cat==="length"?2:0;
+  inTo.selectedIndex=cat==="length"?1:(items.length>1?1:0);
+}
+function factor(key){
+  var items=UNITS[cat].items;
+  for(var i=0;i<items.length;i++){ if(items[i][0]===key) return items[i][2]; }
+  return 1;
+}
+function nameOf(key){
+  var items=UNITS[cat].items;
+  for(var i=0;i<items.length;i++){ if(items[i][0]===key) return items[i][1]; }
+  return key;
+}
+function toC(v,u){ if(u==="C")return v; if(u==="F")return (v-32)*5/9; return v-273.15; }
+function fromC(v,u){ if(u==="C")return v; if(u==="F")return v*9/5+32; return v+273.15; }
+function fmt(n){
+  if(!isFinite(n)) return "-";
+  if(n!==0&&(Math.abs(n)>=1e12||Math.abs(n)<1e-6)) return n.toExponential(6);
+  return parseFloat(n.toPrecision(10)).toLocaleString("ja-JP",{maximumFractionDigits:8});
+}
+function calc(){
+  var v=parseFloat(inVal.value);
+  var out=document.getElementById("outVal");
+  var sub=document.getElementById("outText");
+  if(isNaN(v)){ out.textContent="-"; sub.textContent=""; return; }
+  var r;
+  if(cat==="temp"){ r=fromC(toC(v,inFrom.value),inTo.value); }
+  else{ r=v*factor(inFrom.value)/factor(inTo.value); }
+  out.textContent=fmt(r);
+  sub.textContent=fmt(v)+" "+nameOf(inFrom.value)+" ＝ "+fmt(r)+" "+nameOf(inTo.value);
+}
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest(".tab"); if(!b) return;
+  cat=b.getAttribute("data-cat");
+  var tabs=document.querySelectorAll(".tab");
+  tabs.forEach(function(t){ t.classList.toggle("on",t===b); });
+  fillUnits(); calc();
+});
+document.getElementById("swapBtn").addEventListener("click",function(){
+  var tmp=inFrom.value; inFrom.value=inTo.value; inTo.value=tmp; calc();
+});
+[inVal,inFrom,inTo].forEach(function(el){ el.addEventListener("input",calc); el.addEventListener("change",calc); });
+fillUnits(); calc();
+})();
+</script>
+</body>
+</html>
