@@ -147,6 +147,7 @@
                 <div class="tile" onclick="show('diff')"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M8 3H3v5M12 21v-8M3 3l21 21"></path></svg><span>比較</span></div>
                 <div class="tile" onclick="show('pass')"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>パスワード</span></div>
                 <div class="tile" onclick="show('qr')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>QRコード</span></div>
+                <div class="tile" onclick="show('replace')"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"></path></svg><span>置換</span></div>
             </div>
 
             <h2 style="margin: 30px 0 20px 5px;">クイックメモ</h2>
@@ -183,6 +184,7 @@
                 <div style="display:flex; justify-content:space-around; padding-top:15px; border-top:1px solid var(--border); margin-top:15px;">
                     <div style="text-align:center"><span id="vAll" style="font-weight:700; color:var(--primary); display:block; font-size:20px;">0</span><span style="font-size:10px; color:var(--sub-text);">文字数</span></div>
                     <div style="text-align:center"><span id="vNoS" style="font-weight:700; color:var(--primary); display:block; font-size:20px;">0</span><span style="font-size:10px; color:var(--sub-text);">空白抜</span></div>
+                    <div style="text-align:center"><span id="vLines" style="font-weight:700; color:var(--primary); display:block; font-size:20px;">0</span><span style="font-size:10px; color:var(--sub-text);">行数</span></div>
                 </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
@@ -216,6 +218,24 @@
             <div style="text-align:center;"><div id="qrcode"></div></div>
             <div id="ad-qr" class="ad-box"></div>
         </section>
+        <!-- 置換セクション -->
+        <section id="replaceView" class="view-section">
+            <div class="input-card">
+                <textarea id="repInput" placeholder="元のテキスト..." style="min-height: 150px;"></textarea>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                <div class="input-card" style="margin:0;"><input type="text" id="repFrom" placeholder="探す文字" style="width:100%; border:none; outline:none; background:transparent; font-size:16px;"></div>
+                <div class="input-card" style="margin:0;"><input type="text" id="repTo" placeholder="置き換える文字" style="width:100%; border:none; outline:none; background:transparent; font-size:16px;"></div>
+            </div>
+            <button class="primary-btn" onclick="doReplace()">すべて置換</button>
+            <p id="repMsg" style="font-size:13px; color:var(--sub-text); min-height:1.4em; margin:10px 0;"></p>
+            <div class="input-card">
+                <textarea id="repOutput" placeholder="結果がここに出ます" style="min-height: 150px;" readonly></textarea>
+            </div>
+            <button onclick="copyReplace()" style="width:100%;">結果をコピー</button>
+            <div id="ad-replace" class="ad-box"></div>
+        </section>
+
         <!-- フリマ計算セクション -->
 <section id="calcView" class="view-section">
     <div class="input-card">
@@ -336,6 +356,7 @@
     inp.addEventListener('input', () => {
         document.getElementById('vAll').innerText = inp.value.length.toLocaleString();
         document.getElementById('vNoS').innerText = inp.value.replace(/\s/g, '').length.toLocaleString();
+        document.getElementById('vLines').innerText = (inp.value ? inp.value.split('\n').length : 0).toLocaleString();
     });
 
     function convert(m){
@@ -343,6 +364,25 @@
         if(m==='zen') t = t.replace(/[!-~]/g, s => String.fromCharCode(s.charCodeAt(0) + 0xFEE0));
         if(m==='han') t = t.replace(/[！-～]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
         inp.value = t; inp.dispatchEvent(new Event('input'));
+    }
+
+    function doReplace() {
+        const src = document.getElementById('repInput').value;
+        const from = document.getElementById('repFrom').value;
+        const to = document.getElementById('repTo').value;
+        const msg = document.getElementById('repMsg');
+        if (!from) { msg.textContent = '「探す文字」を入力してください。'; return; }
+        const parts = src.split(from);
+        document.getElementById('repOutput').value = parts.join(to);
+        msg.textContent = (parts.length - 1) + ' か所を置換しました。';
+    }
+    function copyReplace() {
+        const out = document.getElementById('repOutput');
+        if (!out.value) return;
+        out.select();
+        if (navigator.clipboard) navigator.clipboard.writeText(out.value);
+        else document.execCommand('copy');
+        document.getElementById('repMsg').textContent = 'コピーしました。';
     }
 
     function genPass() {

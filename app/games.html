@@ -95,12 +95,16 @@
         <h3>TECHSTA DROP</h3>
         <p>スマホ最適化！アイコンを落として合体させる、爽快な物理演算パズル。</p>
     </a>
-</div>
 
     <a href="game_2048.html" class="game-card">
         <div class="game-icon">🔢</div>
         <h3>SURGE 2048</h3>
         <p>パネルをスライドして合体！SURGEカラーの「2048」パネルを目指す思考型パズル。</p>
+    </a>
+    <a href="game_memory.html" class="game-card">
+        <div class="game-icon">🧠</div>
+        <h3>TECHSTA MEMORY</h3>
+        <p>カードをめくってペアをそろえる神経衰弱。タイムと手数でベスト記録に挑戦！<span id="memory-best" style="display:block; margin-top:6px; font-weight:700; color:var(--primary);"></span></p>
     </a>
 </div>
 
@@ -130,6 +134,16 @@
         `<a href="//af.moshimo.com/af/c/click?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70323" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5091/000000070323.jpg" width="320" height="50" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70323" width="1" height="1" style="border:none;" loading="lazy">`,
         `<a href="//af.moshimo.com/af/c/click?a_id=5526281&p_id=5621&pc_id=15469&pl_id=72708" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5289/000000072708.png" width="468" height="60" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526281&p_id=5621&pc_id=15469&pl_id=72708" width="1" height="1" style="border:none;" loading="lazy">`
     ];
+
+    (function(){
+        const b8 = localStorage.getItem('techsta_memory_best_8');
+        const b6 = localStorage.getItem('techsta_memory_best_6');
+        const el = document.getElementById('memory-best');
+        if (el && (b8 || b6)) {
+            const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+            el.textContent = 'ベスト: ' + [b8 ? '8ペア ' + fmt(+b8) : '', b6 ? '6ペア ' + fmt(+b6) : ''].filter(Boolean).join(' ／ ');
+        }
+    })();
 
     function refreshAds() {
         const adHtml = ads[Math.floor(Math.random() * ads.length)];

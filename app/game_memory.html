@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TECHSTA MEMORY - 神経衰弱</title>
+    <style>
+        :root {
+            --primary: #007AFF;
+            --bg: #ffffff;
+            --card-bg: #f5f5f7;
+            --text: #1d1d1f;
+            --sub-text: #86868b;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body, button { touch-action: manipulation; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+            margin: 0; background: var(--bg); color: var(--text);
+            display: flex; flex-direction: column; align-items: center; min-height: 100dvh;
+        }
+        header { padding: 32px 20px 6px; text-align: center; }
+        header h1 {
+            font-size: 28px; font-weight: 800; margin: 0;
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        header p { color: var(--sub-text); font-size: 13px; margin: 6px 0 0; }
+        .stats { display: flex; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; justify-content: center; }
+        .stat { background: var(--card-bg); border-radius: 14px; padding: 8px 16px; text-align: center; min-width: 86px; }
+        .stat b { display: block; font-size: 19px; color: var(--primary); }
+        .stat span { font-size: 11px; color: var(--sub-text); }
+        .modes { display: flex; gap: 8px; margin: 10px 0 4px; }
+        .modes button {
+            border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 9px 18px;
+            font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text);
+        }
+        .modes button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .board {
+            display: grid; gap: 10px; width: min(92vw, 430px); margin: 14px auto 8px;
+        }
+        .board.c6 { grid-template-columns: repeat(4, 1fr); }
+        .board.c8 { grid-template-columns: repeat(4, 1fr); }
+        .mcard { perspective: 600px; aspect-ratio: 3/4; cursor: pointer; }
+        .mcard .in {
+            position: relative; width: 100%; height: 100%;
+            transform-style: preserve-3d; transition: transform .38s cubic-bezier(.3,1.3,.5,1);
+        }
+        .mcard.open .in, .mcard.done .in { transform: rotateY(180deg); }
+        .face {
+            position: absolute; inset: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            backface-visibility: hidden; -webkit-backface-visibility: hidden; font-weight: 800;
+        }
+        .face.back {
+            background: linear-gradient(135deg, #007AFF, #5856D6); color: #fff; font-size: 22px;
+            box-shadow: 0 4px 12px rgba(0,122,255,.25);
+        }
+        .face.front { background: var(--card-bg); transform: rotateY(180deg); font-size: 34px; border: 1px solid rgba(0,0,0,.05); }
+        .mcard.done .face.front { background: #e8f7ee; box-shadow: inset 0 0 0 2px #34c759; }
+        .msg { min-height: 1.6em; font-weight: 700; color: var(--primary); margin: 8px 0 2px; text-align: center; padding: 0 16px; }
+        .btn {
+            background: var(--primary); color: #fff; border: none; border-radius: 999px;
+            padding: 13px 30px; font-size: 15px; font-weight: 700; cursor: pointer; margin: 8px 0 4px;
+        }
+        .btn:active { transform: scale(.96); }
+        .back-link { margin: 22px 0 50px; color: var(--primary); text-decoration: none; font-weight: 600; font-size: 14px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>TECHSTA MEMORY</h1>
+    <p>カードをめくって、同じマークのペアをそろえよう。</p>
+</header>
+
+<div class="stats">
+    <div class="stat"><b id="stTime">0:00</b><span>タイム</span></div>
+    <div class="stat"><b id="stMoves">0</b><span>手数</span></div>
+    <div class="stat"><b id="stPairs">0 / 8</b><span>ペア</span></div>
+    <div class="stat"><b id="stBest">-</b><span>ベスト</span></div>
+</div>
+
+<div class="modes">
+    <button id="mode6" onclick="startGame(6)">6ペア</button>
+    <button id="mode8" class="on" onclick="startGame(8)">8ペア</button>
+</div>
+
+<div class="board c8" id="board"></div>
+<p class="msg" id="msg"></p>
+<button class="btn" onclick="startGame(pairCount)">シャッフルしてもう一度</button>
+<a href="games.html" class="back-link">← ゲーム一覧に戻る</a>
+
+<script>
+    const SYMBOLS = [
+        { s: '★', c: '#ff9500' }, { s: '♥', c: '#ff2d55' }, { s: '♦', c: '#007aff' },
+        { s: '♣', c: '#34c759' }, { s: '●', c: '#5856d6' }, { s: '▲', c: '#ff6482' },
+        { s: '■', c: '#00c7be' }, { s: '◆', c: '#af52de' }
+    ];
+    let pairCount = 8, first = null, lock = false, moves = 0, pairs = 0, sec = 0, timer = null, started = false;
+
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    function bestKey() { return 'techsta_memory_best_' + pairCount; }
+    function showBest() {
+        const b = localStorage.getItem(bestKey());
+        document.getElementById('stBest').textContent = b ? fmt(+b) : '-';
+    }
+    function startGame(n) {
+        pairCount = n;
+        document.getElementById('mode6').classList.toggle('on', n === 6);
+        document.getElementById('mode8').classList.toggle('on', n === 8);
+        first = null; lock = false; moves = 0; pairs = 0; sec = 0; started = false;
+        clearInterval(timer); timer = null;
+        document.getElementById('stTime').textContent = '0:00';
+        document.getElementById('stMoves').textContent = '0';
+        document.getElementById('stPairs').textContent = '0 / ' + n;
+        document.getElementById('msg').textContent = '';
+        showBest();
+        const deck = [];
+        SYMBOLS.slice(0, n).forEach((sym, i) => { deck.push(i, i); });
+        for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+        const board = document.getElementById('board');
+        board.className = 'board c' + n;
+        board.innerHTML = deck.map(v =>
+            `<div class="mcard" data-v="${v}"><div class="in"><div class="face back">?</div><div class="face front" style="color:${SYMBOLS[v].c}">${SYMBOLS[v].s}</div></div></div>`
+        ).join('');
+        board.querySelectorAll('.mcard').forEach(card => card.addEventListener('click', () => flip(card)));
+    }
+    function flip(card) {
+        if (lock || card.classList.contains('open') || card.classList.contains('done')) return;
+        if (!started) {
+            started = true;
+            timer = setInterval(() => { sec++; document.getElementById('stTime').textContent = fmt(sec); }, 1000);
+        }
+        card.classList.add('open');
+        if (!first) { first = card; return; }
+        moves++;
+        document.getElementById('stMoves').textContent = moves;
+        if (first.dataset.v === card.dataset.v) {
+            first.classList.add('done'); card.classList.add('done');
+            first = null;
+            pairs++;
+            document.getElementById('stPairs').textContent = pairs + ' / ' + pairCount;
+            if (pairs === pairCount) {
+                clearInterval(timer);
+                const prev = localStorage.getItem(bestKey());
+                let msg = `クリア！ ${fmt(sec)} ／ ${moves}手`;
+                if (!prev || sec < +prev) { localStorage.setItem(bestKey(), sec); msg += '　ベスト更新！'; }
+                document.getElementById('msg').textContent = msg;
+                showBest();
+            }
+        } else {
+            lock = true;
+            const a = first; first = null;
+            setTimeout(() => { a.classList.remove('open'); card.classList.remove('open'); lock = false; }, 650);
+        }
+    }
+    startGame(8);
+</script>
+</body>
+</html>
