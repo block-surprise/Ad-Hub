@@ -100,10 +100,10 @@
 <body>
 
 <div id="updateToast">
-    <div class="update-icon">🚀</div>
+    <div class="update-icon" style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#007aff,#5856d6);display:flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M12 1.8 L14.3 9.7 L22.2 12 L14.3 14.3 L12 22.2 L9.7 14.3 L1.8 12 L9.7 9.7 Z"/></svg></div>
     <div class="update-content">
         <b style="display:block; font-size:14px; font-weight:800;">TECHSTA UPDATE</b>
-        <span style="display:block; font-size:12px; color:var(--sub-text);">テクスタ Ver 1.2.4 配信開始</span>
+        <span style="display:block; font-size:12px; color:var(--sub-text);">テクスタ Ver 1.2.5 配信開始</span>
     </div>
 </div>
 
@@ -114,8 +114,18 @@
 
 <div id="notifMenu">
     <h3 style="margin:0 0 12px; font-size:14px;">通知履歴</h3>
-    <!-- Ver 1.2.4 -->
+    <!-- Ver 1.2.5 -->
     <div style="font-size:13px; padding:12px; background:var(--card-bg); border-radius:14px; margin-bottom:10px;">
+        <div style="font-weight:700; margin-bottom:4px;">Ver 1.2.5 [12/9]</div>
+        <div style="color:var(--sub-text); margin-bottom:8px; line-height:1.4;">
+            ・新ゲーム「TECHSTA MEMORY（神経衰弱）」を追加<br>
+            ・テクスタに「置換」ツールと文字数の行数表示を追加<br>
+            ・ゲーム一覧のデザインとアイコンを刷新
+        </div>
+        <a href="update.html" style="display:block; margin-top:8px; color:var(--primary); text-decoration:none; font-weight:600; font-size:12px;">詳細を見る →</a>
+    </div>
+    <!-- Ver 1.2.4 -->
+    <div style="font-size:13px; padding:12px; background:var(--card-bg); border-radius:14px; margin-bottom:10px; opacity: 0.8;">
         <div style="font-weight:700; margin-bottom:4px;">Ver 1.2.4 [5/4]</div>
         <div style="color:var(--sub-text); margin-bottom:8px; line-height:1.4;">
             ・フリマ利益計算ツールを新規実装<br>
@@ -147,7 +157,7 @@
                 <div class="tile" onclick="show('diff')"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M8 3H3v5M12 21v-8M3 3l21 21"></path></svg><span>比較</span></div>
                 <div class="tile" onclick="show('pass')"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>パスワード</span></div>
                 <div class="tile" onclick="show('qr')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>QRコード</span></div>
-                <div class="tile" onclick="show('replace')"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"></path></svg><span>置換</span></div>
+                <div class="tile" onclick="show('replace')"><svg viewBox="0 0 24 24"><path d="M17 2.5l3.5 3.5L17 9.5M20.5 6H8a4 4 0 0 0-4 4v1M7 21.5L3.5 18 7 14.5M3.5 18H16a4 4 0 0 0 4-4v-1"></path></svg><span>置換</span></div>
             </div>
 
             <h2 style="margin: 30px 0 20px 5px;">クイックメモ</h2>
@@ -288,7 +298,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-    const CURRENT_VERSION = '1.2.4';
+    const CURRENT_VERSION = '1.2.5';
 
     const ads = [
         `<a href="//af.moshimo.com/af/c/click?a_id=5526071&p_id=5941&pc_id=16548&pl_id=75907" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5687/000000075907.jpg" width="100%" style="max-width:728px; border:none; border-radius:12px;"></a>`,
