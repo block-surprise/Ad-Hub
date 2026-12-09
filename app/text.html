@@ -111,6 +111,18 @@
             padding-top: 2px;
         }
         .nav-item.active { color: var(--primary); }
+        /* アプリ（ホーム画面）で開いたときは、ブラウザの下部バーがない分ナビを下げる */
+        @media (display-mode: standalone) {
+            .nav-bar { height: calc(54px + env(safe-area-inset-bottom) * 0.35); padding-bottom: calc(env(safe-area-inset-bottom) * 0.35); }
+            .main-container { padding-bottom: calc(76px + env(safe-area-inset-bottom) * 0.35); }
+            #miniToast { bottom: calc(82px + env(safe-area-inset-bottom) * 0.35); }
+            #topBtn { bottom: calc(82px + env(safe-area-inset-bottom) * 0.35); }
+        }
+        html.standalone .nav-bar { height: calc(54px + env(safe-area-inset-bottom) * 0.35); padding-bottom: calc(env(safe-area-inset-bottom) * 0.35); }
+        html.standalone .main-container { padding-bottom: calc(76px + env(safe-area-inset-bottom) * 0.35); }
+        html.standalone #miniToast { bottom: calc(82px + env(safe-area-inset-bottom) * 0.35); }
+        html.standalone #topBtn { bottom: calc(82px + env(safe-area-inset-bottom) * 0.35); }
+        [data-theme="dark"] .nav-bar { background: rgba(10,10,12,0.85); }
         .nav-svg {
             width: 23px;
             height: 23px;
@@ -527,6 +539,7 @@
         localStorage.setItem('techsta_theme', cur);
     }
     if (localStorage.getItem('techsta_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    if (window.navigator.standalone) document.documentElement.classList.add('standalone');
 
     function copyMemo() { const m = document.getElementById('quickMemo'); if (m.value && navigator.clipboard) { navigator.clipboard.writeText(m.value); showMiniToast('メモをコピーしました'); } }
     function clearMemo() { const m = document.getElementById('quickMemo'); m.value = ''; m.dispatchEvent(new Event('input')); }
