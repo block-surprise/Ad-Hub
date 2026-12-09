@@ -31,6 +31,19 @@
         [data-theme="dark"] #updateToast { background: rgba(28,28,30,0.95); }
         #themeBtn { position: fixed; top: calc(15px + env(safe-area-inset-top)); right: 70px; z-index: 9000; background: var(--card-bg); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; }
         #themeBtn svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 2; }
+        .view-section.active { animation: viewIn .28s cubic-bezier(.2,.9,.3,1); }
+        @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        button { transition: transform .12s ease, background .2s; }
+        button:active { transform: scale(.96); }
+        #miniToast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); background: rgba(29,29,31,.92); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 18px; border-radius: 999px; z-index: 12000; opacity: 0; visibility: hidden; transition: all .3s cubic-bezier(.2,.9,.3,1); pointer-events: none; max-width: 86vw; text-align: center; }
+        #miniToast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+        #topBtn { position: fixed; right: 18px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary); color: #fff; z-index: 8000; box-shadow: 0 6px 16px rgba(0,122,255,.35); display: none; align-items: center; justify-content: center; cursor: pointer; }
+        #topBtn svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.4; }
+        #updateToast { touch-action: none; }
+        #toastBar { position: absolute; left: 20px; right: 20px; bottom: 8px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #007aff, #af52de); transform-origin: left; }
+        #updateToast.show #toastBar { animation: toastBar 5s linear forwards; }
+        @keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+        #toastClose { margin-left: auto; background: var(--card-bg); border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; color: var(--sub-text); cursor: pointer; flex-shrink: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif; display: flex; flex-direction: column; color: var(--text); }
         .spacer { height: env(safe-area-inset-top); flex-shrink: 0; background: var(--bg); }
 
@@ -62,6 +75,8 @@
         .home-grid .tile:nth-child(6) svg { background: linear-gradient(135deg, #ff6482, #ff9500); box-shadow: 0 6px 14px rgba(255,100,130,.28); }
         .home-grid .tile:nth-child(7) svg { background: linear-gradient(135deg, #30b0c7, #007aff); box-shadow: 0 6px 14px rgba(48,176,199,.28); }
         .home-grid .tile:nth-child(8) svg { background: linear-gradient(135deg, #bf5af2, #5856d6); box-shadow: 0 6px 14px rgba(191,90,242,.28); }
+        .home-grid .tile:nth-child(9) svg { background: linear-gradient(135deg, #ff9f0a, #ff453a); box-shadow: 0 6px 14px rgba(255,159,10,.28); }
+        .home-grid .tile:nth-child(10) svg { background: linear-gradient(135deg, #64d2ff, #0a84ff); box-shadow: 0 6px 14px rgba(100,210,255,.28); }
         .input-card { background: var(--card-bg); border-radius: 24px; padding: 20px; margin-bottom: 20px; }
         textarea, input[type="text"] { width: 100%; border: none; background: transparent; font-size: 17px; color: var(--text); outline: none; line-height: 1.5; font-family: inherit; resize: none; }
         button { background: var(--bg); color: var(--text); border: none; padding: 14px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
@@ -114,9 +129,13 @@
     <div class="update-icon" style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#007aff,#5856d6);display:flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M12 1.8 L14.3 9.7 L22.2 12 L14.3 14.3 L12 22.2 L9.7 14.3 L1.8 12 L9.7 9.7 Z"/></svg></div>
     <div class="update-content">
         <b style="display:block; font-size:14px; font-weight:800;">TECHSTA UPDATE</b>
-        <span style="display:block; font-size:12px; color:var(--sub-text);">テクスタ Ver 1.3.0 配信開始</span>
+        <span style="display:block; font-size:12px; color:var(--sub-text);">テクスタ Ver 1.4.0 配信開始</span>
     </div>
+    <button id="toastClose" onclick="dismissToast(event)">✕</button>
+    <div id="toastBar"></div>
 </div>
+<div id="miniToast"></div>
+<button id="topBtn" onclick="scrollTopArea()" aria-label="上に戻る"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
 
 <div id="themeBtn" onclick="toggleTheme()"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></div>
 <div id="notifIcon" onclick="toggleNotif()">
@@ -126,8 +145,18 @@
 
 <div id="notifMenu">
     <h3 style="margin:0 0 12px; font-size:14px;">通知履歴</h3>
-    <!-- Ver 1.3.0 -->
+    <!-- Ver 1.4.0 -->
     <div style="font-size:13px; padding:12px; background:var(--card-bg); border-radius:14px; margin-bottom:10px;">
+        <div style="font-weight:700; margin-bottom:4px;">Ver 1.4.0 [12/9]</div>
+        <div style="color:var(--sub-text); margin-bottom:8px; line-height:1.4;">
+            ・新ツール「税計算」「タイマー＆ストップウォッチ」を追加<br>
+            ・この通知は上にスワイプで消せるようになりました<br>
+            ・左端スワイプでホームへ戻る、コピー時の小さな通知など、細かい使い心地を多数追加
+        </div>
+        <a href="update.html" style="display:block; margin-top:8px; color:var(--primary); text-decoration:none; font-weight:600; font-size:12px;">詳細を見る →</a>
+    </div>
+    <!-- Ver 1.3.0 -->
+    <div style="font-size:13px; padding:12px; background:var(--card-bg); border-radius:14px; margin-bottom:10px; opacity: 0.8;">
         <div style="font-weight:700; margin-bottom:4px;">Ver 1.3.0 [12/9]</div>
         <div style="color:var(--sub-text); margin-bottom:8px; line-height:1.4;">
             ・新ツール「割り勘」「日付計算」「単位変換」を追加<br>
@@ -187,6 +216,8 @@
                 <div class="tile" onclick="show('warikan')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19M16 5.5a3.2 3.2 0 0 1 0 5.9M17.5 14.9c1.7.6 2.7 1.9 3 4.1"></path></svg><span>割り勘</span></div>
                 <div class="tile" onclick="show('datecalc')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>日付計算</span></div>
                 <div class="tile" onclick="show('unit')"><svg viewBox="0 0 24 24"><path d="M4 17V7l5 5-5 5zM20 7v10l-5-5 5-5z" stroke-linejoin="round"></path></svg><span>単位変換</span></div>
+                <div class="tile" onclick="show('tax')"><svg viewBox="0 0 24 24"><path d="M19 5L5 19M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg><span>税計算</span></div>
+                <div class="tile" onclick="show('timer')"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9 2.5h6"></path></svg><span>タイマー</span></div>
             </div>
 
             <h2 style="margin: 30px 0 20px 5px;">クイックメモ</h2>
@@ -347,6 +378,61 @@
             </div>
         </section>
 
+        <!-- 税計算セクション -->
+        <section id="taxView" class="view-section">
+            <div class="input-card">
+                <label style="font-size:12px; color:var(--sub-text);">金額 (円)</label>
+                <input type="number" id="taxPrice" placeholder="例: 1000" oninput="runTax()" style="font-size:30px; font-weight:bold; color:var(--primary); width:100%; border:none; outline:none; background:transparent;">
+                <label style="font-size:12px; color:var(--sub-text); display:block; margin-top:16px;">税率</label>
+                <div style="display:flex; gap:8px; margin-top:5px;">
+                    <button id="tax-r10" onclick="setTaxRate(0.10)" style="flex:1;">10%（標準）</button>
+                    <button id="tax-r8" onclick="setTaxRate(0.08)" style="flex:1;">8%（軽減）</button>
+                </div>
+                <label style="font-size:12px; color:var(--sub-text); display:block; margin-top:16px;">計算方法</label>
+                <div style="display:flex; gap:8px; margin-top:5px;">
+                    <button id="tax-m-add" onclick="setTaxMode('add')" style="flex:1;">税抜 → 税込</button>
+                    <button id="tax-m-out" onclick="setTaxMode('out')" style="flex:1;">税込 → 税抜</button>
+                </div>
+                <div style="margin-top:20px; padding-top:20px; border-top:2px dashed var(--border);">
+                    <div style="display:flex; justify-content:space-between; font-size:24px; font-weight:800;"><span id="taxMainLabel">税込価格</span><span id="taxMain" style="color:#ff3b30;">0 円</span></div>
+                    <div style="display:flex; justify-content:space-between; margin-top:8px;"><span style="color:var(--sub-text);">うち消費税</span><span id="taxPart">0 円</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- タイマーセクション -->
+        <section id="timerView" class="view-section">
+            <div class="input-card" style="text-align:center;">
+                <div style="font-weight:700; margin-bottom:6px;">タイマー</div>
+                <div id="tmDisplay" style="font-size:52px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--primary); margin:10px 0;">00:00</div>
+                <div style="display:flex; gap:8px; justify-content:center; align-items:center; margin-bottom:12px;">
+                    <input type="number" id="tmMin" placeholder="分" min="0" max="999" style="width:76px; font-size:20px; text-align:center; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text);">
+                    <span style="font-weight:800;">:</span>
+                    <input type="number" id="tmSec" placeholder="秒" min="0" max="59" style="width:76px; font-size:20px; text-align:center; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text);">
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button id="tmStartBtn" class="primary-btn" onclick="toggleTimer()" style="flex:1;">スタート</button>
+                    <button onclick="resetTimer()" style="flex:1;">リセット</button>
+                </div>
+                <div style="display:flex; gap:6px; margin-top:10px;">
+                    <button onclick="presetTimer(1)" style="flex:1;">1分</button>
+                    <button onclick="presetTimer(3)" style="flex:1;">3分</button>
+                    <button onclick="presetTimer(5)" style="flex:1;">5分</button>
+                    <button onclick="presetTimer(10)" style="flex:1;">10分</button>
+                </div>
+            </div>
+            <div class="input-card" style="text-align:center;">
+                <div style="font-weight:700; margin-bottom:6px;">ストップウォッチ</div>
+                <div id="swDisplay" style="font-size:44px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--text); margin:10px 0;">00:00.0</div>
+                <div style="display:flex; gap:8px;">
+                    <button id="swStartBtn" class="primary-btn" onclick="toggleStopwatch()" style="flex:1;">スタート</button>
+                    <button onclick="lapStopwatch()" style="flex:1;">ラップ</button>
+                    <button onclick="resetStopwatch()" style="flex:1;">リセット</button>
+                </div>
+                <div id="swLaps" style="text-align:left; margin-top:12px; font-size:14px; line-height:1.9;"></div>
+            </div>
+        </section>
+
         <!-- フリマ計算セクション -->
 <section id="calcView" class="view-section">
     <div class="input-card">
@@ -399,7 +485,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-    const CURRENT_VERSION = '1.3.0';
+    const CURRENT_VERSION = '1.4.0';
 
     
 
@@ -430,6 +516,7 @@
         }
         refreshAds();
         setUnitCat('len');
+        paintTaxBtns();
         document.getElementById('quickMemo').value = localStorage.getItem('techsta_memo') || '';
         document.getElementById('memoCount').textContent = document.getElementById('quickMemo').value.length.toLocaleString() + ' 文字';
     });
@@ -441,7 +528,7 @@
     }
     if (localStorage.getItem('techsta_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 
-    function copyMemo() { const m = document.getElementById('quickMemo'); if (m.value && navigator.clipboard) navigator.clipboard.writeText(m.value); }
+    function copyMemo() { const m = document.getElementById('quickMemo'); if (m.value && navigator.clipboard) { navigator.clipboard.writeText(m.value); showMiniToast('メモをコピーしました'); } }
     function clearMemo() { const m = document.getElementById('quickMemo'); m.value = ''; m.dispatchEvent(new Event('input')); }
 
     function runWarikan() {
@@ -508,6 +595,149 @@
         out.textContent = (Math.round(r * 10000) / 10000).toLocaleString() + ' ' + to[0];
     }
 
+    let miniToastTimer = null;
+    function showMiniToast(msg) {
+        const t = document.getElementById('miniToast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(miniToastTimer);
+        miniToastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function buzz() { if (navigator.vibrate) navigator.vibrate(10); }
+    document.addEventListener('click', (e) => { if (e.target.closest('.tile, .primary-btn')) buzz(); });
+
+    function dismissToast(e) {
+        if (e) e.stopPropagation();
+        const t = document.getElementById('updateToast');
+        t.style.transition = 'all .3s ease';
+        t.style.transform = 'translateY(-30px) scale(0.9)';
+        t.style.opacity = '0';
+        setTimeout(() => { t.classList.remove('show'); t.style.transform = ''; t.style.opacity = ''; t.style.transition = ''; }, 300);
+    }
+    // 更新トースト：上にスワイプで消える
+    (function() {
+        const toast = document.getElementById('updateToast');
+        let sy = 0, dy = 0, dragging = false;
+        toast.addEventListener('touchstart', (e) => { sy = e.touches[0].clientY; dy = 0; dragging = true; toast.style.transition = 'none'; }, { passive: true });
+        toast.addEventListener('touchmove', (e) => {
+            if (!dragging) return;
+            dy = Math.min(0, e.touches[0].clientY - sy);
+            toast.style.transform = 'translateY(' + dy + 'px)';
+            toast.style.opacity = String(1 + dy / 160);
+        }, { passive: true });
+        toast.addEventListener('touchend', () => {
+            dragging = false;
+            toast.style.transition = 'all .3s ease';
+            if (dy < -42) dismissToast();
+            else { toast.style.transform = ''; toast.style.opacity = ''; }
+        });
+        toast.addEventListener('click', () => { dismissToast(); toggleNotif(); });
+    })();
+
+    // 通知メニュー：開いたら既読（ドット消去）、外タップで閉じる
+    const _origToggleNotif = toggleNotif;
+    toggleNotif = function() {
+        _origToggleNotif();
+        const menu = document.getElementById('notifMenu');
+        if (menu.style.display === 'block') {
+            localStorage.setItem('techsta_notif_read', CURRENT_VERSION);
+            const dot = document.querySelector('.notif-dot');
+            if (dot) dot.style.display = 'none';
+        }
+    };
+    document.addEventListener('click', (e) => {
+        const menu = document.getElementById('notifMenu');
+        if (menu.style.display === 'block' && !e.target.closest('#notifMenu, #notifIcon, #updateToast')) menu.style.display = 'none';
+    });
+    if (localStorage.getItem('techsta_notif_read') === CURRENT_VERSION) {
+        const dot = document.querySelector('.notif-dot');
+        if (dot) dot.style.display = 'none';
+    }
+
+    // 左端から右スワイプでホームへ戻る
+    (function() {
+        let sx = 0, sy = 0;
+        const area = document.querySelector('.main-scroll-area');
+        area.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        area.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - sx, dyy = Math.abs(e.changedTouches[0].clientY - sy);
+            const active = document.querySelector('.view-section.active');
+            if (sx < 28 && dx > 70 && dyy < 50 && active && active.id !== 'homeView') { show('home'); showMiniToast('ホームに戻りました'); }
+        }, { passive: true });
+        area.addEventListener('scroll', () => {
+            document.getElementById('topBtn').style.display = area.scrollTop > 320 ? 'flex' : 'none';
+        }, { passive: true });
+    })();
+    function scrollTopArea() { document.querySelector('.main-scroll-area').scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    // 税計算
+    let taxRate = 0.10, taxMode = 'add';
+    function paintTaxBtns() {
+        [['tax-r10', taxRate === 0.10], ['tax-r8', taxRate === 0.08], ['tax-m-add', taxMode === 'add'], ['tax-m-out', taxMode === 'out']].forEach(([id, on]) => {
+            const el = document.getElementById(id);
+            el.style.background = on ? 'var(--primary)' : '';
+            el.style.color = on ? '#fff' : '';
+        });
+    }
+    function setTaxRate(r) { taxRate = r; paintTaxBtns(); runTax(); }
+    function setTaxMode(m) { taxMode = m; paintTaxBtns(); runTax(); }
+    function runTax() {
+        const v = +document.getElementById('taxPrice').value || 0;
+        let main, part;
+        if (taxMode === 'add') { main = Math.floor(v * (1 + taxRate)); part = main - v; document.getElementById('taxMainLabel').textContent = '税込価格'; }
+        else { main = Math.floor(v / (1 + taxRate)); part = v - main; document.getElementById('taxMainLabel').textContent = '税抜価格'; }
+        document.getElementById('taxMain').textContent = main.toLocaleString() + ' 円';
+        document.getElementById('taxPart').textContent = part.toLocaleString() + ' 円';
+    }
+
+    // タイマー
+    let tmLeft = 0, tmTimer = null, tmEnd = 0;
+    function fmtTm(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+    function paintTm() { document.getElementById('tmDisplay').textContent = fmtTm(tmLeft); }
+    function toggleTimer() {
+        if (tmTimer) { clearInterval(tmTimer); tmTimer = null; tmLeft = Math.max(0, Math.round((tmEnd - Date.now()) / 1000)); document.getElementById('tmStartBtn').textContent = '再開'; paintTm(); return; }
+        if (tmLeft <= 0) {
+            tmLeft = (+document.getElementById('tmMin').value || 0) * 60 + (+document.getElementById('tmSec').value || 0);
+            if (tmLeft <= 0) { showMiniToast('時間を設定してください'); return; }
+        }
+        tmEnd = Date.now() + tmLeft * 1000;
+        document.getElementById('tmStartBtn').textContent = '一時停止';
+        tmTimer = setInterval(() => {
+            tmLeft = Math.max(0, Math.round((tmEnd - Date.now()) / 1000));
+            paintTm();
+            if (tmLeft <= 0) {
+                clearInterval(tmTimer); tmTimer = null;
+                document.getElementById('tmStartBtn').textContent = 'スタート';
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                showMiniToast('タイマー終了！');
+            }
+        }, 250);
+        paintTm();
+    }
+    function resetTimer() { clearInterval(tmTimer); tmTimer = null; tmLeft = 0; document.getElementById('tmStartBtn').textContent = 'スタート'; paintTm(); }
+    function presetTimer(m) { document.getElementById('tmMin').value = m; document.getElementById('tmSec').value = 0; resetTimer(); tmLeft = m * 60; paintTm(); }
+
+    // ストップウォッチ
+    let swAcc = 0, swStart = 0, swTimer = null, swLapN = 0;
+    function fmtSw(ms) {
+        const t = Math.floor(ms / 100);
+        return String(Math.floor(t / 600)).padStart(2, '0') + ':' + String(Math.floor(t / 10) % 60).padStart(2, '0') + '.' + (t % 10);
+    }
+    function paintSw() { document.getElementById('swDisplay').textContent = fmtSw(swAcc + (swTimer ? Date.now() - swStart : 0)); }
+    function toggleStopwatch() {
+        if (swTimer) { swAcc += Date.now() - swStart; clearInterval(swTimer); swTimer = null; document.getElementById('swStartBtn').textContent = '再開'; }
+        else { swStart = Date.now(); swTimer = setInterval(paintSw, 47); document.getElementById('swStartBtn').textContent = 'ストップ'; }
+        paintSw();
+    }
+    function lapStopwatch() {
+        if (!swTimer && swAcc === 0) return;
+        swLapN++;
+        const div = document.createElement('div');
+        div.textContent = 'ラップ ' + swLapN + '　' + fmtSw(swAcc + (swTimer ? Date.now() - swStart : 0));
+        document.getElementById('swLaps').prepend(div);
+    }
+    function resetStopwatch() { clearInterval(swTimer); swTimer = null; swAcc = 0; swLapN = 0; document.getElementById('swLaps').innerHTML = ''; document.getElementById('swStartBtn').textContent = 'スタート'; paintSw(); }
+
     function show(id) {
         document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
         document.getElementById(id + 'View').classList.add('active');
@@ -520,7 +750,9 @@
         refreshAds();
     }
 
-    document.getElementById('quickMemo').addEventListener('input', (e) => { localStorage.setItem('techsta_memo', e.target.value); document.getElementById('memoCount').textContent = e.target.value.length.toLocaleString() + ' 文字'; });
+    document.getElementById('quickMemo').addEventListener('input', (e) => { localStorage.setItem('techsta_memo', e.target.value); document.getElementById('memoCount').textContent = e.target.value.length.toLocaleString() + ' 文字';
+        clearTimeout(window._memoSaveT);
+        window._memoSaveT = setTimeout(() => showMiniToast('メモを保存しました'), 900); });
     const inp = document.getElementById('mainInput');
     inp.addEventListener('input', () => {
         document.getElementById('vAll').innerText = inp.value.length.toLocaleString();
@@ -553,6 +785,7 @@
         if (navigator.clipboard) navigator.clipboard.writeText(out.value);
         else document.execCommand('copy');
         document.getElementById('repMsg').textContent = 'コピーしました。';
+        showMiniToast('コピーしました');
     }
 
     function genPass() {
@@ -569,7 +802,7 @@
     }
     function copyPass() {
         const v = document.getElementById('passOutput').innerText;
-        if (v && v !== '********' && navigator.clipboard) navigator.clipboard.writeText(v);
+        if (v && v !== '********' && navigator.clipboard) { navigator.clipboard.writeText(v); showMiniToast('パスワードをコピーしました'); }
     }
 
     let qrcodeObj = new QRCode(document.getElementById("qrcode"), { width: 160, height: 160 });
