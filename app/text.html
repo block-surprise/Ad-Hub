@@ -25,6 +25,12 @@
         }
 
         html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background-color: var(--bg); }
+        [data-theme="dark"] { --bg: #000000; --card-bg: #1c1c1e; --text: #f5f5f7; --sub-text: #98989f; --border: rgba(255,255,255,0.14); }
+        [data-theme="dark"] .tile:active { background: #2c2c2e; }
+        [data-theme="dark"] #notifMenu { background: rgba(28,28,30,0.92); }
+        [data-theme="dark"] #updateToast { background: rgba(28,28,30,0.95); }
+        #themeBtn { position: fixed; top: calc(15px + env(safe-area-inset-top)); right: 70px; z-index: 9000; background: var(--card-bg); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; }
+        #themeBtn svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 2; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif; display: flex; flex-direction: column; color: var(--text); }
         .spacer { height: env(safe-area-inset-top); flex-shrink: 0; background: var(--bg); }
 
@@ -48,7 +54,14 @@
         .home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
         .tile { background: var(--card-bg); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; transition: transform 0.2s; }
         .tile:active { transform: scale(0.95); background: #e8e8ed; }
-        .tile svg { width: 32px; height: 32px; stroke: var(--primary); stroke-width: 2; fill: none; }
+        .tile svg { width: 54px; height: 54px; stroke: #fff; stroke-width: 2; fill: none; padding: 13px; box-sizing: border-box; border-radius: 17px; background: linear-gradient(135deg, #007aff, #5856d6); box-shadow: 0 6px 14px rgba(0,122,255,.28); }
+        .home-grid .tile:nth-child(2) svg { background: linear-gradient(135deg, #ff9500, #ff6482); box-shadow: 0 6px 14px rgba(255,149,0,.28); }
+        .home-grid .tile:nth-child(3) svg { background: linear-gradient(135deg, #34c759, #30b0c7); box-shadow: 0 6px 14px rgba(52,199,89,.28); }
+        .home-grid .tile:nth-child(4) svg { background: linear-gradient(135deg, #af52de, #ff2d55); box-shadow: 0 6px 14px rgba(175,82,222,.28); }
+        .home-grid .tile:nth-child(5) svg { background: linear-gradient(135deg, #5856d6, #00c7be); box-shadow: 0 6px 14px rgba(88,86,214,.28); }
+        .home-grid .tile:nth-child(6) svg { background: linear-gradient(135deg, #ff6482, #ff9500); box-shadow: 0 6px 14px rgba(255,100,130,.28); }
+        .home-grid .tile:nth-child(7) svg { background: linear-gradient(135deg, #30b0c7, #007aff); box-shadow: 0 6px 14px rgba(48,176,199,.28); }
+        .home-grid .tile:nth-child(8) svg { background: linear-gradient(135deg, #bf5af2, #5856d6); box-shadow: 0 6px 14px rgba(191,90,242,.28); }
         .input-card { background: var(--card-bg); border-radius: 24px; padding: 20px; margin-bottom: 20px; }
         textarea, input[type="text"] { width: 100%; border: none; background: transparent; font-size: 17px; color: var(--text); outline: none; line-height: 1.5; font-family: inherit; resize: none; }
         button { background: var(--bg); color: var(--text); border: none; padding: 14px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
@@ -56,8 +69,6 @@
         .primary-btn { background: var(--primary); color: white; margin-top: 10px; }
 
         /* 広告ラベル */
-        .ad-label { display: block; font-size: 10px; color: var(--sub-text); text-align: center; margin-bottom: 4px; }
-        .ad-box { width: 100%; text-align: center; margin-bottom: 24px; overflow: hidden; border-radius: 12px; }
 
         /* ナビゲーションバー (限界調整版) */
         .nav-bar {
@@ -103,10 +114,11 @@
     <div class="update-icon" style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#007aff,#5856d6);display:flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M12 1.8 L14.3 9.7 L22.2 12 L14.3 14.3 L12 22.2 L9.7 14.3 L1.8 12 L9.7 9.7 Z"/></svg></div>
     <div class="update-content">
         <b style="display:block; font-size:14px; font-weight:800;">TECHSTA UPDATE</b>
-        <span style="display:block; font-size:12px; color:var(--sub-text);">テクスタ Ver 1.2.5 配信開始</span>
+        <span style="display:block; font-size:12px; color:var(--sub-text);">テクスタ Ver 1.3.0 配信開始</span>
     </div>
 </div>
 
+<div id="themeBtn" onclick="toggleTheme()"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></div>
 <div id="notifIcon" onclick="toggleNotif()">
     <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
     <div class="notif-dot"></div>
@@ -114,8 +126,18 @@
 
 <div id="notifMenu">
     <h3 style="margin:0 0 12px; font-size:14px;">通知履歴</h3>
-    <!-- Ver 1.2.5 -->
+    <!-- Ver 1.3.0 -->
     <div style="font-size:13px; padding:12px; background:var(--card-bg); border-radius:14px; margin-bottom:10px;">
+        <div style="font-weight:700; margin-bottom:4px;">Ver 1.3.0 [12/9]</div>
+        <div style="color:var(--sub-text); margin-bottom:8px; line-height:1.4;">
+            ・新ツール「割り勘」「日付計算」「単位変換」を追加<br>
+            ・ダークモード対応、パスワード生成を強化<br>
+            ・広告を一旦外し、デザインを大幅リニューアル
+        </div>
+        <a href="update.html" style="display:block; margin-top:8px; color:var(--primary); text-decoration:none; font-weight:600; font-size:12px;">詳細を見る →</a>
+    </div>
+    <!-- Ver 1.2.5 -->
+    <div style="font-size:13px; padding:12px; background:var(--card-bg); border-radius:14px; margin-bottom:10px; opacity: 0.8;">
         <div style="font-weight:700; margin-bottom:4px;">Ver 1.2.5 [12/9]</div>
         <div style="color:var(--sub-text); margin-bottom:8px; line-height:1.4;">
             ・新ゲーム「TECHSTA MEMORY（神経衰弱）」を追加<br>
@@ -151,6 +173,10 @@
     <div class="main-container">
         <!-- ホーム画面 -->
         <section id="homeView" class="view-section active">
+            <div style="margin: 6px 0 22px 5px;">
+                <div style="font-size:30px; font-weight:800; letter-spacing:.5px; background:linear-gradient(135deg,#007aff,#af52de); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">テクスタ</div>
+                <p style="margin:6px 0 0; font-size:13px; color:var(--sub-text);">日常の「ちょっと面倒」を、ワンタップで。</p>
+            </div>
             <h2 style="margin: 0 0 20px 5px;">テクスタ ツール</h2>
             <div class="home-grid">
                 <div class="tile" onclick="show('count')"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>文字数</span></div>
@@ -158,11 +184,21 @@
                 <div class="tile" onclick="show('pass')"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>パスワード</span></div>
                 <div class="tile" onclick="show('qr')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>QRコード</span></div>
                 <div class="tile" onclick="show('replace')"><svg viewBox="0 0 24 24"><path d="M17 2.5l3.5 3.5L17 9.5M20.5 6H8a4 4 0 0 0-4 4v1M7 21.5L3.5 18 7 14.5M3.5 18H16a4 4 0 0 0 4-4v-1"></path></svg><span>置換</span></div>
+                <div class="tile" onclick="show('warikan')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19M16 5.5a3.2 3.2 0 0 1 0 5.9M17.5 14.9c1.7.6 2.7 1.9 3 4.1"></path></svg><span>割り勘</span></div>
+                <div class="tile" onclick="show('datecalc')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>日付計算</span></div>
+                <div class="tile" onclick="show('unit')"><svg viewBox="0 0 24 24"><path d="M4 17V7l5 5-5 5zM20 7v10l-5-5 5-5z" stroke-linejoin="round"></path></svg><span>単位変換</span></div>
             </div>
 
             <h2 style="margin: 30px 0 20px 5px;">クイックメモ</h2>
             <div class="input-card">
                 <textarea id="quickMemo" placeholder="自動保存メモ..." style="min-height: 180px;"></textarea>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                    <span id="memoCount" style="font-size:12px; color:var(--sub-text);">0 文字</span>
+                    <span>
+                        <button onclick="copyMemo()" style="padding:8px 14px; font-size:13px;">コピー</button>
+                        <button onclick="clearMemo()" style="padding:8px 14px; font-size:13px;">消去</button>
+                    </span>
+                </div>
             </div>
 <!-- フリマ計算へのジャンプリンク（画像版） -->
 <div style="padding: 0 5px; margin-bottom: 30px; text-align: center;">
@@ -184,7 +220,7 @@
         </div>
     </div>
 </a>
-            <div id="ad-home" class="ad-box"></div>
+            
         </section>
 
         <!-- 文字数セクション -->
@@ -195,12 +231,13 @@
                     <div style="text-align:center"><span id="vAll" style="font-weight:700; color:var(--primary); display:block; font-size:20px;">0</span><span style="font-size:10px; color:var(--sub-text);">文字数</span></div>
                     <div style="text-align:center"><span id="vNoS" style="font-weight:700; color:var(--primary); display:block; font-size:20px;">0</span><span style="font-size:10px; color:var(--sub-text);">空白抜</span></div>
                     <div style="text-align:center"><span id="vLines" style="font-weight:700; color:var(--primary); display:block; font-size:20px;">0</span><span style="font-size:10px; color:var(--sub-text);">行数</span></div>
+                    <div style="text-align:center"><span id="vBytes" style="font-weight:700; color:var(--primary); display:block; font-size:20px;">0</span><span style="font-size:10px; color:var(--sub-text);">バイト(UTF-8)</span></div>
                 </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
                 <button onclick="convert('zen')">全角</button><button onclick="convert('han')">半角</button>
             </div>
-            <div id="ad-count" class="ad-box"></div>
+            
         </section>
 
         <!-- 比較セクション -->
@@ -209,16 +246,25 @@
             <div class="input-card"><textarea id="diffB" style="min-height:100px" placeholder="比較先..."></textarea></div>
             <button class="primary-btn" onclick="compare()">比較を実行</button>
             <div id="diffOutput" style="margin:20px 0; font-size:14px; line-height:1.8; word-break:break-all;"></div>
-            <div id="ad-diff" class="ad-box"></div>
+            
         </section>
 
         <!-- パスワードセクション -->
         <section id="passView" class="view-section">
             <div class="input-card" style="text-align:center;">
-                <div id="passOutput" style="font-size: 24px; font-weight:700; color:var(--primary); margin: 30px 0; word-break:break-all;">********</div>
+                <div id="passOutput" style="font-size: 24px; font-weight:700; color:var(--primary); margin: 24px 0 6px; word-break:break-all;">********</div>
+                <div id="passStrength" style="font-size:12px; color:var(--sub-text); min-height:1.4em; margin-bottom:14px;"></div>
+                <label style="display:block; text-align:left; font-size:13px; margin-bottom:6px;">長さ: <b id="passLenVal">16</b> 文字</label>
+                <input type="range" id="passLen" min="8" max="32" value="16" oninput="document.getElementById('passLenVal').textContent=this.value" style="width:100%;">
+                <div style="display:flex; gap:14px; justify-content:center; margin:14px 0; font-size:14px; flex-wrap:wrap;">
+                    <label><input type="checkbox" id="passUpper" checked> 大文字</label>
+                    <label><input type="checkbox" id="passNum" checked> 数字</label>
+                    <label><input type="checkbox" id="passSym" checked> 記号</label>
+                </div>
                 <button class="primary-btn" onclick="genPass()">パスワード生成</button>
+                <button onclick="copyPass()" style="width:100%; margin-top:10px;">コピーする</button>
             </div>
-            <div id="ad-pass" class="ad-box"></div>
+            
         </section>
 
         <!-- QRセクション -->
@@ -226,7 +272,7 @@
             <div class="input-card"><input type="text" id="qrInput" placeholder="URLを入力..."></div>
             <button class="primary-btn" onclick="genQR()">QR生成</button>
             <div style="text-align:center;"><div id="qrcode"></div></div>
-            <div id="ad-qr" class="ad-box"></div>
+            
         </section>
         <!-- 置換セクション -->
         <section id="replaceView" class="view-section">
@@ -243,7 +289,62 @@
                 <textarea id="repOutput" placeholder="結果がここに出ます" style="min-height: 150px;" readonly></textarea>
             </div>
             <button onclick="copyReplace()" style="width:100%;">結果をコピー</button>
-            <div id="ad-replace" class="ad-box"></div>
+            
+        </section>
+
+        <!-- 割り勘セクション -->
+        <section id="warikanView" class="view-section">
+            <div class="input-card">
+                <label style="font-size:12px; color:var(--sub-text);">合計金額 (円)</label>
+                <input type="number" id="wkTotal" placeholder="例: 10000" oninput="runWarikan()" style="font-size:30px; font-weight:bold; color:var(--primary); width:100%; border:none; outline:none; background:transparent;">
+                <label style="font-size:12px; color:var(--sub-text); display:block; margin-top:16px;">人数</label>
+                <input type="number" id="wkPeople" placeholder="例: 4" oninput="runWarikan()" style="font-size:30px; font-weight:bold; color:var(--primary); width:100%; border:none; outline:none; background:transparent;">
+                <label style="display:flex; align-items:center; gap:8px; margin-top:16px; font-size:14px;"><input type="checkbox" id="wkRound" checked onchange="runWarikan()" style="width:20px; height:20px;"> 100円単位で切り上げる</label>
+                <div style="margin-top:20px; padding-top:20px; border-top:2px dashed var(--border);">
+                    <div style="display:flex; justify-content:space-between; font-size:24px; font-weight:800;"><span>1人あたり</span><span id="wkPer" style="color:#ff3b30;">0 円</span></div>
+                    <div style="display:flex; justify-content:space-between; margin-top:8px;"><span style="color:var(--sub-text);">集まる合計</span><span id="wkSum">0 円</span></div>
+                    <div style="display:flex; justify-content:space-between; margin-top:4px;"><span style="color:var(--sub-text);">お釣り（余り）</span><span id="wkChange">0 円</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 日付計算セクション -->
+        <section id="datecalcView" class="view-section">
+            <div class="input-card">
+                <div style="font-weight:700; margin-bottom:10px;">年齢を計算</div>
+                <label style="font-size:12px; color:var(--sub-text);">生年月日</label>
+                <input type="date" id="dcBirth" onchange="runDateCalc()" style="width:100%; font-size:18px; padding:8px 0; border:none; border-bottom:1px solid var(--border); background:transparent; color:var(--text);">
+                <p id="dcAge" style="font-size:15px; font-weight:700; color:var(--primary); min-height:1.5em; margin:10px 0 0;"></p>
+            </div>
+            <div class="input-card">
+                <div style="font-weight:700; margin-bottom:10px;">日数を計算</div>
+                <label style="font-size:12px; color:var(--sub-text);">開始日</label>
+                <input type="date" id="dcFrom" onchange="runDateCalc()" style="width:100%; font-size:18px; padding:8px 0; border:none; border-bottom:1px solid var(--border); background:transparent; color:var(--text);">
+                <label style="font-size:12px; color:var(--sub-text); display:block; margin-top:12px;">終了日</label>
+                <input type="date" id="dcTo" onchange="runDateCalc()" style="width:100%; font-size:18px; padding:8px 0; border:none; border-bottom:1px solid var(--border); background:transparent; color:var(--text);">
+                <p id="dcDiff" style="font-size:15px; font-weight:700; color:var(--primary); min-height:1.5em; margin:10px 0 0;"></p>
+                <label style="font-size:12px; color:var(--sub-text); display:block; margin-top:8px;">開始日から何日後？（日数）</label>
+                <input type="number" id="dcDays" placeholder="例: 100" oninput="runDateCalc()" style="width:100%; font-size:18px; padding:8px 0; border:none; border-bottom:1px solid var(--border); background:transparent; color:var(--text);">
+                <p id="dcAfter" style="font-size:15px; font-weight:700; color:var(--primary); min-height:1.5em; margin:10px 0 0;"></p>
+            </div>
+        </section>
+
+        <!-- 単位変換セクション -->
+        <section id="unitView" class="view-section">
+            <div class="input-card">
+                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                    <button id="ut-len" onclick="setUnitCat('len')" style="flex:1;">長さ</button>
+                    <button id="ut-wgt" onclick="setUnitCat('wgt')" style="flex:1;">重さ</button>
+                    <button id="ut-tmp" onclick="setUnitCat('tmp')" style="flex:1;">温度</button>
+                </div>
+                <input type="number" id="utVal" placeholder="値を入力" oninput="runUnit()" style="font-size:28px; font-weight:bold; color:var(--primary); width:100%; border:none; outline:none; background:transparent;">
+                <div style="display:flex; gap:8px; margin-top:14px; align-items:center;">
+                    <select id="utFrom" onchange="runUnit()" style="flex:1; font-size:16px; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text);"></select>
+                    <span style="font-weight:800; color:var(--sub-text);">→</span>
+                    <select id="utTo" onchange="runUnit()" style="flex:1; font-size:16px; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text);"></select>
+                </div>
+                <div style="margin-top:20px; padding-top:20px; border-top:2px dashed var(--border); display:flex; justify-content:space-between; font-size:24px; font-weight:800;"><span>結果</span><span id="utResult" style="color:#ff3b30;">-</span></div>
+            </div>
         </section>
 
         <!-- フリマ計算セクション -->
@@ -298,29 +399,11 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-    const CURRENT_VERSION = '1.2.5';
+    const CURRENT_VERSION = '1.3.0';
 
-    const ads = [
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526071&p_id=5941&pc_id=16548&pl_id=75907" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5687/000000075907.jpg" width="100%" style="max-width:728px; border:none; border-radius:12px;"></a>`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526070&p_id=1225&pc_id=1925&pl_id=18523" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/0349/000000018523.png" width="320" height="51" style="border:none;"></a>`,
-                `<a href="//af.moshimo.com/af/c/click?a_id=5526250&p_id=4996&pc_id=13383&pl_id=65991" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/4571/000000065991.png" width="468" height="60" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526250&p_id=4996&pc_id=13383&pl_id=65991" width="1" height="1" style="border:none;" loading="lazy">`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526253&p_id=7246&pc_id=20781&pl_id=91274" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/6112/000000091274.jpg" width="320" height="50" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526253&p_id=7246&pc_id=20781&pl_id=91274" width="1" height="1" style="border:none;" loading="lazy">`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526277&p_id=2627&pc_id=5877&pl_id=61505" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/1978/000000061505.jpg" width="468" height="60" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526277&p_id=2627&pc_id=5877&pl_id=61505" width="1" height="1" style="border:none;" loading="lazy">`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526277&p_id=2627&pc_id=5877&pl_id=33758" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/1978/000000033758.png" width="468" height="120" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526277&p_id=2627&pc_id=5877&pl_id=33758" width="1" height="1" style="border:none;" loading="lazy">`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70341" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5091/000000070341.jpg" width="320" height="50" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70341" width="1" height="1" style="border:none;" loading="lazy">`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70317" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5091/000000070317.jpg" width="320" height="50" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70317" width="1" height="1" style="border:none;" loading="lazy">`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70323" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5091/000000070323.jpg" width="320" height="50" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526278&p_id=5409&pc_id=14793&pl_id=70323" width="1" height="1" style="border:none;" loading="lazy">`,
-        `<a href="//af.moshimo.com/af/c/click?a_id=5526281&p_id=5621&pc_id=15469&pl_id=72708" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/5289/000000072708.png" width="468" height="60" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=5526281&p_id=5621&pc_id=15469&pl_id=72708" width="1" height="1" style="border:none;" loading="lazy">`
-    ];
+    
 
-    function refreshAds() {
-        const adHtml = ads[Math.floor(Math.random() * ads.length)];
-        // 広告ラベルをスクリプトで一括挿入
-        const fullContent = `<span class="ad-label">[広告]</span>` + adHtml;
-        document.querySelectorAll('.ad-box').forEach(box => {
-            box.innerHTML = fullContent;
-        });
-    }
+    function refreshAds() {}
 
     function toggleNotif() {
         const menu = document.getElementById('notifMenu');
@@ -346,8 +429,84 @@
             window.history.replaceState({}, document.title, window.location.pathname);
         }
         refreshAds();
+        setUnitCat('len');
         document.getElementById('quickMemo').value = localStorage.getItem('techsta_memo') || '';
+        document.getElementById('memoCount').textContent = document.getElementById('quickMemo').value.length.toLocaleString() + ' 文字';
     });
+
+    function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? '' : 'dark';
+        if (cur) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('techsta_theme', cur);
+    }
+    if (localStorage.getItem('techsta_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+    function copyMemo() { const m = document.getElementById('quickMemo'); if (m.value && navigator.clipboard) navigator.clipboard.writeText(m.value); }
+    function clearMemo() { const m = document.getElementById('quickMemo'); m.value = ''; m.dispatchEvent(new Event('input')); }
+
+    function runWarikan() {
+        const total = +document.getElementById('wkTotal').value || 0;
+        const people = +document.getElementById('wkPeople').value || 0;
+        if (!total || !people) { document.getElementById('wkPer').textContent = '0 円'; return; }
+        let per = total / people;
+        if (document.getElementById('wkRound').checked) per = Math.ceil(per / 100) * 100; else per = Math.ceil(per);
+        const sum = per * people;
+        document.getElementById('wkPer').textContent = per.toLocaleString() + ' 円';
+        document.getElementById('wkSum').textContent = sum.toLocaleString() + ' 円';
+        document.getElementById('wkChange').textContent = (sum - total).toLocaleString() + ' 円';
+    }
+
+    function runDateCalc() {
+        const b = document.getElementById('dcBirth').value;
+        if (b) {
+            const birth = new Date(b + 'T00:00:00'); const now = new Date(); now.setHours(0,0,0,0);
+            let age = now.getFullYear() - birth.getFullYear();
+            if (now < new Date(now.getFullYear(), birth.getMonth(), birth.getDate())) age--;
+            const days = Math.floor((now - birth) / 86400000);
+            document.getElementById('dcAge').textContent = age + ' 歳（生まれてから ' + days.toLocaleString() + ' 日）';
+        }
+        const f = document.getElementById('dcFrom').value, t = document.getElementById('dcTo').value;
+        if (f && t) {
+            const diff = Math.round((new Date(t + 'T00:00:00') - new Date(f + 'T00:00:00')) / 86400000);
+            document.getElementById('dcDiff').textContent = '差は ' + diff.toLocaleString() + ' 日です';
+        }
+        const d = +document.getElementById('dcDays').value;
+        if (f && d) {
+            const dt = new Date(f + 'T00:00:00'); dt.setDate(dt.getDate() + d);
+            const w = ['日','月','火','水','木','金','土'][dt.getDay()];
+            document.getElementById('dcAfter').textContent = d + '日後は ' + dt.getFullYear() + '年' + (dt.getMonth()+1) + '月' + dt.getDate() + '日（' + w + '）です';
+        }
+    }
+
+    const UNIT_CATS = {
+        len: { label: '長さ', units: [['cm', 1], ['m', 100], ['km', 100000], ['inch', 2.54], ['feet', 30.48], ['mile', 160934.4]] },
+        wgt: { label: '重さ', units: [['g', 1], ['kg', 1000], ['t', 1000000], ['lb', 453.592], ['oz', 28.3495]] },
+        tmp: { label: '温度', units: [['°C', 'c'], ['°F', 'f'], ['K', 'k']] }
+    };
+    let unitCat = 'len';
+    function setUnitCat(cat) {
+        unitCat = cat;
+        ['len','wgt','tmp'].forEach(k => { document.getElementById('ut-' + k).style.background = k === cat ? 'var(--primary)' : ''; document.getElementById('ut-' + k).style.color = k === cat ? '#fff' : ''; });
+        const opts = UNIT_CATS[cat].units.map(u => '<option value="' + u[0] + '">' + u[0] + '</option>').join('');
+        document.getElementById('utFrom').innerHTML = opts;
+        document.getElementById('utTo').innerHTML = opts;
+        document.getElementById('utTo').selectedIndex = UNIT_CATS[cat].units.length > 1 ? 1 : 0;
+        runUnit();
+    }
+    function runUnit() {
+        const v = parseFloat(document.getElementById('utVal').value);
+        const out = document.getElementById('utResult');
+        if (isNaN(v)) { out.textContent = '-'; return; }
+        const cat = UNIT_CATS[unitCat];
+        const from = cat.units.find(u => u[0] === document.getElementById('utFrom').value);
+        const to = cat.units.find(u => u[0] === document.getElementById('utTo').value);
+        let r;
+        if (unitCat === 'tmp') {
+            let c = from[1] === 'c' ? v : from[1] === 'f' ? (v - 32) * 5 / 9 : v - 273.15;
+            r = to[1] === 'c' ? c : to[1] === 'f' ? c * 9 / 5 + 32 : c + 273.15;
+        } else { r = v * from[1] / to[1]; }
+        out.textContent = (Math.round(r * 10000) / 10000).toLocaleString() + ' ' + to[0];
+    }
 
     function show(id) {
         document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
@@ -361,12 +520,13 @@
         refreshAds();
     }
 
-    document.getElementById('quickMemo').addEventListener('input', (e) => localStorage.setItem('techsta_memo', e.target.value));
+    document.getElementById('quickMemo').addEventListener('input', (e) => { localStorage.setItem('techsta_memo', e.target.value); document.getElementById('memoCount').textContent = e.target.value.length.toLocaleString() + ' 文字'; });
     const inp = document.getElementById('mainInput');
     inp.addEventListener('input', () => {
         document.getElementById('vAll').innerText = inp.value.length.toLocaleString();
         document.getElementById('vNoS').innerText = inp.value.replace(/\s/g, '').length.toLocaleString();
         document.getElementById('vLines').innerText = (inp.value ? inp.value.split('\n').length : 0).toLocaleString();
+        document.getElementById('vBytes').innerText = new Blob([inp.value]).size.toLocaleString();
     });
 
     function convert(m){
@@ -396,9 +556,20 @@
     }
 
     function genPass() {
-        const c = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
-        let r = ""; for(let i=0; i<16; i++) r += c.charAt(Math.floor(Math.random() * c.length));
+        let c = "abcdefghijklmnopqrstuvwxyz";
+        if (document.getElementById('passUpper').checked) c += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (document.getElementById('passNum').checked) c += "0123456789";
+        if (document.getElementById('passSym').checked) c += "!@#$%^&*";
+        const len = +document.getElementById('passLen').value;
+        const buf = new Uint32Array(len); crypto.getRandomValues(buf);
+        let r = ""; for(let i=0; i<len; i++) r += c.charAt(buf[i] % c.length);
         document.getElementById('passOutput').innerText = r;
+        const bits = Math.round(len * Math.log2(c.length));
+        document.getElementById('passStrength').textContent = '強さの目安: 約 ' + bits + ' ビット（' + (bits >= 100 ? 'とても強い' : bits >= 70 ? '強い' : bits >= 45 ? '普通' : '弱め') + '）';
+    }
+    function copyPass() {
+        const v = document.getElementById('passOutput').innerText;
+        if (v && v !== '********' && navigator.clipboard) navigator.clipboard.writeText(v);
     }
 
     let qrcodeObj = new QRCode(document.getElementById("qrcode"), { width: 160, height: 160 });
