@@ -96,7 +96,13 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
       <h2>3. 文字を入れる</h2>
       <div class="field"><div class="label">バッジ（小さいラベル・任意）</div><input type="text" id="badge" placeholder="例：期間限定" maxlength="12"></div>
       <div class="field"><div class="label">見出し</div><textarea id="headline" placeholder="静けさの中に、届くことば。">静けさの中に、届くことば。</textarea></div>
-      <div class="field"><div class="label">説明（任意）</div><textarea id="sub" placeholder="サブコピーをここに">あなたの広告を、もっと自由に。</textarea></div>
+      <div class="field"><div class="label">サブタイトル（任意）</div><textarea id="sub" placeholder="見出しの下に出る小さめの文字">あなたの広告を、もっと自由に。</textarea></div>
+      <div class="row">
+        <div class="field"><div class="label">サブタイトルの表示</div>
+          <div class="seg" id="subShowSeg"><button data-v="on" class="on">表示</button><button data-v="off">なし</button></div>
+        </div>
+        <div class="field"><div class="label">サブタイトルの色</div><input type="color" id="subColor" value="#ffffff"></div>
+      </div>
       <div class="field"><div class="label">ボタン文字（任意）</div><input type="text" id="cta" placeholder="例：詳しく見る" maxlength="14" value="詳しく見る"></div>
       <div class="row">
         <div class="field"><div class="label">ボタンの表示</div>
@@ -254,7 +260,7 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
 <script>
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-let bgImg = null, logoImg = null, pattern = 'circles', align = 'center', ctaStyle = 'fill', ctaShow = 'on', embedType = 'file';
+let bgImg = null, logoImg = null, pattern = 'circles', align = 'center', ctaStyle = 'fill', ctaShow = 'on', subShow = 'on', embedType = 'file';
 
 const SIZES = [
   ['レクタングル 300×250',300,250],['ビッグバナー 728×90',728,90],
@@ -307,6 +313,7 @@ seg('patternSeg', v=>pattern=v);
 seg('alignSeg', v=>align=v);
 seg('ctaStyleSeg', v=>ctaStyle=v);
 seg('ctaShowSeg', v=>ctaShow=v);
+seg('subShowSeg', v=>subShow=v);
 seg('embedTypeSeg', v=>{ embedType=v; $('fileNameField').style.display = v==='file' ? '' : 'none'; });
 
 $('bgImage').addEventListener('change', e=>{
@@ -393,7 +400,7 @@ function draw(scale){
   const subSize = Math.max(10, headSize*0.42) * (+$('subScale').value/100);
   const badgeText = $('badge').value.trim();
   const headText = $('headline').value.trim();
-  const subText = $('sub').value.trim();
+  const subText = subShow==='on' ? $('sub').value.trim() : '';
   const ctaText = ctaShow==='on' ? $('cta').value.trim() : '';
   const ctaScale = (+$('ctaSize').value)/100;
   const tc = $('textColor').value;
@@ -404,7 +411,7 @@ function draw(scale){
   ctx.font = `${$('headWeight').value} ${headSize}px ${FF}`;
   const headLines = headText ? wrapText(headText, maxW) : [];
   ctx.font = `500 ${subSize}px ${FF}`;
-  const subLines = subText && !small ? wrapText(subText, maxW) : [];
+  const subLines = subText ? wrapText(subText, maxW) : [];
 
   const badgeH = badgeText && !small ? subSize*1.9 : 0;
   const ctaH = ctaText ? Math.max(26, subSize*2.1) * ctaScale : 0;
@@ -439,7 +446,8 @@ function draw(scale){
   ctx.shadowBlur=0; ctx.shadowOffsetY=0;
   if(subLines.length){
     y += gap*0.7;
-    ctx.globalAlpha=0.88;
+    ctx.fillStyle = $('subColor').value;
+    ctx.globalAlpha=0.92;
     ctx.font = `500 ${subSize}px ${FF}`;
     subLines.forEach(l=>{ ctx.fillText(l, align==='left'?pad:align==='right'?W-pad:W/2, y); y += subSize*1.5; });
     ctx.globalAlpha=1;
@@ -484,7 +492,7 @@ const VALS={headScale:'headScaleVal',overlay:'overlayVal',letterSpacing:'letterV
   gradAngle:'angleVal',patternAlpha:'patVal',cornerRadius:'radiusVal',borderW:'borderVal',logoSize:'logoVal',ctaSize:'ctaSizeVal'};
 ['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','overlay',
  'fontFamily','headWeight','letterSpacing','lineHeight','subScale','padScale','yOffset','shadow','strokeW',
- 'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor','logoPos','logoSize','ctaSize']
+ 'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor','logoPos','logoSize','ctaSize','subColor']
 .forEach(id=>$(id).addEventListener('input',()=>{
   Object.entries(VALS).forEach(([k,v])=>{ $(v).textContent=$(k).value; });
   draw();
@@ -535,7 +543,7 @@ function state(){
   return {width:$('width').value,height:$('height').value,bg1:$('bg1').value,bg2:$('bg2').value,
     badge:$('badge').value,headline:$('headline').value,sub:$('sub').value,cta:$('cta').value,
     textColor:$('textColor').value,ctaColor:$('ctaColor').value,headScale:$('headScale').value,
-    pattern,align,ctaStyle,ctaShow,ctaSize:$('ctaSize').value,linkUrl:$('linkUrl').value,
+    pattern,align,ctaStyle,ctaShow,subShow,subColor:$('subColor').value,ctaSize:$('ctaSize').value,linkUrl:$('linkUrl').value,
     fontFamily:$('fontFamily').value,headWeight:$('headWeight').value,letterSpacing:$('letterSpacing').value,
     lineHeight:$('lineHeight').value,subScale:$('subScale').value,padScale:$('padScale').value,
     yOffset:$('yOffset').value,shadow:$('shadow').value,strokeW:$('strokeW').value,strokeColor:$('strokeColor').value,
@@ -547,9 +555,9 @@ function apply(s){
    'fontFamily','headWeight','letterSpacing','lineHeight','subScale','padScale','yOffset','shadow','strokeW',
    'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor','ctaSize']
     .forEach(id=>{ if(s[id]!==undefined) $(id).value=s[id]; });
-  pattern=s.pattern||'circles'; align=s.align||'center'; ctaStyle=s.ctaStyle||'fill'; ctaShow=s.ctaShow||'on';
+  pattern=s.pattern||'circles'; align=s.align||'center'; ctaStyle=s.ctaStyle||'fill'; ctaShow=s.ctaShow||'on'; subShow=s.subShow||'on'; if(s.subColor) $('subColor').value=s.subColor;
   Object.entries(VALS).forEach(([k,v])=>{ $(v).textContent=$(k).value; });
-  [['patternSeg',pattern],['alignSeg',align],['ctaStyleSeg',ctaStyle],['ctaShowSeg',ctaShow]].forEach(([id,v])=>{
+  [['patternSeg',pattern],['alignSeg',align],['ctaStyleSeg',ctaStyle],['ctaShowSeg',ctaShow],['subShowSeg',subShow]].forEach(([id,v])=>{
     $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   });
   $('headScaleVal').textContent=$('headScale').value;
