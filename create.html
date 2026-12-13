@@ -1,505 +1,427 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  
-  <link rel="icon" type="image/png" sizes="48x48" href="/favicon2.png">
-   <!-- タブ用（ブラウザのアドレスバーやタブに表示） -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon2.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png">
-  
-  <!-- Google tag (gtag.js) -->
+<meta name="description" content="Ad-Hubの広告作成ツール。テンプレートとサイズを選んで、文字を入れるだけでバナー広告・SNS広告を作成。PNGダウンロードと埋め込みコード生成に対応。">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D6SC2D5KK4"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-D6SC2D5KK4');
-</script>
-  <script>
-  // テーマ
-  const theme = localStorage.getItem('theme');
-  if (theme === 'dark') {
-    document.documentElement.classList.add('dark');
-    document.body.classList.add('dark');
-  }
-
-  // フォント
-  const font = localStorage.getItem('font');
-  if (font) {
-    document.body.style.fontFamily = font;
-  }
-
-  // 余白
-  const padding = localStorage.getItem('padding');
-  if (padding) {
-    document.documentElement.style.setProperty('--padding', padding);
-  }
-
-  // Labs
-  const labs = localStorage.getItem('labs');
-  if (labs === 'on') {
-    document.body.dataset.labs = 'on';
-  }
-</script>
-
-  <title>Ad-Hub</title>
-  <style>
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font, "Hiragino Sans", sans-serif);
-}
-
-    :root {
-      --bg: #0f1115;
-      --panel: #151922;
-      --border: #222737;
-      --text: #e8ebf0;
-      --muted: #9aa3b2;
-      --accent: #7aa2ff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: linear-gradient(180deg, #0d1017, #0f1115 60%);
-      color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, "Inter", "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
-    }
-    header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 12px;
-      position: sticky; top: 0; background: rgba(15,17,21,0.85); backdrop-filter: blur(8px);
-    }
-    header .logo {
-      width: 28px; height: 28px; border-radius: 6px;
-      background: radial-gradient(100% 100% at 0% 0%, #6f8cff, #5066e3);
-      box-shadow: 0 0 0 1px #4454a8 inset, 0 6px 20px rgba(96,120,255,0.35);
-    }
-    header h1 {
-      font-size: 16px; margin: 0; font-weight: 600; letter-spacing: 0.2px;
-    }
-    header .sub { color: var(--muted); font-size: 12px; margin-left: auto; }
-    main {
-      display: grid; grid-template-columns: 320px 1fr 360px;
-      gap: 20px; padding: 20px;
-    }
-    .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px;
-    }
-    .panel h2 {
-      margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #cfd6e6;
-    }
-    .field { display: grid; gap: 6px; margin-bottom: 12px; }
-    .label { color: var(--muted); font-size: 12px; }
-    input[type="text"], input[type="number"], input[type="color"], select, textarea {
-      width: 100%; background: #11151e; border: 1px solid #1c2130; color: var(--text);
-      padding: 8px 10px; border-radius: 10px; outline: none;
-    }
-    input[type="file"] {
-      width: 100%;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 12px; border-radius: 10px; border: 1px solid #2a3146;
-      background: #121624; color: var(--text); cursor: pointer; user-select: none;
-    }
-    .btn.primary {
-      background: #182043; border-color: #24306a; color: #e9edff;
-      box-shadow: 0 6px 18px rgba(108,136,255,0.25) inset, 0 4px 20px rgba(94,120,255,0.2);
-    }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .canvas-wrap {
-      display: grid; place-items: center; min-height: 420px; padding: 16px;
-      background: #0d1017; border-radius: 12px; border: 1px dashed #283049;
-    }
-    canvas { border-radius: 8px; background: #0b0e14; }
-    .hint { color: var(--muted); font-size: 12px; }
-    .code {
-      width: 100%; min-height: 120px; background: #0d1017; color: #cfe2ff;
-      border: 1px solid #24304a; border-radius: 10px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      white-space: pre-wrap;
-    }
-    .kicker { color: #cfd6e6; font-size: 13px; margin: 8px 0 12px; }
-    footer {
-      padding: 12px 20px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border);
-    }
-    .stack { display: grid; gap: 8px; }
-  </style>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-D6SC2D5KK4');</script>
+<title>広告をつくる | Ad-Hub</title>
+<style>
+:root{--bg:#0f1115;--panel:#151922;--border:#222737;--text:#e8ebf0;--muted:#9aa3b2;--accent:#7aa2ff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0d1017,#0f1115 60%);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;position:sticky;top:0;background:rgba(15,17,21,.88);backdrop-filter:blur(8px);z-index:10}
+.logo{width:28px;height:28px;border-radius:6px;background:radial-gradient(100% 100% at 0 0,#6f8cff,#5066e3);box-shadow:0 0 0 1px #4454a8 inset}
+header h1{font-size:16px;margin:0;font-weight:600}
+header a{color:var(--muted);font-size:13px;text-decoration:none;margin-left:auto}
+main{display:grid;grid-template-columns:340px 1fr;gap:18px;padding:18px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:14px;color:#cfd6e6}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.label{color:var(--muted);font-size:12px}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;background:#11151e;border:1px solid #1c2130;color:var(--text);padding:9px 10px;border-radius:10px;outline:none;font-size:14px}
+input[type=color]{width:100%;height:38px;background:#11151e;border:1px solid #1c2130;border-radius:10px;padding:3px}
+input[type=range]{width:100%}
+textarea{resize:vertical;min-height:56px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 11px;border-radius:999px;border:1px solid #2a3146;background:#121624;color:var(--text);font-size:12.5px;cursor:pointer}
+.chip.on{background:#24306a;border-color:#3d55b8;color:#fff}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sw{height:38px;border-radius:9px;cursor:pointer;border:2px solid transparent}
+.sw.on{border-color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:10px;border:1px solid #2a3146;background:#121624;color:var(--text);cursor:pointer;font-size:14px;width:100%}
+.btn.primary{background:linear-gradient(135deg,#3d55b8,#6f8cff);border-color:#3d55b8;color:#fff;font-weight:700}
+.btn:active{transform:scale(.98)}
+.stack{display:grid;gap:8px}
+.canvas-wrap{display:grid;place-items:center;min-height:340px;padding:18px;background:#0d1017;border-radius:12px;border:1px dashed #283049;overflow:auto}
+canvas{border-radius:8px;max-width:100%;height:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.hint{color:var(--muted);font-size:12px;line-height:1.6}
+.code{width:100%;min-height:84px;background:#0d1017;color:#cfe2ff;border:1px solid #24304a;border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;white-space:pre-wrap;word-break:break-all}
+.seg{display:flex;background:#11151e;border:1px solid #1c2130;border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:9px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px}
+.seg button.on{background:#24306a;color:#fff}
+.saved-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.saved-item button{padding:5px 10px;border-radius:8px;border:1px solid #2a3146;background:#121624;color:var(--text);cursor:pointer;font-size:12px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#24306a;color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;transition:.3s;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);text-align:center}
+@media(max-width:860px){main{grid-template-columns:1fr;padding:12px}.canvas-wrap{min-height:220px}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="logo" aria-hidden="true"></div>
-    <h1>Ad-Hub</h1>
-    <div class="sub">あなたの作成した広告</div>
-  </header>
+<header>
+  <div class="logo" aria-hidden="true"></div>
+  <h1>Ad-Hub 広告をつくる</h1>
+  <a href="/ad-hub">← Ad Hubトップ</a>
+</header>
 
-  <main>
-    <!-- 左：設定 -->
+<main>
+  <div>
     <section class="panel">
-      <h2>設定</h2>
+      <h2>1. サイズを選ぶ</h2>
+      <div class="chips" id="sizeChips"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><div class="label">幅（px）</div><input type="number" id="width" min="100" max="2000" step="10" value="300"></div>
+        <div class="field"><div class="label">高さ（px）</div><input type="number" id="height" min="50" max="2000" step="10" value="250"></div>
+      </div>
+    </section>
 
-      <div class="row">
-        <div class="field">
-          <div class="label">幅（px）</div>
-          <input type="number" id="width" min="120" max="1200" step="10" value="300">
-        </div>
-        <div class="field">
-          <div class="label">高さ（px）</div>
-          <input type="number" id="height" min="120" max="1200" step="10" value="250">
+    <section class="panel">
+      <h2>2. デザイン</h2>
+      <div class="label" style="margin-bottom:7px">カラーテーマ</div>
+      <div class="swatches" id="swatches"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><div class="label">背景色（左）</div><input type="color" id="bg1" value="#1a237e"></div>
+        <div class="field"><div class="label">背景色（右）</div><input type="color" id="bg2" value="#6f8cff"></div>
+      </div>
+      <div class="field"><div class="label">模様</div>
+        <div class="seg" id="patternSeg">
+          <button data-v="circles" class="on">円</button><button data-v="diagonal">斜線</button><button data-v="dots">ドット</button><button data-v="none">なし</button>
         </div>
       </div>
-
-      <div class="field">
-        <div class="label">背景色</div>
-        <input type="color" id="bgColor" value="#0b0e14">
-      </div>
-
-      <div class="field">
-        <div class="label">背景画像（任意）</div>
+      <div class="field"><div class="label">背景画像（任意）</div>
         <input type="file" id="bgImage" accept="image/*">
-        <div class="hint">推奨：横長画像。キャンバスにフィットするように自動で調整します。</div>
       </div>
+      <div class="field" id="overlayField" style="display:none"><div class="label">画像の暗さ <span id="overlayVal">45</span>%</div>
+        <input type="range" id="overlay" min="0" max="85" value="45">
+      </div>
+      <button class="btn" id="clearImage" style="display:none">背景画像を外す</button>
+    </section>
 
-      <div class="field">
-        <div class="label">見出しテキスト</div>
-        <input type="text" id="headline" placeholder="静けさの中に、届くことば。">
-      </div>
+    <section class="panel">
+      <h2>3. 文字を入れる</h2>
+      <div class="field"><div class="label">バッジ（小さいラベル・任意）</div><input type="text" id="badge" placeholder="例：期間限定" maxlength="12"></div>
+      <div class="field"><div class="label">見出し</div><textarea id="headline" placeholder="静けさの中に、届くことば。">静けさの中に、届くことば。</textarea></div>
+      <div class="field"><div class="label">説明（任意）</div><textarea id="sub" placeholder="サブコピーをここに">あなたの広告を、もっと自由に。</textarea></div>
+      <div class="field"><div class="label">ボタン文字（任意）</div><input type="text" id="cta" placeholder="例：詳しく見る" maxlength="14" value="詳しく見る"></div>
       <div class="row">
-        <div class="field">
-          <div class="label">見出しサイズ</div>
-          <input type="number" id="headlineSize" min="10" max="120" value="28">
-        </div>
-        <div class="field">
-          <div class="label">見出し色</div>
-          <input type="color" id="headlineColor" value="#e8ebf0">
+        <div class="field"><div class="label">文字色</div><input type="color" id="textColor" value="#ffffff"></div>
+        <div class="field"><div class="label">ボタン色</div><input type="color" id="ctaColor" value="#ff7043"></div>
+      </div>
+      <div class="field"><div class="label">見出しの大きさ <span id="headScaleVal">100</span>%</div>
+        <input type="range" id="headScale" min="50" max="160" value="100">
+      </div>
+      <div class="field"><div class="label">配置</div>
+        <div class="seg" id="alignSeg">
+          <button data-v="left">左寄せ</button><button data-v="center" class="on">中央</button><button data-v="right">右寄せ</button>
         </div>
       </div>
+      <button class="btn" id="shuffleCopy">コピーの案をランダム表示</button>
+    </section>
+  </div>
 
-      <div class="field">
-        <div class="label">説明テキスト（任意）</div>
-        <textarea id="body" rows="3" placeholder="余白と世界観を大切にした広告テンプレート。"></textarea>
-      </div>
-      <div class="row">
-        <div class="field">
-          <div class="label">説明サイズ</div>
-          <input type="number" id="bodySize" min="8" max="36" value="14">
-        </div>
-        <div class="field">
-          <div class="label">説明色</div>
-          <input type="color" id="bodyColor" value="#b8c2d6">
-        </div>
-      </div>
+  <div>
+    <section class="panel">
+      <h2>プレビュー（自動更新）</h2>
+      <div class="canvas-wrap"><canvas id="cv" width="300" height="250"></canvas></div>
+      <p class="hint" id="sizeHint" style="margin-top:10px"></p>
+    </section>
 
-      <div class="row">
-        <div class="field">
-          <div class="label">パディング</div>
-          <input type="number" id="padding" min="0" max="120" value="18">
-        </div>
-        <div class="field">
-          <div class="label">行間（見出し/説明）</div>
-          <input type="number" id="leading" min="0" max="60" value="6">
-        </div>
-      </div>
-
+    <section class="panel">
+      <h2>4. 書き出す</h2>
       <div class="stack">
-        <button class="btn primary" id="renderBtn">プレビュー更新</button>
-        <div class="hint">変更後は「プレビュー更新」を押してください。</div>
+        <button class="btn primary" id="dlPng">PNGでダウンロード（2倍解像度）</button>
+        <button class="btn" id="dlJpg">JPEGでダウンロード</button>
       </div>
+      <div class="field" style="margin-top:14px"><div class="label">リンク先URL（埋め込み用・任意）</div>
+        <input type="url" id="linkUrl" placeholder="https://example.com/">
+      </div>
+      <div class="field"><div class="label">埋め込みコード（imgタグ）</div>
+        <div class="code" id="embedCode">「コードを生成」を押すとここに表示されます</div>
+      </div>
+      <div class="row">
+        <button class="btn" id="genCode">コードを生成</button>
+        <button class="btn" id="copyCode">コードをコピー</button>
+      </div>
+      <p class="hint" style="margin-top:8px">埋め込みコードは画像をそのまま埋め込む形式です。画像ファイルとしてダウンロードして使うのがおすすめです。</p>
     </section>
 
-    <!-- 中央：キャンバス -->
     <section class="panel">
-      <h2>プレビュー</h2>
-      <div class="canvas-wrap">
-        <canvas id="canvas" width="300" height="250" aria-label="広告プレビュー"></canvas>
+      <h2>デザインを保存</h2>
+      <div class="row">
+        <button class="btn" id="saveDesign">今のデザインを保存</button>
+        <button class="btn" id="resetAll">リセット</button>
       </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn" id="downloadBtn" disabled>PNGでダウンロード</button>
-        <button class="btn" id="copyImgEmbedBtn" disabled>img埋め込みをコピー</button>
-      </div>
-      <div class="hint" style="margin-top:8px;">
-        まずはPNG画像としての埋め込みを提供します。後でホスティングに切り替えればiframeにも対応可能です。
-      </div>
+      <div id="savedList" style="margin-top:8px"></div>
+      <p class="hint">保存はこの端末のブラウザ内にだけ残ります。</p>
     </section>
+  </div>
+</main>
 
-    <!-- 右：埋め込みコード -->
-    <section class="panel">
-      <h2>埋め込みコード</h2>
-      <p class="kicker">生成された広告を、他サイトへ貼り付けるためのコードです。</p>
-      <textarea id="embedCode" class="code" readonly placeholder="ここに埋め込みコードが表示されます"></textarea>
-      <div class="row" style="margin-top:10px;">
-        <button class="btn" id="copyCodeBtn" disabled>コードをコピー</button>
-        <button class="btn" id="clearBtn">リセット</button>
-      </div>
-      <div class="hint" style="margin-top:8px;">
-        現在は <strong>data URL を使った img タグ</strong>を発行します。公開ホスティングに切り替える際は、画像をサーバーへ保存し、<code>&lt;iframe src="...">&lt;/iframe></code> を発行する構成に変更できます。
-      </div>
-    </section>
-  </main>
+<footer>Ad-Hub — 広告を、自由に。</footer>
+<div id="toast"></div>
 
-  <footer>
-    試作版・ローカルのみで動作。後で保存・共有・iframe対応を追加予定。
-  </footer>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let bgImg = null, pattern = 'circles', align = 'center';
 
-  <script>
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
+const SIZES = [
+  ['レクタングル 300×250',300,250],['ビッグバナー 728×90',728,90],
+  ['スマホバナー 320×50',320,50],['ラージ 336×280',336,280],
+  ['正方形 1080×1080',1080,1080],['SNS横長 1200×628',1200,628],
+  ['ストーリー 1080×1920',1080,1920],['スカイスクレーパー 160×600',160,600]
+];
+const THEMES = [
+  ['#1a237e','#6f8cff','#ffffff','#ff7043'],['#0d47a1','#26c6da','#ffffff','#ffd54f'],
+  ['#4a148c','#ab47bc','#ffffff','#69f0ae'],['#b71c1c','#ff7043','#ffffff','#fff176'],
+  ['#1b5e20','#66bb6a','#ffffff','#ffd54f'],['#263238','#78909c','#ffffff','#ffca28'],
+  ['#f5f5f5','#e0e0e0','#212121','#e53935'],['#fff3e0','#ffcc80','#4e342e','#d84315'],
+  ['#fce4ec','#f48fb1','#4a148c','#c2185b'],['#000000','#37474f','#ffffff','#40c4ff'],
+  ['#00695c','#4db6ac','#ffffff','#ffee58'],['#e65100','#ffb74d','#ffffff','#4e342e']
+];
+const COPIES = [
+  ['期間限定','今だけの特別価格','この機会をお見逃しなく','今すぐチェック'],
+  ['新登場','ついに、できました','あなたの毎日が変わる一品','詳しく見る'],
+  ['','静けさの中に、届くことば。','あなたの広告を、もっと自由に。','詳しく見る'],
+  ['無料体験','まずは0円で試せる','登録は1分で完了します','無料ではじめる'],
+  ['人気No.1','選ばれ続けて10年','みんなが使っている理由がある','理由を見る'],
+  ['セール開催中','最大50%OFF','在庫がなくなり次第終了','セール会場へ'],
+  ['','知らないと損する話','プロが教える3つのコツ','続きを読む'],
+  ['新機能','もっと速く、もっと簡単に','アップデートで生まれ変わりました','使ってみる']
+];
 
-    const ui = {
-      width: document.getElementById('width'),
-      height: document.getElementById('height'),
-      bgColor: document.getElementById('bgColor'),
-      bgImage: document.getElementById('bgImage'),
-      headline: document.getElementById('headline'),
-      headlineSize: document.getElementById('headlineSize'),
-      headlineColor: document.getElementById('headlineColor'),
-      body: document.getElementById('body'),
-      bodySize: document.getElementById('bodySize'),
-      bodyColor: document.getElementById('bodyColor'),
-      padding: document.getElementById('padding'),
-      leading: document.getElementById('leading'),
-      renderBtn: document.getElementById('renderBtn'),
-      downloadBtn: document.getElementById('downloadBtn'),
-      copyImgEmbedBtn: document.getElementById('copyImgEmbedBtn'),
-      embedCode: document.getElementById('embedCode'),
-      copyCodeBtn: document.getElementById('copyCodeBtn'),
-      clearBtn: document.getElementById('clearBtn')
-    };
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
 
-    let bgBitmap = null;
+// サイズチップ
+SIZES.forEach(([name,w,h])=>{
+  const b=document.createElement('button'); b.className='chip'; b.textContent=name;
+  b.onclick=()=>{ $('width').value=w; $('height').value=h; draw(); };
+  $('sizeChips').appendChild(b);
+});
+// テーマ
+THEMES.forEach(([a,b,t,c],i)=>{
+  const d=document.createElement('div'); d.className='sw'+(i===0?' on':'');
+  d.style.background=`linear-gradient(135deg,${a},${b})`;
+  d.onclick=()=>{ $('bg1').value=a; $('bg2').value=b; $('textColor').value=t; $('ctaColor').value=c;
+    document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on')); d.classList.add('on'); draw(); };
+  $('swatches').appendChild(d);
+});
+function seg(id, fn){
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    $(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); fn(b.dataset.v); draw();
+  });
+}
+seg('patternSeg', v=>pattern=v);
+seg('alignSeg', v=>align=v);
 
-    async function fileToBitmap(file) {
-      if (!file) return null;
-      const blobURL = URL.createObjectURL(file);
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = blobURL;
-      await img.decode().catch(() => new Promise((res, rej) => {
-        img.onload = res; img.onerror = rej;
-      }));
-      const bitmap = await createImageBitmap(img);
-      URL.revokeObjectURL(blobURL);
-      return bitmap;
+$('bgImage').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{ bgImg=img; $('overlayField').style.display=''; $('clearImage').style.display=''; draw(); };
+  img.src=URL.createObjectURL(f);
+});
+$('clearImage').onclick=()=>{ bgImg=null; $('bgImage').value=''; $('overlayField').style.display='none'; $('clearImage').style.display='none'; draw(); };
+
+function wrapText(text, maxW){
+  const lines=[];
+  text.split('\n').forEach(para=>{
+    if(!para){ lines.push(''); return; }
+    let line='';
+    for(const ch of para){
+      if(ctx.measureText(line+ch).width > maxW && line){ lines.push(line); line=ch; }
+      else line+=ch;
     }
+    lines.push(line);
+  });
+  return lines;
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
 
-    function fitCover(ctx, bitmap, w, h) {
-      const iw = bitmap.width, ih = bitmap.height;
-      const scale = Math.max(w / iw, h / ih);
-      const dw = iw * scale, dh = ih * scale;
-      const dx = (w - dw) / 2, dy = (h - dh) / 2;
-      ctx.drawImage(bitmap, dx, dy, dw, dh);
-    }
+function draw(scale){
+  scale = scale || 1;
+  const W = Math.max(100, Math.min(2000, +$('width').value||300));
+  const H = Math.max(50, Math.min(2000, +$('height').value||250));
+  cv.width = W*scale; cv.height = H*scale;
+  cv.style.width = Math.min(W, 640)+'px';
+  ctx.setTransform(scale,0,0,scale,0,0);
+  $('sizeHint').textContent = `サイズ：${W}×${H}px ／ ダウンロード時は${W*2}×${H*2}px（2倍）で書き出します`;
 
-    function drawRoundedRect(ctx, x, y, w, h, r) {
-      const rr = Math.min(r, w/2, h/2);
-      ctx.beginPath();
-      ctx.moveTo(x+rr, y);
-      ctx.arcTo(x+w, y, x+w, y+h, rr);
-      ctx.arcTo(x+w, y+h, x, y+h, rr);
-      ctx.arcTo(x, y+h, x, y, rr);
-      ctx.arcTo(x, y, x+w, y, rr);
-      ctx.closePath();
-    }
-
-    function render() {
-      const W = parseInt(ui.width.value, 10) || 300;
-      const H = parseInt(ui.height.value, 10) || 250;
-      canvas.width = W; canvas.height = H;
-
-      // 背景
-      ctx.save();
-      ctx.fillStyle = ui.bgColor.value || '#0b0e14';
-      ctx.fillRect(0, 0, W, H);
-      if (bgBitmap) {
-        fitCover(ctx, bgBitmap, W, H);
-        // うっすら暗く
-        ctx.fillStyle = 'rgba(10,12,18,0.35)';
-        ctx.fillRect(0, 0, W, H);
-      }
-      ctx.restore();
-
-      // コンテナ（余白）
-      const pad = Math.max(0, parseInt(ui.padding.value, 10) || 18);
-      const leading = Math.max(0, parseInt(ui.leading.value, 10) || 6);
-      const innerW = W - pad*2;
-
-      // タイトル
-      const headline = ui.headline.value.trim();
-      if (headline.length) {
-        const size = Math.max(8, parseInt(ui.headlineSize.value, 10) || 28);
-        ctx.font = `600 ${size}px/1.2 ${getFontStack()}`;
-        ctx.fillStyle = ui.headlineColor.value || '#e8ebf0';
-        drawTextWrap(ctx, headline, pad, pad + size, innerW);
-      }
-
-      // 説明
-      const body = ui.body.value.trim();
-      if (body.length) {
-        const bodySize = Math.max(8, parseInt(ui.bodySize.value, 10) || 14);
-        const headHeight = measureBlockHeight(ctx, headline, innerW);
-        const startY = pad + (headline.length ? headHeight + leading + bodySize : bodySize);
-        ctx.font = `400 ${bodySize}px/1.55 ${getFontStack()}`;
-        ctx.fillStyle = ui.bodyColor.value || '#b8c2d6';
-        drawTextWrap(ctx, body, pad, startY, innerW);
-      }
-
-      // 角丸枠の軽い縁取り（静かな存在感）
-      ctx.save();
-      drawRoundedRect(ctx, 0.5, 0.5, W-1, H-1, 8);
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
-
-      // 操作
-      ui.downloadBtn.disabled = false;
-      ui.copyImgEmbedBtn.disabled = false;
-      updateEmbedCode(); // 毎回更新
-    }
-
-    function getFontStack() {
-      return `ui-sans-serif, -apple-system, "Inter", "Hiragino Sans", "Noto Sans JP", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
-    }
-
-    function drawTextWrap(ctx, text, x, baselineY, maxWidth) {
-      // 行分割（ざっくり）
-      const words = text.split(/(\s+)/);
-      const lines = [];
-      let line = '';
-      for (const w of words) {
-        const test = line + w;
-        const m = ctx.measureText(test);
-        if (m.width > maxWidth && line !== '') {
-          lines.push(line.trim());
-          line = w.trim();
-        } else {
-          line = test;
-        }
-      }
-      if (line.trim().length) lines.push(line.trim());
-
-      const metrics = ctx.measureText('M');
-      const lineHeight = (ctx.font.match(/\/([0-9.]+)/)?.[1] || 1.4) * metrics.actualBoundingBoxAscent;
-      let y = baselineY;
-      for (const ln of lines) {
-        ctx.fillText(ln, x, y);
-        y += lineHeight;
+  // 背景
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,$('bg1').value); g.addColorStop(1,$('bg2').value);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  if(bgImg){
+    const s=Math.max(W/bgImg.width,H/bgImg.height);
+    const dw=bgImg.width*s, dh=bgImg.height*s;
+    ctx.drawImage(bgImg,(W-dw)/2,(H-dh)/2,dw,dh);
+    ctx.fillStyle=`rgba(0,0,0,${(+$('overlay').value)/100})`;
+    ctx.fillRect(0,0,W,H);
+  } else if(pattern!=='none'){
+    ctx.save(); ctx.globalAlpha=0.14; ctx.fillStyle='#ffffff'; ctx.strokeStyle='#ffffff';
+    if(pattern==='circles'){
+      [[W*0.92,H*0.08,H*0.55],[W*0.98,H*0.75,H*0.38],[W*0.05,H*0.95,H*0.3]].forEach(([x,y,r])=>{
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+      });
+    } else if(pattern==='diagonal'){
+      ctx.lineWidth=Math.max(6,H*0.05);
+      for(let x=-H;x<W+H;x+=Math.max(34,H*0.22)){ ctx.beginPath(); ctx.moveTo(x,H); ctx.lineTo(x+H*0.6,0); ctx.stroke(); }
+    } else if(pattern==='dots'){
+      const step=Math.max(22,H*0.14), r=Math.max(2,H*0.016);
+      for(let x=step/2;x<W;x+=step) for(let y=step/2;y<H;y+=step){
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
       }
     }
+    ctx.restore();
+  }
 
-    function measureBlockHeight(ctx, text, maxWidth) {
-      if (!text || !text.trim()) return 0;
-      const temp = document.createElement('canvas').getContext('2d');
-      temp.font = ctx.font;
-      const words = text.split(/(\s+)/);
-      const lines = [];
-      let line = '';
-      for (const w of words) {
-        const test = line + w;
-        const m = temp.measureText(test);
-        if (m.width > maxWidth && line !== '') {
-          lines.push(line.trim());
-          line = w.trim();
-        } else {
-          line = test;
-        }
-      }
-      if (line.trim().length) lines.push(line.trim());
-      const metrics = temp.measureText('M');
-      const lineHeight = (temp.font.match(/\/([0-9.]+)/)?.[1] || 1.4) * metrics.actualBoundingBoxAscent;
-      return lines.length * lineHeight;
-    }
+  const pad = Math.max(14, Math.min(W,H)*0.09);
+  const maxW = W - pad*2;
+  const small = H < 140; // 横長バナー
+  const headSize = (small ? H*0.34 : Math.min(W,H)*0.135) * (+$('headScale').value/100);
+  const subSize = Math.max(11, headSize*0.42);
+  const badgeText = $('badge').value.trim();
+  const headText = $('headline').value.trim();
+  const subText = $('sub').value.trim();
+  const ctaText = $('cta').value.trim();
+  const tc = $('textColor').value;
 
-    // 埋め込みコード（img data URL）
-    function updateEmbedCode() {
-      const dataUrl = canvas.toDataURL('image/png');
-      const w = canvas.width, h = canvas.height;
-      const code =
-`<!-- PNG広告の簡易埋め込み（data URL） -->
-<img src="${dataUrl}" alt="Ad" width="${w}" height="${h}" style="display:inline-block;border-radius:8px;" />`;
-      ui.embedCode.value = code;
-      ui.copyCodeBtn.disabled = false;
-    }
+  ctx.textBaseline='top';
+  ctx.font = `800 ${headSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+  const headLines = headText ? wrapText(headText, maxW) : [];
+  ctx.font = `500 ${subSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+  const subLines = subText && !small ? wrapText(subText, maxW) : [];
 
-    // イベント
-    ui.renderBtn.addEventListener('click', render);
+  const badgeH = badgeText && !small ? subSize*1.9 : 0;
+  const ctaH = ctaText ? Math.max(30, subSize*2.1) : 0;
+  const gap = headSize*0.35;
+  const totalH = badgeH + headLines.length*headSize*1.25 + (subLines.length? gap*0.7 + subLines.length*subSize*1.5 : 0) + (ctaH? gap + ctaH : 0);
+  let y = Math.max(pad*0.6, (H-totalH)/2);
 
-    ui.bgImage.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      bgBitmap = await fileToBitmap(file);
-      render();
-    });
+  const xFor = w => align==='left' ? pad : align==='right' ? W-pad-w : (W-w)/2;
+  ctx.textAlign = align;
 
-    ui.downloadBtn.addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = `ad_${canvas.width}x${canvas.height}.png`;
-      a.click();
-    });
+  if(badgeH){
+    ctx.font = `700 ${subSize*0.92}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    const bw = ctx.measureText(badgeText).width + subSize*1.6;
+    ctx.fillStyle = $('ctaColor').value;
+    roundRect(xFor(bw), y, bw, badgeH, badgeH/2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(badgeText, align==='left'?pad+bw/2:align==='right'?W-pad-bw/2:W/2, y+badgeH/2-subSize*0.55);
+    ctx.textAlign = align;
+    y += badgeH + gap*0.8;
+  }
+  ctx.fillStyle = tc;
+  ctx.font = `800 ${headSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+  ctx.shadowColor='rgba(0,0,0,0.25)'; ctx.shadowBlur=headSize*0.12; ctx.shadowOffsetY=2;
+  headLines.forEach(l=>{ ctx.fillText(l, align==='left'?pad:align==='right'?W-pad:W/2, y); y += headSize*1.25; });
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  if(subLines.length){
+    y += gap*0.7;
+    ctx.globalAlpha=0.88;
+    ctx.font = `500 ${subSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    subLines.forEach(l=>{ ctx.fillText(l, align==='left'?pad:align==='right'?W-pad:W/2, y); y += subSize*1.5; });
+    ctx.globalAlpha=1;
+  }
+  if(ctaH){
+    y += gap;
+    ctx.font = `700 ${subSize*1.02}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    const bw = ctx.measureText(ctaText).width + subSize*2.6;
+    const bx = xFor(bw);
+    ctx.fillStyle = $('ctaColor').value;
+    roundRect(bx, y, bw, ctaH, ctaH/2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign='center';
+    ctx.fillText(ctaText, bx+bw/2, y+ctaH/2-subSize*0.58);
+  }
+}
 
-    ui.copyImgEmbedBtn.addEventListener('click', async () => {
-      const code =
-`<img src="${canvas.toDataURL('image/png')}" alt="Ad" width="${canvas.width}" height="${canvas.height}" style="display:inline-block;border-radius:8px;" />`;
-      try {
-        await navigator.clipboard.writeText(code);
-        toast('img埋め込みコードをコピーしました');
-      } catch {
-        ui.embedCode.select();
-        toast('コピーに失敗。コード欄を選択しました');
-      }
-    });
+['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','overlay']
+.forEach(id=>$(id).addEventListener('input',()=>{
+  $('headScaleVal').textContent=$('headScale').value;
+  $('overlayVal').textContent=$('overlay').value;
+  draw();
+}));
 
-    ui.copyCodeBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(ui.embedCode.value);
-        toast('埋め込みコードをコピーしました');
-      } catch {
-        ui.embedCode.select();
-        toast('コピーに失敗。コード欄を選択しました');
-      }
-    });
+$('shuffleCopy').onclick=()=>{
+  const c=COPIES[Math.floor(Math.random()*COPIES.length)];
+  $('badge').value=c[0]; $('headline').value=c[1]; $('sub').value=c[2]; $('cta').value=c[3];
+  draw(); toast('コピー案を表示しました');
+};
 
-    ui.clearBtn.addEventListener('click', () => {
-      ui.headline.value = '';
-      ui.body.value = '';
-      ui.bgImage.value = '';
-      bgBitmap = null;
-      render();
-    });
+function download(type){
+  draw(2);
+  const a=document.createElement('a');
+  a.download = 'ad-hub-banner.' + (type==='image/png'?'png':'jpg');
+  a.href = cv.toDataURL(type, 0.92);
+  a.click();
+  draw(1);
+  toast('ダウンロードしました');
+}
+$('dlPng').onclick=()=>download('image/png');
+$('dlJpg').onclick=()=>download('image/jpeg');
 
-    // 軽いトースト
-    function toast(msg) {
-      const el = document.createElement('div');
-      el.textContent = msg;
-      el.style.position = 'fixed';
-      el.style.left = '50%';
-      el.style.bottom = '18px';
-      el.style.transform = 'translateX(-50%)';
-      el.style.background = 'rgba(24,32,68,0.9)';
-      el.style.color = '#e9edff';
-      el.style.padding = '10px 14px';
-      el.style.border = '1px solid #24306a';
-      el.style.borderRadius = '10px';
-      el.style.boxShadow = '0 6px 18px rgba(108,136,255,0.25)';
-      el.style.zIndex = '9999';
-      document.body.appendChild(el);
-      setTimeout(() => { el.remove(); }, 2000);
-    }
+$('genCode').onclick=()=>{
+  draw(1);
+  const url=$('linkUrl').value.trim();
+  const img=`<img src="${cv.toDataURL('image/png')}" width="${$('width').value}" height="${$('height').value}" alt="広告" style="max-width:100%;height:auto">`;
+  $('embedCode').textContent = url ? `<a href="${url}" target="_blank" rel="noopener">${img}</a>` : img;
+  toast('埋め込みコードを生成しました');
+};
+$('copyCode').onclick=async()=>{
+  const t=$('embedCode').textContent;
+  if(t.startsWith('「')){ toast('先にコードを生成してください'); return; }
+  try{ await navigator.clipboard.writeText(t); toast('コピーしました'); }
+  catch(e){ toast('コピーできませんでした'); }
+};
 
-    // 初期レンダリング
-    render();
-  </script>
+// 保存
+const KEY='adhub_designs';
+function loadSaved(){ try{ return JSON.parse(localStorage.getItem(KEY))||[] }catch(e){ return [] } }
+function state(){
+  return {width:$('width').value,height:$('height').value,bg1:$('bg1').value,bg2:$('bg2').value,
+    badge:$('badge').value,headline:$('headline').value,sub:$('sub').value,cta:$('cta').value,
+    textColor:$('textColor').value,ctaColor:$('ctaColor').value,headScale:$('headScale').value,
+    pattern,align,linkUrl:$('linkUrl').value};
+}
+function apply(s){
+  ['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','linkUrl']
+    .forEach(id=>{ if(s[id]!==undefined) $(id).value=s[id]; });
+  pattern=s.pattern||'circles'; align=s.align||'center';
+  [['patternSeg',pattern],['alignSeg',align]].forEach(([id,v])=>{
+    $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  });
+  $('headScaleVal').textContent=$('headScale').value;
+  draw();
+}
+function renderSaved(){
+  const list=loadSaved(), box=$('savedList');
+  box.innerHTML = list.length ? '' : '<p class="hint">保存したデザインはまだありません。</p>';
+  list.forEach((d,i)=>{
+    const row=document.createElement('div'); row.className='saved-item';
+    const name=document.createElement('span'); name.style.flex='1';
+    name.textContent = d.name; row.appendChild(name);
+    const open=document.createElement('button'); open.textContent='開く';
+    open.onclick=()=>{ apply(d.state); toast('デザインを開きました'); };
+    const del=document.createElement('button'); del.textContent='削除';
+    del.onclick=()=>{ const l=loadSaved(); l.splice(i,1); localStorage.setItem(KEY,JSON.stringify(l)); renderSaved(); };
+    row.appendChild(open); row.appendChild(del); box.appendChild(row);
+  });
+}
+$('saveDesign').onclick=()=>{
+  const list=loadSaved();
+  const name=($('headline').value.trim().split('\n')[0]||'無題')+`（${$('width').value}×${$('height').value}）`;
+  list.unshift({name,state:state()});
+  localStorage.setItem(KEY,JSON.stringify(list.slice(0,20)));
+  renderSaved(); toast('保存しました');
+};
+$('resetAll').onclick=()=>{
+  apply({width:300,height:250,bg1:'#1a237e',bg2:'#6f8cff',badge:'',headline:'静けさの中に、届くことば。',
+    sub:'あなたの広告を、もっと自由に。',cta:'詳しく見る',textColor:'#ffffff',ctaColor:'#ff7043',
+    headScale:100,pattern:'circles',align:'center',linkUrl:''});
+  $('clearImage').click();
+  toast('リセットしました');
+};
+
+draw(); renderSaved();
+</script>
 </body>
 </html>
-
-
-
-
-
-
