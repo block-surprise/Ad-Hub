@@ -99,6 +99,14 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
       <div class="field"><div class="label">説明（任意）</div><textarea id="sub" placeholder="サブコピーをここに">あなたの広告を、もっと自由に。</textarea></div>
       <div class="field"><div class="label">ボタン文字（任意）</div><input type="text" id="cta" placeholder="例：詳しく見る" maxlength="14" value="詳しく見る"></div>
       <div class="row">
+        <div class="field"><div class="label">ボタンの表示</div>
+          <div class="seg" id="ctaShowSeg"><button data-v="on" class="on">表示</button><button data-v="off">なし</button></div>
+        </div>
+        <div class="field"><div class="label">ボタンの大きさ <span id="ctaSizeVal">100</span>%</div>
+          <input type="range" id="ctaSize" min="60" max="200" value="100">
+        </div>
+      </div>
+      <div class="row">
         <div class="field"><div class="label">文字色</div><input type="color" id="textColor" value="#ffffff"></div>
         <div class="field"><div class="label">ボタン色</div><input type="color" id="ctaColor" value="#ff7043"></div>
       </div>
@@ -209,6 +217,15 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
       <div class="field" style="margin-top:14px"><div class="label">リンク先URL（埋め込み用・任意）</div>
         <input type="url" id="linkUrl" placeholder="https://example.com/">
       </div>
+      <div class="field"><div class="label">コードの形式</div>
+        <div class="seg" id="embedTypeSeg">
+          <button data-v="file" class="on">短いコード</button><button data-v="data">画像埋め込み</button>
+        </div>
+        <div class="hint">「短いコード」は画像ファイル名を参照する形式です。PNGをダウンロードして、貼り付け先と同じ場所に置いてください。「画像埋め込み」は画像をコード内に含むので長くなります。</div>
+      </div>
+      <div class="field" id="fileNameField"><div class="label">画像ファイル名</div>
+        <input type="text" id="fileName" value="banner.png">
+      </div>
       <div class="field"><div class="label">埋め込みコード（imgタグ）</div>
         <div class="code" id="embedCode">「コードを生成」を押すとここに表示されます</div>
       </div>
@@ -216,7 +233,7 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
         <button class="btn" id="genCode">コードを生成</button>
         <button class="btn" id="copyCode">コードをコピー</button>
       </div>
-      <p class="hint" style="margin-top:8px">埋め込みコードは画像をそのまま埋め込む形式です。画像ファイルとしてダウンロードして使うのがおすすめです。</p>
+      <p class="hint" style="margin-top:8px">短いコードを使う場合は、先にPNGをダウンロードしてファイル名を合わせて置いてください。</p>
     </section>
 
     <section class="panel">
@@ -237,7 +254,7 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
 <script>
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-let bgImg = null, logoImg = null, pattern = 'circles', align = 'center', ctaStyle = 'fill';
+let bgImg = null, logoImg = null, pattern = 'circles', align = 'center', ctaStyle = 'fill', ctaShow = 'on', embedType = 'file';
 
 const SIZES = [
   ['レクタングル 300×250',300,250],['ビッグバナー 728×90',728,90],
@@ -289,6 +306,8 @@ function seg(id, fn){
 seg('patternSeg', v=>pattern=v);
 seg('alignSeg', v=>align=v);
 seg('ctaStyleSeg', v=>ctaStyle=v);
+seg('ctaShowSeg', v=>ctaShow=v);
+seg('embedTypeSeg', v=>{ embedType=v; $('fileNameField').style.display = v==='file' ? '' : 'none'; });
 
 $('bgImage').addEventListener('change', e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -375,7 +394,8 @@ function draw(scale){
   const badgeText = $('badge').value.trim();
   const headText = $('headline').value.trim();
   const subText = $('sub').value.trim();
-  const ctaText = $('cta').value.trim();
+  const ctaText = ctaShow==='on' ? $('cta').value.trim() : '';
+  const ctaScale = (+$('ctaSize').value)/100;
   const tc = $('textColor').value;
 
   ctx.textBaseline='top';
@@ -387,7 +407,7 @@ function draw(scale){
   const subLines = subText && !small ? wrapText(subText, maxW) : [];
 
   const badgeH = badgeText && !small ? subSize*1.9 : 0;
-  const ctaH = ctaText ? Math.max(30, subSize*2.1) : 0;
+  const ctaH = ctaText ? Math.max(26, subSize*2.1) * ctaScale : 0;
   const gap = headSize*0.35;
   const lh = (+$('lineHeight').value)/100;
   const totalH = badgeH + headLines.length*headSize*lh + (subLines.length? gap*0.7 + subLines.length*subSize*1.5 : 0) + (ctaH? gap + ctaH : 0);
@@ -426,8 +446,8 @@ function draw(scale){
   }
   if(ctaH){
     y += gap;
-    ctx.font = `700 ${subSize*1.02}px ${FF}`;
-    const bw = ctx.measureText(ctaText).width + subSize*2.6;
+    ctx.font = `700 ${subSize*1.02*ctaScale}px ${FF}`;
+    const bw = ctx.measureText(ctaText).width + subSize*2.6*ctaScale;
     const bx = xFor(bw);
     const cr = ctaStyle==='square' ? Math.min(6,ctaH*0.15) : ctaH/2;
     if(ctaStyle==='outline'){
@@ -440,7 +460,7 @@ function draw(scale){
       ctx.fillStyle = '#ffffff';
     }
     ctx.textAlign='center';
-    ctx.fillText(ctaText, bx+bw/2, y+ctaH/2-subSize*0.58);
+    ctx.fillText(ctaText, bx+bw/2, y+ctaH/2-subSize*0.58*ctaScale);
   }
   try{ ctx.letterSpacing = '0px'; }catch(e){}
   if(logoImg){
@@ -461,10 +481,10 @@ function draw(scale){
 
 const VALS={headScale:'headScaleVal',overlay:'overlayVal',letterSpacing:'letterVal',lineHeight:'lineVal',
   subScale:'subScaleVal',padScale:'padVal',yOffset:'yOffVal',shadow:'shadowVal',strokeW:'strokeVal',
-  gradAngle:'angleVal',patternAlpha:'patVal',cornerRadius:'radiusVal',borderW:'borderVal',logoSize:'logoVal'};
+  gradAngle:'angleVal',patternAlpha:'patVal',cornerRadius:'radiusVal',borderW:'borderVal',logoSize:'logoVal',ctaSize:'ctaSizeVal'};
 ['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','overlay',
  'fontFamily','headWeight','letterSpacing','lineHeight','subScale','padScale','yOffset','shadow','strokeW',
- 'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor','logoPos','logoSize']
+ 'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor','logoPos','logoSize','ctaSize']
 .forEach(id=>$(id).addEventListener('input',()=>{
   Object.entries(VALS).forEach(([k,v])=>{ $(v).textContent=$(k).value; });
   draw();
@@ -489,11 +509,17 @@ $('dlPng').onclick=()=>download('image/png');
 $('dlJpg').onclick=()=>download('image/jpeg');
 
 $('genCode').onclick=()=>{
-  draw(1);
   const url=$('linkUrl').value.trim();
-  const img=`<img src="${cv.toDataURL('image/png')}" width="${$('width').value}" height="${$('height').value}" alt="広告" style="max-width:100%;height:auto">`;
+  let src;
+  if(embedType==='file'){
+    src = $('fileName').value.trim() || 'banner.png';
+  } else {
+    draw(1);
+    src = cv.toDataURL('image/jpeg', 0.82);
+  }
+  const img=`<img src="${src}" width="${$('width').value}" height="${$('height').value}" alt="広告" style="max-width:100%;height:auto">`;
   $('embedCode').textContent = url ? `<a href="${url}" target="_blank" rel="noopener">${img}</a>` : img;
-  toast('埋め込みコードを生成しました');
+  toast(embedType==='file' ? '短いコードを生成しました' : '埋め込みコードを生成しました');
 };
 $('copyCode').onclick=async()=>{
   const t=$('embedCode').textContent;
@@ -509,7 +535,7 @@ function state(){
   return {width:$('width').value,height:$('height').value,bg1:$('bg1').value,bg2:$('bg2').value,
     badge:$('badge').value,headline:$('headline').value,sub:$('sub').value,cta:$('cta').value,
     textColor:$('textColor').value,ctaColor:$('ctaColor').value,headScale:$('headScale').value,
-    pattern,align,ctaStyle,linkUrl:$('linkUrl').value,
+    pattern,align,ctaStyle,ctaShow,ctaSize:$('ctaSize').value,linkUrl:$('linkUrl').value,
     fontFamily:$('fontFamily').value,headWeight:$('headWeight').value,letterSpacing:$('letterSpacing').value,
     lineHeight:$('lineHeight').value,subScale:$('subScale').value,padScale:$('padScale').value,
     yOffset:$('yOffset').value,shadow:$('shadow').value,strokeW:$('strokeW').value,strokeColor:$('strokeColor').value,
@@ -519,11 +545,11 @@ function state(){
 function apply(s){
   ['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','linkUrl',
    'fontFamily','headWeight','letterSpacing','lineHeight','subScale','padScale','yOffset','shadow','strokeW',
-   'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor']
+   'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor','ctaSize']
     .forEach(id=>{ if(s[id]!==undefined) $(id).value=s[id]; });
-  pattern=s.pattern||'circles'; align=s.align||'center'; ctaStyle=s.ctaStyle||'fill';
+  pattern=s.pattern||'circles'; align=s.align||'center'; ctaStyle=s.ctaStyle||'fill'; ctaShow=s.ctaShow||'on';
   Object.entries(VALS).forEach(([k,v])=>{ $(v).textContent=$(k).value; });
-  [['patternSeg',pattern],['alignSeg',align],['ctaStyleSeg',ctaStyle]].forEach(([id,v])=>{
+  [['patternSeg',pattern],['alignSeg',align],['ctaStyleSeg',ctaStyle],['ctaShowSeg',ctaShow]].forEach(([id,v])=>{
     $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   });
   $('headScaleVal').textContent=$('headScale').value;
