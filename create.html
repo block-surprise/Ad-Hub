@@ -112,6 +112,85 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
       </div>
       <button class="btn" id="shuffleCopy">コピーの案をランダム表示</button>
     </section>
+
+    <section class="panel">
+      <h2>詳細設定</h2>
+      <div class="field"><div class="label">フォント</div>
+        <select id="fontFamily">
+          <option value='"Hiragino Sans","Noto Sans JP",sans-serif'>ゴシック（標準）</option>
+          <option value='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'>明朝</option>
+          <option value='"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif'>丸ゴシック</option>
+          <option value='ui-monospace,Menlo,monospace'>等幅</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="field"><div class="label">見出しの太さ</div>
+          <select id="headWeight"><option value="500">細め</option><option value="700">太字</option><option value="800" selected>極太</option><option value="900">最太</option></select>
+        </div>
+        <div class="field"><div class="label">文字の間隔 <span id="letterVal">0</span></div>
+          <input type="range" id="letterSpacing" min="-2" max="12" value="0">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><div class="label">行間 <span id="lineVal">125</span>%</div>
+          <input type="range" id="lineHeight" min="100" max="180" value="125">
+        </div>
+        <div class="field"><div class="label">説明の大きさ <span id="subScaleVal">100</span>%</div>
+          <input type="range" id="subScale" min="60" max="160" value="100">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><div class="label">余白 <span id="padVal">100</span>%</div>
+          <input type="range" id="padScale" min="40" max="220" value="100">
+        </div>
+        <div class="field"><div class="label">上下の位置 <span id="yOffVal">0</span></div>
+          <input type="range" id="yOffset" min="-40" max="40" value="0">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><div class="label">影の強さ <span id="shadowVal">25</span>%</div>
+          <input type="range" id="shadow" min="0" max="80" value="25">
+        </div>
+        <div class="field"><div class="label">文字の縁取り <span id="strokeVal">0</span></div>
+          <input type="range" id="strokeW" min="0" max="10" value="0">
+        </div>
+      </div>
+      <div class="field"><div class="label">縁取りの色</div><input type="color" id="strokeColor" value="#000000"></div>
+      <div class="row">
+        <div class="field"><div class="label">グラデーションの角度 <span id="angleVal">45</span>°</div>
+          <input type="range" id="gradAngle" min="0" max="360" value="45">
+        </div>
+        <div class="field"><div class="label">模様の濃さ <span id="patVal">14</span>%</div>
+          <input type="range" id="patternAlpha" min="0" max="50" value="14">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><div class="label">角の丸み <span id="radiusVal">0</span>px</div>
+          <input type="range" id="cornerRadius" min="0" max="60" value="0">
+        </div>
+        <div class="field"><div class="label">枠線の太さ <span id="borderVal">0</span>px</div>
+          <input type="range" id="borderW" min="0" max="16" value="0">
+        </div>
+      </div>
+      <div class="field"><div class="label">枠線の色</div><input type="color" id="borderColor" value="#ffffff"></div>
+      <div class="field"><div class="label">ボタンの形</div>
+        <div class="seg" id="ctaStyleSeg">
+          <button data-v="fill" class="on">塗り</button><button data-v="outline">枠だけ</button><button data-v="square">四角</button>
+        </div>
+      </div>
+      <div class="field"><div class="label">ロゴ・アイコン画像（任意）</div>
+        <input type="file" id="logoImage" accept="image/*">
+      </div>
+      <div class="row" id="logoOpts" style="display:none">
+        <div class="field"><div class="label">ロゴの位置</div>
+          <select id="logoPos"><option value="tl">左上</option><option value="tr">右上</option><option value="bl">左下</option><option value="br">右下</option></select>
+        </div>
+        <div class="field"><div class="label">ロゴの大きさ <span id="logoVal">18</span>%</div>
+          <input type="range" id="logoSize" min="8" max="45" value="18">
+        </div>
+      </div>
+      <button class="btn" id="clearLogo" style="display:none">ロゴを外す</button>
+    </section>
   </div>
 
   <div>
@@ -158,7 +237,7 @@ footer{padding:14px 20px;color:var(--muted);font-size:12px;border-top:1px solid 
 <script>
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-let bgImg = null, pattern = 'circles', align = 'center';
+let bgImg = null, logoImg = null, pattern = 'circles', align = 'center', ctaStyle = 'fill';
 
 const SIZES = [
   ['レクタングル 300×250',300,250],['ビッグバナー 728×90',728,90],
@@ -209,6 +288,7 @@ function seg(id, fn){
 }
 seg('patternSeg', v=>pattern=v);
 seg('alignSeg', v=>align=v);
+seg('ctaStyleSeg', v=>ctaStyle=v);
 
 $('bgImage').addEventListener('change', e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -216,6 +296,13 @@ $('bgImage').addEventListener('change', e=>{
   img.onload=()=>{ bgImg=img; $('overlayField').style.display=''; $('clearImage').style.display=''; draw(); };
   img.src=URL.createObjectURL(f);
 });
+$('logoImage').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{ logoImg=img; $('logoOpts').style.display=''; $('clearLogo').style.display=''; draw(); };
+  img.src=URL.createObjectURL(f);
+});
+$('clearLogo').onclick=()=>{ logoImg=null; $('logoImage').value=''; $('logoOpts').style.display='none'; $('clearLogo').style.display='none'; draw(); };
 $('clearImage').onclick=()=>{ bgImg=null; $('bgImage').value=''; $('overlayField').style.display='none'; $('clearImage').style.display='none'; draw(); };
 
 function wrapText(text, maxW){
@@ -246,8 +333,14 @@ function draw(scale){
   ctx.setTransform(scale,0,0,scale,0,0);
   $('sizeHint').textContent = `サイズ：${W}×${H}px ／ ダウンロード時は${W*2}×${H*2}px（2倍）で書き出します`;
 
+  // 角丸クリップ
+  const radius = Math.min(+$('cornerRadius').value, W/2, H/2);
+  if(radius>0){ roundRect(0,0,W,H,radius); ctx.clip(); }
   // 背景
-  const g = ctx.createLinearGradient(0,0,W,H);
+  const ang = (+$('gradAngle').value) * Math.PI/180;
+  const gx = Math.cos(ang), gy = Math.sin(ang);
+  const gl = (Math.abs(W*gx)+Math.abs(H*gy))/2;
+  const g = ctx.createLinearGradient(W/2-gx*gl, H/2-gy*gl, W/2+gx*gl, H/2+gy*gl);
   g.addColorStop(0,$('bg1').value); g.addColorStop(1,$('bg2').value);
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   if(bgImg){
@@ -257,7 +350,7 @@ function draw(scale){
     ctx.fillStyle=`rgba(0,0,0,${(+$('overlay').value)/100})`;
     ctx.fillRect(0,0,W,H);
   } else if(pattern!=='none'){
-    ctx.save(); ctx.globalAlpha=0.14; ctx.fillStyle='#ffffff'; ctx.strokeStyle='#ffffff';
+    ctx.save(); ctx.globalAlpha=(+$('patternAlpha').value)/100; ctx.fillStyle='#ffffff'; ctx.strokeStyle='#ffffff';
     if(pattern==='circles'){
       [[W*0.92,H*0.08,H*0.55],[W*0.98,H*0.75,H*0.38],[W*0.05,H*0.95,H*0.3]].forEach(([x,y,r])=>{
         ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
@@ -274,11 +367,11 @@ function draw(scale){
     ctx.restore();
   }
 
-  const pad = Math.max(14, Math.min(W,H)*0.09);
+  const pad = Math.max(8, Math.min(W,H)*0.09) * (+$('padScale').value/100);
   const maxW = W - pad*2;
   const small = H < 140; // 横長バナー
   const headSize = (small ? H*0.34 : Math.min(W,H)*0.135) * (+$('headScale').value/100);
-  const subSize = Math.max(11, headSize*0.42);
+  const subSize = Math.max(10, headSize*0.42) * (+$('subScale').value/100);
   const badgeText = $('badge').value.trim();
   const headText = $('headline').value.trim();
   const subText = $('sub').value.trim();
@@ -286,22 +379,25 @@ function draw(scale){
   const tc = $('textColor').value;
 
   ctx.textBaseline='top';
-  ctx.font = `800 ${headSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+  const FF = $('fontFamily').value;
+  try{ ctx.letterSpacing = (+$('letterSpacing').value) + "px"; }catch(e){}
+  ctx.font = `${$('headWeight').value} ${headSize}px ${FF}`;
   const headLines = headText ? wrapText(headText, maxW) : [];
-  ctx.font = `500 ${subSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+  ctx.font = `500 ${subSize}px ${FF}`;
   const subLines = subText && !small ? wrapText(subText, maxW) : [];
 
   const badgeH = badgeText && !small ? subSize*1.9 : 0;
   const ctaH = ctaText ? Math.max(30, subSize*2.1) : 0;
   const gap = headSize*0.35;
-  const totalH = badgeH + headLines.length*headSize*1.25 + (subLines.length? gap*0.7 + subLines.length*subSize*1.5 : 0) + (ctaH? gap + ctaH : 0);
-  let y = Math.max(pad*0.6, (H-totalH)/2);
+  const lh = (+$('lineHeight').value)/100;
+  const totalH = badgeH + headLines.length*headSize*lh + (subLines.length? gap*0.7 + subLines.length*subSize*1.5 : 0) + (ctaH? gap + ctaH : 0);
+  let y = Math.max(pad*0.4, (H-totalH)/2) + (+$('yOffset').value)/100*H;
 
   const xFor = w => align==='left' ? pad : align==='right' ? W-pad-w : (W-w)/2;
   ctx.textAlign = align;
 
   if(badgeH){
-    ctx.font = `700 ${subSize*0.92}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    ctx.font = `700 ${subSize*0.92}px ${FF}`;
     const bw = ctx.measureText(badgeText).width + subSize*1.6;
     ctx.fillStyle = $('ctaColor').value;
     roundRect(xFor(bw), y, bw, badgeH, badgeH/2); ctx.fill();
@@ -311,33 +407,66 @@ function draw(scale){
     y += badgeH + gap*0.8;
   }
   ctx.fillStyle = tc;
-  ctx.font = `800 ${headSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
-  ctx.shadowColor='rgba(0,0,0,0.25)'; ctx.shadowBlur=headSize*0.12; ctx.shadowOffsetY=2;
-  headLines.forEach(l=>{ ctx.fillText(l, align==='left'?pad:align==='right'?W-pad:W/2, y); y += headSize*1.25; });
+  ctx.font = `${$('headWeight').value} ${headSize}px ${FF}`;
+  const sh = (+$('shadow').value)/100;
+  ctx.shadowColor=`rgba(0,0,0,${sh})`; ctx.shadowBlur=headSize*0.12*(sh>0?1:0); ctx.shadowOffsetY=sh>0?2:0;
+  const sw = +$('strokeW').value;
+  headLines.forEach(l=>{
+    const tx = align==='left'?pad:align==='right'?W-pad:W/2;
+    if(sw>0){ ctx.lineWidth=sw; ctx.strokeStyle=$('strokeColor').value; ctx.lineJoin='round'; ctx.strokeText(l, tx, y); }
+    ctx.fillText(l, tx, y); y += headSize*lh;
+  });
   ctx.shadowBlur=0; ctx.shadowOffsetY=0;
   if(subLines.length){
     y += gap*0.7;
     ctx.globalAlpha=0.88;
-    ctx.font = `500 ${subSize}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    ctx.font = `500 ${subSize}px ${FF}`;
     subLines.forEach(l=>{ ctx.fillText(l, align==='left'?pad:align==='right'?W-pad:W/2, y); y += subSize*1.5; });
     ctx.globalAlpha=1;
   }
   if(ctaH){
     y += gap;
-    ctx.font = `700 ${subSize*1.02}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+    ctx.font = `700 ${subSize*1.02}px ${FF}`;
     const bw = ctx.measureText(ctaText).width + subSize*2.6;
     const bx = xFor(bw);
-    ctx.fillStyle = $('ctaColor').value;
-    roundRect(bx, y, bw, ctaH, ctaH/2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.textAlign='center';
+    const cr = ctaStyle==='square' ? Math.min(6,ctaH*0.15) : ctaH/2;
+    if(ctaStyle==='outline'){
+      ctx.lineWidth = Math.max(2, ctaH*0.06); ctx.strokeStyle = $('ctaColor').value;
+      roundRect(bx, y, bw, ctaH, cr); ctx.stroke();
+      ctx.fillStyle = $('ctaColor').value;
+    } else {
+      ctx.fillStyle = $('ctaColor').value;
+      roundRect(bx, y, bw, ctaH, cr); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+    }
+    ctx.textAlign='center';
     ctx.fillText(ctaText, bx+bw/2, y+ctaH/2-subSize*0.58);
+  }
+  try{ ctx.letterSpacing = '0px'; }catch(e){}
+  if(logoImg){
+    const lw = W * (+$('logoSize').value)/100;
+    const lh2 = lw * logoImg.height/logoImg.width;
+    const m = Math.max(8, Math.min(W,H)*0.045);
+    const pos = $('logoPos').value;
+    const lx = pos.endsWith('l') ? m : W-m-lw;
+    const ly = pos.startsWith('t') ? m : H-m-lh2;
+    ctx.drawImage(logoImg, lx, ly, lw, lh2);
+  }
+  const bw2 = +$('borderW').value;
+  if(bw2>0){
+    ctx.lineWidth=bw2; ctx.strokeStyle=$('borderColor').value;
+    roundRect(bw2/2, bw2/2, W-bw2, H-bw2, Math.max(0, radius-bw2/2)); ctx.stroke();
   }
 }
 
-['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','overlay']
+const VALS={headScale:'headScaleVal',overlay:'overlayVal',letterSpacing:'letterVal',lineHeight:'lineVal',
+  subScale:'subScaleVal',padScale:'padVal',yOffset:'yOffVal',shadow:'shadowVal',strokeW:'strokeVal',
+  gradAngle:'angleVal',patternAlpha:'patVal',cornerRadius:'radiusVal',borderW:'borderVal',logoSize:'logoVal'};
+['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','overlay',
+ 'fontFamily','headWeight','letterSpacing','lineHeight','subScale','padScale','yOffset','shadow','strokeW',
+ 'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor','logoPos','logoSize']
 .forEach(id=>$(id).addEventListener('input',()=>{
-  $('headScaleVal').textContent=$('headScale').value;
-  $('overlayVal').textContent=$('overlay').value;
+  Object.entries(VALS).forEach(([k,v])=>{ $(v).textContent=$(k).value; });
   draw();
 }));
 
@@ -380,13 +509,21 @@ function state(){
   return {width:$('width').value,height:$('height').value,bg1:$('bg1').value,bg2:$('bg2').value,
     badge:$('badge').value,headline:$('headline').value,sub:$('sub').value,cta:$('cta').value,
     textColor:$('textColor').value,ctaColor:$('ctaColor').value,headScale:$('headScale').value,
-    pattern,align,linkUrl:$('linkUrl').value};
+    pattern,align,ctaStyle,linkUrl:$('linkUrl').value,
+    fontFamily:$('fontFamily').value,headWeight:$('headWeight').value,letterSpacing:$('letterSpacing').value,
+    lineHeight:$('lineHeight').value,subScale:$('subScale').value,padScale:$('padScale').value,
+    yOffset:$('yOffset').value,shadow:$('shadow').value,strokeW:$('strokeW').value,strokeColor:$('strokeColor').value,
+    gradAngle:$('gradAngle').value,patternAlpha:$('patternAlpha').value,cornerRadius:$('cornerRadius').value,
+    borderW:$('borderW').value,borderColor:$('borderColor').value};
 }
 function apply(s){
-  ['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','linkUrl']
+  ['width','height','bg1','bg2','badge','headline','sub','cta','textColor','ctaColor','headScale','linkUrl',
+   'fontFamily','headWeight','letterSpacing','lineHeight','subScale','padScale','yOffset','shadow','strokeW',
+   'strokeColor','gradAngle','patternAlpha','cornerRadius','borderW','borderColor']
     .forEach(id=>{ if(s[id]!==undefined) $(id).value=s[id]; });
-  pattern=s.pattern||'circles'; align=s.align||'center';
-  [['patternSeg',pattern],['alignSeg',align]].forEach(([id,v])=>{
+  pattern=s.pattern||'circles'; align=s.align||'center'; ctaStyle=s.ctaStyle||'fill';
+  Object.entries(VALS).forEach(([k,v])=>{ $(v).textContent=$(k).value; });
+  [['patternSeg',pattern],['alignSeg',align],['ctaStyleSeg',ctaStyle]].forEach(([id,v])=>{
     $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   });
   $('headScaleVal').textContent=$('headScale').value;
